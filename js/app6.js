@@ -1,5 +1,5 @@
 /* ---------- routing & UI ---------- */
-const VIEWS=['discover','login','host','mine','event','admin'];
+const VIEWS=['discover','login','host','mine','event','admin','privacy','terms'];
 function route(){
   let v=location.hash.slice(1)||'discover',evId=null;
   if(v.startsWith('event-')){evId=v.slice(6);v='event'}

@@ -76,7 +76,7 @@ async function init(){
     sb.channel('events-live').on('postgres_changes',{event:'*',schema:'public',table:'events'},async()=>{await load();if(curId)showEvent(curId)}).subscribe();
   }catch(e){live=false;$('demoBanner').classList.remove('hide')}
   authUI();buildStatic();await load();route();
-  if(!city&&location.hash.slice(1)!=='login'&&!location.hash.startsWith('#event-'))openCity();
+  if(!city&&['','discover'].includes(location.hash.slice(1)))openCity();
 }
 async function load(){
   if(live){

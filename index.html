@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evnterz · Events near you</title>
+<title>Evnterz by Intecalic Groups · Events near you</title>
 <meta name="claude:search" content="A white and violet event ticketing website. Visitors pick their city from a popup, browse featured events as portrait poster cards, filter by events, activities or free RSVP, open an event page with an interactive 3D ticket, register, log in, and host their own events. Resembles a modern Indian event booking marketplace.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -45,6 +45,8 @@ header{position:sticky;top:0;z-index:40;background:#fff;box-shadow:0 1px 0 var(-
 .top{display:flex;align-items:center;gap:18px;height:72px}
 .logo{display:flex;align-items:center;gap:6px;text-decoration:none;font:600 26px Poppins,sans-serif;letter-spacing:-.5px}
 .logo svg{width:30px;height:30px}
+.logo .lt{display:grid;line-height:1}
+.logo small{font:500 10.5px Poppins,sans-serif;letter-spacing:.02em;color:var(--mute);margin-top:3px}
 .sep{width:1px;height:38px;background:var(--line)}
 .explore{position:relative}
 .xbtn{display:flex;align-items:center;gap:8px;background:none;border:0;font:500 16px Poppins;color:var(--ink);cursor:pointer;padding:10px;min-height:44px}
@@ -74,11 +76,11 @@ header{position:sticky;top:0;z-index:40;background:#fff;box-shadow:0 1px 0 var(-
 .scrim{position:fixed;inset:0;background:#1f163366;z-index:55}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:90;font-size:14px;max-width:90vw}
 @media(max-width:980px){.sep,.explore{display:none}.sbox{max-width:none}}
-@media(max-width:720px){.top{height:auto;flex-wrap:wrap;padding-block:10px;gap:8px}.logo{font-size:21px}.logo svg{width:24px;height:24px}.citybtn{padding:0 4px;font-size:14px}.ct svg{width:50px;height:42px}.sbox{order:3;flex-basis:100%}#loginBtn,#adminBtn,.sublinks{display:none}.right{gap:6px}.btn.create{padding:8px 14px;min-height:40px;font-size:14px}.citybtn svg:last-child{display:none}.round{width:40px;height:40px}.tab{padding:7px 12px}}
+@media(max-width:720px){.top{height:auto;flex-wrap:wrap;padding-block:10px;gap:8px}.logo{font-size:21px}.logo small{font-size:9px;margin-top:2px}.citybtn #cityLbl{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}footer{padding-bottom:90px}.logo svg{width:24px;height:24px}.citybtn{padding:0 4px;font-size:14px}.ct svg{width:50px;height:42px}.sbox{order:3;flex-basis:100%}#loginBtn,#adminBtn,.sublinks{display:none}.right{gap:6px}.btn.create{padding:8px 14px;min-height:40px;font-size:14px}.citybtn svg:last-child{display:none}.round{width:40px;height:40px}.tab{padding:7px 12px}}
 </style>
 <header>
   <div class="wrap top">
-    <a class="logo" href="#discover" aria-label="Evnterz home"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><path d="M6 6h20a2 2 0 0 1 2 2v4a4 4 0 0 0 0 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4a4 4 0 0 0 0-8V8a2 2 0 0 1 2-2z" fill="url(#lg)"/><path d="M12 12h9M12 16h7M12 20h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>evnterz</a>
+    <a class="logo" href="#discover" aria-label="Evnterz home"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><path d="M6 6h20a2 2 0 0 1 2 2v4a4 4 0 0 0 0 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4a4 4 0 0 0 0-8V8a2 2 0 0 1 2-2z" fill="url(#lg)"/><path d="M12 12h9M12 16h7M12 20h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lt">evnterz<small>by Intecalic Groups</small></span></a>
     <div class="sep"></div>
     <div class="explore">
       <button class="xbtn" id="xBtn" aria-expanded="false">Explore <svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -116,6 +118,9 @@ header{position:sticky;top:0;z-index:40;background:#fff;box-shadow:0 1px 0 var(-
   <button id="dCity">Change city</button>
   <a href="#login" id="dLogin">Log in or sign up</a>
   <button id="logoutBtn" class="hide">Log out</button>
+  <span style="height:1px;background:var(--line);margin:8px 0"></span>
+  <a href="#privacy">Privacy policy</a>
+  <a href="#terms">Terms and conditions</a>
 </nav>
 <div style="background:var(--lav);color:var(--vio2);font-size:13px;padding:7px 0" class="hide" id="demoBanner"><div class="wrap">Demo mode: this preview can't reach Supabase, so login and events are simulated in your browser. On the hosted site everything is live.</div></div>
 
@@ -273,6 +278,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
     <label>Email<input id="aEmail" type="email" required autocomplete="email"></label>
     <label>Password<input id="aPass" type="password" required minlength="6" autocomplete="current-password"></label>
     <button class="btn" style="width:100%" id="authBtn">Log in</button>
+    <p style="font-size:13px;color:var(--mute);margin:12px 0 0;text-align:center">By continuing you agree to the Evnterz <a href="#terms" style="color:var(--vio)">Terms and conditions</a> and <a href="#privacy" style="color:var(--vio)">Privacy policy</a>.</p>
   </form>
   <div class="or">or</div>
   <button class="btn ghost" style="width:100%" id="googleBtn" type="button">Continue with Google</button>
@@ -305,6 +311,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
     <label>Poster image URL (optional)<input id="hCover" type="url" placeholder="https://…"></label>
     <label>Description<textarea id="hDesc" rows="5" placeholder="What guests can expect, schedule, who should come"></textarea></label>
     <button class="btn">Publish event</button>
+    <p style="font-size:13px;color:var(--mute);margin:10px 0 0">By publishing you confirm you are the organiser and agree to the <a href="#terms" style="color:var(--vio)">host rules in our Terms</a>.</p>
     <div class="msg" id="hostMsg"></div>
   </form>
   <div style="margin-top:12px"><p class="note">Live poster preview</p><div id="prev"></div></div>
@@ -393,6 +400,162 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
   <div class="ctabar"><div><div style="font-weight:600" id="cPrice"></div><div style="color:var(--mute);font-size:13px" id="cGoing"></div></div><button class="btn" id="regBtn2">Register</button></div>
 </main>
 
+<!-- LEGAL PAGES -->
+<style>
+.legal{max-width:820px;padding-block:42px 70px}
+.legal h1{font-size:clamp(30px,4.4vw,42px);font-weight:700;margin-bottom:6px}
+.legal .eff{color:var(--mute);margin:0 0 24px}
+.legal h2{font-size:20px;font-weight:600;margin:30px 0 10px}
+.legal p,.legal li{color:#3b3350;font-size:15.5px;line-height:1.7}
+.legal ul{padding-left:22px;margin:8px 0}
+.legal li{margin-bottom:6px}
+.legal .toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.legal .toc a{font-size:13px;text-decoration:none;background:var(--soft);color:var(--vio2);padding:6px 12px;border-radius:999px}
+.legal .box{background:var(--soft);border-radius:16px;padding:18px 20px;margin:14px 0}
+.legal .blank{background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 6px;font-weight:600;font-size:14px}
+.legal .swap{display:flex;gap:10px;margin-top:34px;flex-wrap:wrap}
+</style>
+<main id="v-privacy" class="hide"><article class="wrap legal">
+  <h1>Privacy policy</h1>
+  <p class="eff">Effective 10 December 2026 · Evnterz by Intecalic Groups</p>
+  <div class="box">In short: we collect only what we need to run your account, your bookings and the events you host. Hosts see the name and email of guests who book their events. We don't sell your data. You can ask us to correct or delete it at any time.</div>
+
+  <h2>1. Who we are</h2>
+  <p>Evnterz ("Evnterz", "we", "us") is an event discovery, booking and hosting platform operated by Intecalic Groups, <span class="blank">registered address</span>. This policy explains how we handle personal data when you use evnterz.vercel.app and any related services (the "Platform"). We act as the data fiduciary for the personal data described here under India's Digital Personal Data Protection Act, 2023 (DPDP Act).</p>
+
+  <h2>2. Data we collect</h2>
+  <ul>
+    <li><b>Account details:</b> your name and email address. Your password is stored by our authentication provider in hashed form; we never see it in plain text. If you sign in with Google, we receive your name and email from Google.</li>
+    <li><b>Bookings and passes:</b> the events you register for, the time of booking, your unique pass code and QR code, and the time your pass is checked in at an event.</li>
+    <li><b>Events you host:</b> the event title, description, category, city, venue, date, price, capacity and any poster image link you provide. Published events are public.</li>
+    <li><b>Preferences stored on your device:</b> the city you choose is saved in your browser's local storage so we can show nearby events. It stays on your device.</li>
+    <li><b>Technical data:</b> our hosting and database providers automatically log IP address, browser type and request times to keep the service secure and working.</li>
+  </ul>
+  <p>We do not collect payment card details. Evnterz does not currently process payments.</p>
+
+  <h2>3. Why we use it</h2>
+  <ul>
+    <li>To create and secure your account and let you log in.</li>
+    <li>To issue event passes, let hosts and admins verify them at the entry, and prevent the same pass being used twice.</li>
+    <li>To show events, availability and "people going" counts.</li>
+    <li>To let hosts manage their events and guest lists.</li>
+    <li>To send account emails such as sign-up confirmation and login links.</li>
+    <li>To detect abuse, fix problems and meet legal obligations.</li>
+  </ul>
+  <p>We process your personal data on the basis of the consent you give when you create an account or book an event, and for legitimate uses permitted by the DPDP Act, such as complying with law.</p>
+
+  <h2>4. Who we share it with</h2>
+  <ul>
+    <li><b>Event hosts:</b> when you book an event, its host can see your name, email, booking time, pass code and check-in status for that event only.</li>
+    <li><b>Evnterz administrators:</b> authorised Intecalic Groups staff can access account and booking data to run and moderate the Platform.</li>
+    <li><b>Service providers</b> who process data on our behalf: Supabase (authentication and database, hosted in the Mumbai, India region), Vercel (website hosting), Google (only if you use Google sign-in), and content delivery networks that serve fonts and code libraries.</li>
+    <li><b>Authorities,</b> where the law requires it.</li>
+  </ul>
+  <p>We do not sell or rent your personal data, and we do not use it for third-party advertising.</p>
+
+  <h2>5. How long we keep it</h2>
+  <p>We keep your account data while your account is active. Booking and check-in records are kept for as long as needed for the event and any disputes, and then for up to <span class="blank">retention period</span>. When you delete your account, we erase or anonymise your personal data unless we must keep it to comply with law.</p>
+
+  <h2>6. Security</h2>
+  <p>Data is encrypted in transit (HTTPS). Database access is restricted with row-level security, so users can only see their own bookings, hosts only their own guests, and admin functions only work for admins. No system is perfectly secure; if a breach affects you, we will notify you and the Data Protection Board of India as the law requires.</p>
+
+  <h2>7. Your rights</h2>
+  <p>Under the DPDP Act you can:</p>
+  <ul>
+    <li>ask for a summary of the personal data we hold about you and how it's used;</li>
+    <li>ask us to correct, complete, update or erase your data;</li>
+    <li>withdraw consent at any time (this may mean we can no longer provide your account);</li>
+    <li>nominate another person to exercise your rights if you die or become incapacitated;</li>
+    <li>raise a grievance with us, and then with the Data Protection Board of India if you're not satisfied.</li>
+  </ul>
+  <p>To use any of these rights, contact us at the details below. We respond within the time the law requires.</p>
+
+  <h2>8. Children</h2>
+  <p>Evnterz is meant for people aged 18 and over. If you are under 18, you may use Evnterz only with verifiable consent from a parent or guardian. We do not knowingly track or target children with advertising.</p>
+
+  <h2>9. Cookies and local storage</h2>
+  <p>We use your browser's storage only for essentials: keeping you logged in and remembering your chosen city. We do not use advertising or tracking cookies.</p>
+
+  <h2>10. Changes to this policy</h2>
+  <p>We may update this policy as the Platform changes. We'll change the effective date above, and tell you in the app or by email if a change is significant.</p>
+
+  <h2>11. Contact and grievance officer</h2>
+  <div class="box">
+    <p style="margin:0"><b>Intecalic Groups</b><br>Grievance officer: <span class="blank">name</span><br>Email: <span class="blank">contact email</span><br>Address: <span class="blank">registered address</span></p>
+  </div>
+  <div class="swap"><a class="btn ghost" href="#terms" style="text-decoration:none">Read our Terms and conditions</a><a class="btn" href="#discover" style="text-decoration:none">Back to events</a></div>
+</article></main>
+
+<main id="v-terms" class="hide"><article class="wrap legal">
+  <h1>Terms and conditions</h1>
+  <p class="eff">Effective 10 December 2026 · Evnterz by Intecalic Groups</p>
+  <div class="box">In short: Evnterz connects guests with event hosts. Hosts run their own events and are responsible for them. Keep your pass to yourself, be honest when you host, and don't misuse the Platform.</div>
+
+  <h2>1. About these terms</h2>
+  <p>These terms are an agreement between you and Intecalic Groups ("we", "us"), which operates Evnterz (the "Platform"). By creating an account, booking an event or hosting an event, you agree to these terms and to our <a href="#privacy" style="color:var(--vio)">Privacy policy</a>. If you don't agree, please don't use the Platform.</p>
+
+  <h2>2. Eligibility and accounts</h2>
+  <ul>
+    <li>You must be 18 or older, or have a parent's or guardian's consent.</li>
+    <li>Give accurate details and keep your login secure. You're responsible for activity on your account.</li>
+    <li>One person, one account. Don't create accounts for others or impersonate anyone.</li>
+    <li>We may suspend or close accounts that break these terms.</li>
+  </ul>
+
+  <h2>3. Bookings and event passes</h2>
+  <ul>
+    <li>When you register for an event, you receive a pass with a unique code and QR code. Each pass admits one person and can be checked in once.</li>
+    <li>Passes are personal. Don't copy, resell or share them unless the host allows it. A pass that has already been checked in will be refused.</li>
+    <li>Entry is decided by the host. Hosts may refuse entry for a reason they state, such as age limits, venue rules or safety.</li>
+    <li>Event details (time, venue, line-up) come from the host and may change. Check the event page before you go.</li>
+    <li>Cancelling your registration releases your spot. Hosts may set their own cancellation rules.</li>
+  </ul>
+
+  <h2>4. Hosting events</h2>
+  <ul>
+    <li>Only list real events that you organise or are authorised to promote.</li>
+    <li>Make sure your event, venue and content follow the law, including any permits, licences, safety rules and age restrictions.</li>
+    <li>Describe your event honestly, including price and capacity, and keep it updated. If you cancel, tell your guests promptly.</li>
+    <li>You may only use guest names and emails to run your event. Don't add guests to marketing lists or share their details without their consent.</li>
+    <li>You give us a non-exclusive, royalty-free licence to display your event details and poster on the Platform and to promote them.</li>
+    <li>"Verified" and "Featured" labels are given at our discretion. They are not an endorsement or a guarantee about an event.</li>
+  </ul>
+
+  <h2>5. Prices, payments and refunds</h2>
+  <p>Ticket prices are set by hosts and shown in Indian rupees (₹). Evnterz does not currently collect payments. Any payment for a paid event is arranged between you and the host, and the host is responsible for refunds. If we add payments to the Platform, we'll update these terms first.</p>
+
+  <h2>6. Acceptable use</h2>
+  <p>Don't use the Platform to:</p>
+  <ul>
+    <li>post false, misleading, hateful, obscene or illegal content, or events that put people at risk;</li>
+    <li>infringe anyone's copyright, trademark or other rights;</li>
+    <li>scrape data, forge or duplicate passes, or try to get around our security;</li>
+    <li>send spam or harass other users or hosts.</li>
+  </ul>
+  <p>We may remove content or events and suspend accounts that break these rules.</p>
+
+  <h2>7. Our role and liability</h2>
+  <ul>
+    <li>Evnterz is a platform. Hosts, not Intecalic Groups, organise and run events and are responsible for them, including safety, quality and any refunds.</li>
+    <li>We provide the Platform "as is". We work to keep it available and accurate but can't promise it will always be uninterrupted or error-free.</li>
+    <li>To the extent the law allows, we are not liable for indirect or consequential losses, or for losses caused by an event or a host. Nothing in these terms limits liability that cannot be limited under Indian law.</li>
+    <li>You agree to cover losses we suffer because you broke these terms or the law while using the Platform.</li>
+  </ul>
+
+  <h2>8. Intellectual property</h2>
+  <p>The Evnterz name, logo, design and software belong to Intecalic Groups. You may not copy or reuse them without our written permission. Content posted by hosts belongs to the hosts.</p>
+
+  <h2>9. Changes and termination</h2>
+  <p>We may change these terms. We'll update the effective date and tell you about significant changes. If you keep using the Platform after a change, you accept the new terms. You can stop using Evnterz and ask us to delete your account at any time.</p>
+
+  <h2>10. Governing law and disputes</h2>
+  <p>These terms are governed by the laws of India. Courts at <span class="blank">city</span> have exclusive jurisdiction, subject to any rights you have under consumer protection law.</p>
+
+  <h2>11. Contact</h2>
+  <div class="box"><p style="margin:0"><b>Intecalic Groups</b><br>Email: <span class="blank">contact email</span><br>Address: <span class="blank">registered address</span></p></div>
+  <div class="swap"><a class="btn ghost" href="#privacy" style="text-decoration:none">Read our Privacy policy</a><a class="btn" href="#discover" style="text-decoration:none">Back to events</a></div>
+</article></main>
+
 <!-- ADMIN / HOST DASHBOARD -->
 <style>
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:8px 0 24px}
@@ -465,7 +628,7 @@ footer{background:#faf8ff;border-top:1px solid var(--line);padding:34px 0;color:
 footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
 footer a{text-decoration:none}footer a:hover{color:var(--vio)}
 </style>
-<footer><div class="wrap"><b style="color:var(--ink)">evnterz</b><span>Discover, book and create events</span><span style="margin-left:auto;display:flex;gap:18px"><a href="#discover">Discover</a><a href="#host">Create</a><a href="#mine">My tickets</a></span></div></footer>
+<footer><div class="wrap"><div><b style="color:var(--ink)">evnterz</b> <span>by Intecalic Groups</span><div style="font-size:13px;margin-top:4px">© 2026 Intecalic Groups. All rights reserved.</div></div><span style="margin-left:auto;display:flex;gap:18px;flex-wrap:wrap"><a href="#discover">Discover</a><a href="#host">Create</a><a href="#mine">My tickets</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></span></div></footer>
 <button class="totop hide" id="toTop" aria-label="Back to top"><svg class="ic" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <div class="toast hide" id="toast" role="status"></div>
 
