@@ -28,10 +28,27 @@ $('authForm').onsubmit=async ev=>{
   }
   authUI();await load();after();
 };
-$('googleBtn').onclick=async()=>{
-  if(!live)return msg('authMsg','Google sign-in works on the hosted site once Google is enabled in Supabase.');
-  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)msg('authMsg',error.message);
-};
+/* social sign-in: shows only the providers switched on in Supabase */
+const PROVIDERS=[['google','Google','#4f46e5'],['github','GitHub','#24292f'],['azure','Microsoft','#2563eb'],['discord','Discord','#5865f2'],['apple','Apple','#111'],['linkedin_oidc','LinkedIn','#0a66c2']];
+let enabledProviders=null;
+async function loadProviders(){
+  if(enabledProviders)return enabledProviders;
+  try{const r=await fetch(SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:SUPABASE_KEY}});const j=await r.json();enabledProviders=PROVIDERS.filter(([k])=>j.external?.[k])}
+  catch(e){enabledProviders=[]}
+  return enabledProviders;
+}
+async function drawProviders(){
+  const box=$('oauthBtns');if(!box)return;
+  const list=live?await loadProviders():PROVIDERS.slice(0,2);
+  box.innerHTML=list.length?list.map(([k,n,c])=>`<button class="btn ghost" type="button" data-oauth="${k}"><span class="dot" style="background:${c}">${n[0]}</span>Continue with ${esc(n)}</button>`).join(''):'<p class="muted">Social sign-in is coming soon. Use email for now.</p>';
+}
+$('oauthBtns').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-oauth]');if(!b)return;
+  if(!live)return msg('authMsg','Social sign-in works on the hosted site once the provider is switched on in Supabase.');
+  b.disabled=true;
+  const {error}=await sb.auth.signInWithOAuth({provider:b.dataset.oauth,options:{redirectTo:location.origin+location.pathname}});
+  if(error){b.disabled=false;msg('authMsg',/not enabled/i.test(error.message)?'That sign-in option isn\'t available yet. Please use email.':error.message)}
+});
 $('magicBtn').onclick=async()=>{
   const email=$('aEmail').value.trim();if(!email)return msg('authMsg','Enter your email first.');
   if(!live)return msg('authMsg','Magic links work on the hosted site.');

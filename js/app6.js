@@ -11,6 +11,7 @@ function route(){
   if(v==='admin'&&!(isAdmin||events.some(e=>e.host_id===user?.id))){if(user)toast('The dashboard is for admins and event hosts.');v='discover';history.replaceState(null,'','#discover');VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v))}
   if(v==='admin')openAdmin();else stopCam();
   if(v==='host')preview();
+  if(v==='login')drawProviders();
   if(v==='event'){if(curId!==evId)scrollTo(0,0);showEvent(evId)}else{leaveEvent();scrollTo(0,0)}
 }
 function openDrawer(){$('drawer').classList.add('open');$('scrim').classList.remove('hide')}

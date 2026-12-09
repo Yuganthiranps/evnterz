@@ -267,6 +267,11 @@ input::-webkit-calendar-picker-indicator{display:none!important}
 .seg button.on{background:var(--grad);color:#fff}
 label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:16px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.oauth{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.oauth .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;font-size:14px}
+.oauth .btn:only-child{grid-column:1/-1}
+.oauth .dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 12px Poppins,sans-serif;flex:none}
+.oauth .muted{grid-column:1/-1;font-size:13px;color:var(--mute);text-align:center;margin:0}
 .msg{font-size:14px;min-height:20px;margin-top:10px}.msg.err{color:#be123c}.msg.ok{color:var(--vio2)}
 </style>
 <main id="v-login" class="hide"><div class="authw"><div class="box">
@@ -281,7 +286,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
     <p style="font-size:13px;color:var(--mute);margin:12px 0 0;text-align:center">By continuing you agree to the Evnterz <a href="#terms" style="color:var(--vio)">Terms and conditions</a> and <a href="#privacy" style="color:var(--vio)">Privacy policy</a>.</p>
   </form>
   <div class="or">or</div>
-  <button class="btn ghost" style="width:100%" id="googleBtn" type="button">Continue with Google</button>
+  <div class="oauth" id="oauthBtns"></div>
   <button class="btn ghost" style="width:100%;margin-top:8px" id="magicBtn" type="button">Email me a magic link</button>
   <div class="msg" id="authMsg"></div>
 </div></div></main>
