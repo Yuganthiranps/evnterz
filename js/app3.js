@@ -1,7 +1,7 @@
 /* ---------- event page ---------- */
 let tick=null,poll=null,curId=null,s3=null;
 function openEvent(id){location.hash='event-'+id}
-function leaveEvent(){clearInterval(tick);clearInterval(poll);curId=null;stop3d();document.title='Evnterz · Events near you'}
+function leaveEvent(){clearInterval(tick);clearInterval(poll);curId=null;stop3d();document.title='Evnterz by Intecalic Groups · Events near you'}
 const pad=n=>String(n).padStart(2,'0');
 const gcal=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
 function countdown(d){
