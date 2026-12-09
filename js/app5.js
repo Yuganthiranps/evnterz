@@ -1,0 +1,95 @@
+/* ---------- admin / host dashboard ---------- */
+let aTab='events',aData={events:[],guests:[],users:[]},aQ='',aEv='';
+const api={
+  async events(){if(live){let q=sb.from('events').select('*').order('starts_at',{ascending:false});if(!isAdmin)q=q.eq('host_id',user.id);const {data,error}=await q;if(error)throw error;return data}
+    return demo.events.filter(e=>isAdmin||e.host_id===user.id).slice().sort((a,b)=>b.starts_at.localeCompare(a.starts_at))},
+  async guests(){if(live){const {data,error}=await sb.rpc('guest_list',{eid:null});if(error)throw error;return data}
+    return demo.regs.map(r=>{const e=demo.events.find(x=>x.id===r.e),u=Object.values(demo.users).find(x=>x.id===r.u);return e&&(isAdmin||e.host_id===user.id)?{event_id:r.e,event_title:e.title,user_id:r.u,guest:u?.user_metadata.full_name||'Guest',email:u?.email,booked_at:r.t,pass_code:r.code,checked_in_at:r.at}:null}).filter(Boolean)},
+  async users(){if(!isAdmin)return[];if(live){const {data,error}=await sb.rpc('admin_users');if(error)throw error;return data}
+    return Object.values(demo.users).map(u=>({id:u.id,full_name:u.user_metadata.full_name,email:u.email,created_at:u.created_at,is_admin:!!u.admin}))},
+  async setFlag(id,k,v){if(live){const {error}=await sb.from('events').update({[k]:v}).eq('id',id);if(error)throw error}else demo.events.find(e=>e.id===id)[k]=v},
+  async del(id){if(live){const {error}=await sb.from('events').delete().eq('id',id);if(error)throw error}else{demo.events=demo.events.filter(e=>e.id!==id);demo.regs=demo.regs.filter(r=>r.e!==id)}},
+  async setAdmin(id,v){if(live){const {error}=await sb.rpc('set_admin',{uid:id,make:v});if(error)throw error}else{if(id===user.id&&!v)throw new Error('You cannot remove your own admin access.');Object.values(demo.users).find(u=>u.id===id).admin=v}},
+  async checkIn(code){
+    if(live){const {data,error}=await sb.rpc('check_in',{code});if(error)return{ok:false,msg:/uuid/i.test(error.message)?'That is not a valid pass code.':error.message};return data}
+    const r=demo.regs.find(x=>x.code===code);if(!r)return{ok:false,msg:'No pass found for this code.'};
+    const e=demo.events.find(x=>x.id===r.e),u=Object.values(demo.users).find(x=>x.id===r.u);
+    if(!(isAdmin||e.host_id===user.id))return{ok:false,msg:'Only the host or an admin can check in this pass.'};
+    if(r.at)return{ok:false,msg:'Already checked in',guest:u?.user_metadata.full_name,event:e.title,at:r.at};
+    r.at=new Date().toISOString();return{ok:true,msg:'Checked in',guest:u?.user_metadata.full_name,event:e.title,at:r.at}},
+  async importSamples(){
+    const rows=SAMPLE.map(({id,...e})=>({...e,host_id:user.id,verified:!!e.verified,featured:!!e.featured}));
+    if(live){const {error}=await sb.from('events').insert(rows);if(error)throw error}else rows.forEach((r,i)=>demo.events.push({...r,id:'d'+Date.now()+i}))}
+};
+async function openAdmin(){
+  $('aTitle').textContent=isAdmin?'Admin panel':'Host dashboard';
+  $('aSub').textContent=isAdmin?'Manage every event, guest, user and check-in on Evnterz':'Manage your events, guests and door check-in';
+  $('usersTab').classList.toggle('hide',!isAdmin);$('importBtn').classList.toggle('hide',!isAdmin);
+  if(!isAdmin&&aTab==='users')aTab='events';
+  $('aPane').innerHTML='<p style="padding:20px;color:var(--mute)">Loading…</p>';
+  try{const [ev,gu,us]=await Promise.all([api.events(),api.guests(),api.users()]);aData={events:ev||[],guests:gu||[],users:us||[]}}
+  catch(err){$('aPane').innerHTML=`<p style="padding:20px" class="msg err">${esc(err.message)}</p>`;return}
+  drawAdmin();
+}
+function drawAdmin(){
+  const {events:ev,guests:gu,users:us}=aData,now=Date.now();
+  const stats=[[ev.length,'Events'],[ev.filter(e=>new Date(e.starts_at)>now).length,'Upcoming'],[gu.length,'Passes issued'],[gu.filter(g=>g.checked_in_at).length,'Checked in'],[gu.reduce((a,g)=>a+(ev.find(e=>e.id===g.event_id)?.price_inr||0),0),'Ticket value (₹)']];
+  if(isAdmin)stats.push([us.length,'Users']);
+  $('aStats').innerHTML=stats.map(([n,l])=>`<div class="stat"><b>${Number(n).toLocaleString('en-IN')}</b><span>${l}</span></div>`).join('');
+  document.querySelectorAll('[data-at]').forEach(b=>b.classList.toggle('on',b.dataset.at===aTab));
+  const fmt=d=>d?new Date(d).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  const q=aQ.toLowerCase(),filterBar=(ph,extra='')=>`<div class="afilter"><input id="aQ" placeholder="${ph}" value="${esc(aQ)}" aria-label="${ph}">${extra}</div>`;
+  if(aTab==='events'){
+    const rows=ev.filter(e=>!q||[e.title,e.city,e.category].join(' ').toLowerCase().includes(q));
+    $('aPane').innerHTML=filterBar('Search events')+(rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Event</th><th>Date</th><th>City</th><th>Price</th><th>Passes</th>${isAdmin?'<th>Verified</th><th>Featured</th>':''}<th>Actions</th></tr></thead><tbody>${rows.map(e=>{const n=gu.filter(g=>g.event_id===e.id).length;return `<tr><td><b>${esc(e.title)}</b><div class="no" style="font-size:13px">${esc(e.category)}</div></td><td>${esc(fmt(e.starts_at))}</td><td>${esc(e.city)}</td><td style="white-space:nowrap">${esc(fmtPrice(e))}</td><td>${n}${e.capacity?' / '+e.capacity:''}</td>${isAdmin?`<td><button class="tg ${e.verified?'on':''}" data-flag="verified" data-id="${esc(e.id)}" aria-label="Verified" aria-pressed="${!!e.verified}"></button></td><td><button class="tg ${e.featured?'on':''}" data-flag="featured" data-id="${esc(e.id)}" aria-label="Featured" aria-pressed="${!!e.featured}"></button></td>`:''}<td style="white-space:nowrap"><a class="btn ghost sm" href="#event-${esc(e.id)}" style="text-decoration:none">View</a> <button class="btn ghost sm" data-guests="${esc(e.id)}">Guests</button> <button class="btn ghost sm danger" data-del="${esc(e.id)}">Delete</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty" style="margin:8px">No events yet. Use Add event'+(isAdmin?' or Import sample events':'')+'.</div>');
+  }else if(aTab==='guests'){
+    const opts=`<select id="aEv" aria-label="Filter by event"><option value="">All events</option>${ev.map(e=>`<option value="${esc(e.id)}" ${String(e.id)===aEv?'selected':''}>${esc(e.title)}</option>`).join('')}</select>`;
+    const rows=gu.filter(g=>(!aEv||String(g.event_id)===aEv)&&(!q||[g.guest,g.email,g.event_title,g.pass_code].join(' ').toLowerCase().includes(q)));
+    $('aPane').innerHTML=filterBar('Search guest, email or pass code',opts)+(rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Guest</th><th>Event</th><th>Booked</th><th>Pass code</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(g=>`<tr><td><b>${esc(g.guest)}</b><div class="no" style="font-size:13px">${esc(g.email||'')}</div></td><td>${esc(g.event_title)}</td><td>${esc(fmt(g.booked_at))}</td><td><code>${esc(String(g.pass_code).slice(0,8))}…</code></td><td>${g.checked_in_at?`<span class="ok">Checked in ${esc(fmt(g.checked_in_at))}</span>`:'<span class="no">Not yet</span>'}</td><td>${g.checked_in_at?'':`<button class="btn sm" data-ci="${esc(g.pass_code)}">Check in</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty" style="margin:8px">No passes yet. They appear here as guests book.</div>');
+  }else if(aTab==='users'){
+    const rows=us.filter(u=>!q||[u.full_name,u.email].join(' ').toLowerCase().includes(q));
+    $('aPane').innerHTML=filterBar('Search users')+`<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Events hosted</th><th>Passes</th><th>Admin</th></tr></thead><tbody>${rows.map(u=>`<tr><td><b>${esc(u.full_name||'—')}</b></td><td>${esc(u.email)}</td><td>${esc(fmt(u.created_at))}</td><td>${ev.filter(e=>e.host_id===u.id).length}</td><td>${gu.filter(g=>g.user_id===u.id).length}</td><td><button class="tg ${u.is_admin?'on':''}" data-admin="${esc(u.id)}" aria-label="Admin access" aria-pressed="${!!u.is_admin}" ${u.id===user.id?'disabled title="You can\'t remove your own access"':''}></button></td></tr>`).join('')}</tbody></table></div>`;
+  }else{
+    $('aPane').innerHTML=`<div class="ci"><div><h3 style="font-size:18px;margin-bottom:8px">Scan or enter a pass</h3><p class="no" style="margin:0 0 14px;font-size:14px">Scan the guest's QR code with your camera, or type the pass code printed under it.</p>
+      <form id="ciForm" style="display:flex;gap:8px"><input id="ciCode" placeholder="Pass code" aria-label="Pass code" autocomplete="off"><button class="btn" style="white-space:nowrap;flex:none">Check in</button></form>
+      <button class="btn ghost" id="camBtn" type="button" style="margin-top:10px;width:100%">Scan with camera</button>
+      <video id="cam" class="hide" playsinline muted></video></div>
+      <div class="res" id="ciRes"><b>Ready</b><span>Results show here.</span></div></div>`;
+  }
+  const qi=$('aQ');if(qi){qi.oninput=()=>{aQ=qi.value;const pos=qi.selectionStart;drawAdmin();const n=$('aQ');n.focus();n.setSelectionRange(pos,pos)}}
+  const se=$('aEv');if(se)se.onchange=()=>{aEv=se.value;drawAdmin()};
+  const cf=$('ciForm');if(cf){cf.onsubmit=e=>{e.preventDefault();doCheckIn($('ciCode').value)};$('camBtn').onclick=startCam}
+}
+function parseCode(t){const m=String(t).match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);return m?m[0].toLowerCase():null}
+async function doCheckIn(raw){
+  const code=parseCode(raw),box=$('ciRes');
+  if(!code){if(box){box.className='res bad';box.innerHTML='<b>Invalid code</b><span>Pass codes look like 8-4-4-4-12 letters and numbers.</span>'}else msg('aMsg','Invalid pass code');return}
+  const r=await api.checkIn(code);
+  const gx=aData.guests.find(g=>g.pass_code===code);if(gx&&r.ok)gx.checked_in_at=r.at;
+  if(box){box.className='res '+(r.ok?'good':'bad');box.innerHTML=`<b>${esc(r.ok?'✓ Checked in':r.msg)}</b>${r.guest?`<span>${esc(r.guest)} · ${esc(r.event)}</span>`:''}${r.at&&!r.ok?`<span>At ${esc(new Date(r.at).toLocaleString('en-IN',{hour:'numeric',minute:'2-digit',day:'numeric',month:'short'}))}</span>`:''}${r.ok||r.guest?'':`<span>${esc(r.msg)}</span>`}`;$('ciCode').value=''}
+  else{msg('aMsg',r.ok?`${r.guest} checked in`:r.msg,r.ok);drawAdmin()}
+  if(r.ok)drawStatsOnly();
+}
+function drawStatsOnly(){const t=aTab;if(t==='checkin'){const keep=$('ciRes').outerHTML;drawAdmin();$('ciRes').outerHTML=keep}else drawAdmin()}
+let camStream=null,camTimer=null;
+async function startCam(){
+  const v=$('cam'),box=$('ciRes');
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices?.getUserMedia){box.className='res bad';box.innerHTML="<b>Camera scanning isn't available here</b><span>Use Chrome on Android, or type the pass code.</span>";return}
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){box.className='res bad';box.innerHTML='<b>Camera blocked</b><span>Allow camera access, or type the pass code.</span>';return}
+  v.srcObject=camStream;v.classList.remove('hide');await v.play();
+  const det=new BarcodeDetector({formats:['qr_code']});let busy=false,last='';
+  camTimer=setInterval(async()=>{if(busy)return;busy=true;try{const c=await det.detect(v);const t=c[0]?.rawValue;if(t&&t!==last){last=t;await doCheckIn(t);setTimeout(()=>last='',4000)}}catch(e){}busy=false},350);
+}
+function stopCam(){clearInterval(camTimer);camStream?.getTracks().forEach(t=>t.stop());camStream=null}
+$('aTabs').onclick=e=>{const b=e.target.closest('[data-at]');if(!b)return;stopCam();aTab=b.dataset.at;aQ='';drawAdmin()};
+$('importBtn').onclick=async()=>{try{await api.importSamples();toast(SAMPLE.length+' events added to the site');await load();openAdmin()}catch(e){msg('aMsg',e.message)}};
+$('aPane').addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  try{
+    if(t.dataset.flag){const ev=aData.events.find(x=>String(x.id)===t.dataset.id),v=!ev[t.dataset.flag];await api.setFlag(ev.id,t.dataset.flag,v);ev[t.dataset.flag]=v;drawAdmin();load()}
+    else if(t.dataset.del){if(t.dataset.sure){await api.del(isNaN(t.dataset.del)?t.dataset.del:t.dataset.del);toast('Event deleted');await load();openAdmin()}else{t.dataset.sure=1;t.textContent='Confirm delete';t.style.background='#be123c';t.style.color='#fff';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Delete';t.style.background='';t.style.color=''}},4000)}}
+    else if(t.dataset.guests){aTab='guests';aEv=t.dataset.guests;aQ='';drawAdmin()}
+    else if(t.dataset.ci){await doCheckIn(t.dataset.ci)}
+    else if(t.dataset.admin){const u=aData.users.find(x=>x.id===t.dataset.admin);await api.setAdmin(u.id,!u.is_admin);u.is_admin=!u.is_admin;drawAdmin()}
+  }catch(err){msg('aMsg',err.message)}
+});

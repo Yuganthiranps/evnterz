@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evnterz · Events near you</title>
+<meta name="claude:search" content="A white and violet event ticketing website. Visitors pick their city from a popup, browse featured events as portrait poster cards, filter by events, activities or free RSVP, open an event page with an interactive 3D ticket, register, log in, and host their own events. Resembles a modern Indian event booking marketplace.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, bright ticketing marketplace
+   IDEA: a box-office counter: city picker, poster wall, ticket in hand
+   PICTURE: portrait event posters + a spinning 3D ticket on each event page
+   COLOUR and TYPE: white ground, violet #7c3aed lead, lavender support; Poppins
+   LAYOUT: two-row header, hero search, featured poster rail, category tiles, grid */
+:root{color-scheme:light;--bg:#fff;--soft:#f6f3ff;--line:#ece8f6;--ink:#1f1633;--mute:#6b6280;--vio:#7c3aed;--vio2:#6d28d9;--lav:#ede9fe;--grad:linear-gradient(100deg,#8b5cf6,#6d28d9)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0}
+a{color:inherit}
+button{font-family:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(3vw,16px)}
+.btn{font:600 15px Poppins,sans-serif;border:0;border-radius:999px;padding:11px 26px;min-height:44px;cursor:pointer;background:var(--grad);color:#fff;box-shadow:0 8px 20px #7c3aed40}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #a78bfa;outline-offset:2px}
+.hide{display:none!important}
+input,select,textarea{font:15px Poppins,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);min-height:46px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:#a78bfa;outline:none;box-shadow:0 0 0 4px #ede9fe}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:#faf8ff}
+.scroll{overflow-x:auto}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<!-- HEADER -->
+<style>
+header{position:sticky;top:0;z-index:40;background:#fff;box-shadow:0 1px 0 var(--line)}
+.top{display:flex;align-items:center;gap:18px;height:72px}
+.logo{display:flex;align-items:center;gap:6px;text-decoration:none;font:600 26px Poppins,sans-serif;letter-spacing:-.5px}
+.logo svg{width:30px;height:30px}
+.sep{width:1px;height:38px;background:var(--line)}
+.explore{position:relative}
+.xbtn{display:flex;align-items:center;gap:8px;background:none;border:0;font:500 16px Poppins;color:var(--ink);cursor:pointer;padding:10px;min-height:44px}
+.xmenu{position:absolute;top:52px;left:0;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px #2e106520;padding:8px;width:230px;display:grid}
+.xmenu button{text-align:left;background:none;border:0;padding:10px 12px;border-radius:10px;font:500 14px Poppins;cursor:pointer;color:var(--ink)}
+.xmenu button:hover{background:var(--soft);color:var(--vio)}
+.sbox{flex:1 1 260px;max-width:340px;display:flex;align-items:center;background:var(--soft);border-radius:999px;padding:0 14px}
+.sbox input{border:0;background:transparent;min-height:42px;padding:8px 6px}
+.sbox input:focus{box-shadow:none}
+.sbox svg,.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.right{display:flex;align-items:center;gap:12px;margin-left:auto}
+.citybtn{display:flex;align-items:center;gap:6px;background:none;border:0;cursor:pointer;font:500 15px Poppins;color:var(--ink);min-height:44px;padding:0 8px}
+.citybtn .ic{color:var(--vio)}
+.round{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer}
+.sub{border-top:1px solid var(--line)}
+.sub .wrap{display:flex;align-items:center;gap:10px;height:54px}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:999px;padding:4px}
+.tab{display:flex;align-items:center;gap:7px;border:0;background:none;border-radius:999px;padding:7px 16px;font:500 14px Poppins;color:var(--mute);cursor:pointer;min-height:38px}
+.tab.on{background:var(--grad);color:#fff;box-shadow:0 6px 14px #7c3aed40}
+.sublinks{margin-left:auto;display:flex;gap:6px;align-items:center}
+.sublinks button{display:flex;gap:7px;align-items:center;background:none;border:0;font:500 14px Poppins;color:var(--ink);cursor:pointer;padding:8px 12px;min-height:40px}
+.sublinks .ic{color:var(--vio)}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(320px,86vw);background:#fff;z-index:60;box-shadow:-20px 0 60px #2e106530;padding:22px;display:grid;align-content:start;gap:6px;transform:translateX(105%);transition:transform .3s}
+.drawer{visibility:hidden}.drawer.open{transform:none;visibility:visible}
+.drawer a,.drawer button{display:flex;gap:10px;align-items:center;text-decoration:none;padding:12px;border-radius:12px;border:0;background:none;font:500 15px Poppins;color:var(--ink);cursor:pointer;text-align:left}
+.drawer a:hover,.drawer button:hover{background:var(--soft);color:var(--vio)}
+.scrim{position:fixed;inset:0;background:#1f163366;z-index:55}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:90;font-size:14px;max-width:90vw}
+@media(max-width:980px){.sep,.explore{display:none}.sbox{max-width:none}}
+@media(max-width:720px){.top{height:auto;flex-wrap:wrap;padding-block:10px;gap:8px}.logo{font-size:21px}.logo svg{width:24px;height:24px}.citybtn{padding:0 4px;font-size:14px}.ct svg{width:50px;height:42px}.sbox{order:3;flex-basis:100%}#loginBtn,#adminBtn,.sublinks{display:none}.right{gap:6px}.btn.create{padding:8px 14px;min-height:40px;font-size:14px}.citybtn svg:last-child{display:none}.round{width:40px;height:40px}.tab{padding:7px 12px}}
+</style>
+<header>
+  <div class="wrap top">
+    <a class="logo" href="#discover" aria-label="Evnterz home"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><path d="M6 6h20a2 2 0 0 1 2 2v4a4 4 0 0 0 0 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4a4 4 0 0 0 0-8V8a2 2 0 0 1 2-2z" fill="url(#lg)"/><path d="M12 12h9M12 16h7M12 20h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>evnterz</a>
+    <div class="sep"></div>
+    <div class="explore">
+      <button class="xbtn" id="xBtn" aria-expanded="false">Explore <svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="xmenu hide" id="xMenu"></div>
+    </div>
+    <label class="sbox"><input id="q" placeholder="Search for any event" aria-label="Search for any event"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></label>
+    <div class="right">
+      <button class="citybtn" id="cityBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="cityLbl">Select city</span><svg class="ic" viewBox="0 0 24 24" style="width:14px"><path d="m6 9 6 6 6-6"/></svg></button>
+      <a class="btn create" href="#host" style="text-decoration:none">Create</a>
+      <a class="btn ghost hide" id="adminBtn" href="#admin" style="text-decoration:none;padding:9px 18px">Dashboard</a>
+      <a class="btn ghost" id="loginBtn" href="#login" style="text-decoration:none;padding:9px 20px">Login</a>
+      <button class="round" id="menuBtn" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+    </div>
+  </div>
+  <div class="sub"><div class="wrap">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="events"><svg class="ic" viewBox="0 0 24 24"><path d="m3 21 5-14 9 9z"/><path d="M14 4v2M19 9h2M17 5l1-1"/></svg>Events</button>
+      <button class="tab" data-tab="activities"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4z"/></svg>Activities</button>
+      <button class="tab" data-tab="rsvp"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>RSVP</button>
+    </div>
+    <div class="sublinks">
+      <button id="newBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg>What's new</button>
+      <span style="width:1px;height:22px;background:var(--line)"></span>
+      <button id="appBtn"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Get app</button>
+    </div>
+  </div></div>
+</header>
+<div class="scrim hide" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="Menu">
+  <b style="font-size:18px;padding:6px 12px 12px" id="dHello">Welcome to Evnterz</b>
+  <a href="#discover">Discover events</a>
+  <a href="#host">Create an event</a>
+  <a href="#mine">My tickets and passes</a>
+  <a href="#admin" id="dAdmin" class="hide">Dashboard</a>
+  <button id="dCity">Change city</button>
+  <a href="#login" id="dLogin">Log in or sign up</a>
+  <button id="logoutBtn" class="hide">Log out</button>
+</nav>
+<div style="background:var(--lav);color:var(--vio2);font-size:13px;padding:7px 0" class="hide" id="demoBanner"><div class="wrap">Demo mode: this preview can't reach Supabase, so login and events are simulated in your browser. On the hosted site everything is live.</div></div>
+
+<!-- CITY MODAL -->
+<style>
+.modal{position:fixed;inset:0;z-index:80;background:#1f163380;display:grid;place-items:center;padding:16px}
+.mbox{background:#fff;border-radius:16px;width:min(1000px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:28px clamp(16px,4vw,40px) 10px;position:relative;box-shadow:0 30px 80px #2e106550}
+.mbox h2{text-align:center;font-size:clamp(17px,4.4vw,20px);font-weight:600;margin-bottom:22px;padding:0 34px}
+input::-webkit-calendar-picker-indicator{display:none!important}
+.countries{flex-wrap:wrap}
+.mx{position:absolute;right:14px;top:14px;width:40px;height:40px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--mute)}
+.loc{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;padding:0 6px 0 14px}
+.loc .ic{color:var(--vio)}
+.loc input{border:0;min-height:48px}.loc input:focus{box-shadow:none}
+.loc button{border:0;border-left:1px solid var(--line);background:none;padding:0 12px;height:32px;cursor:pointer;color:var(--vio)}
+.countries{display:flex;gap:8px;overflow-x:auto;padding:18px 0;border-bottom:1px solid var(--line)}
+.cc{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:500 14px Poppins;cursor:pointer;color:var(--ink);min-height:38px}
+.cc svg{width:20px;height:14px;border-radius:2px;box-shadow:0 0 0 1px #0001}
+.cc.on{border-color:var(--vio);background:var(--lav);color:var(--vio2)}
+.pop{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px;padding:6px 0 20px;border-bottom:1px solid var(--line)}
+.ct{border:0;background:#f8f7fb;border-radius:10px;padding:14px 6px 10px;cursor:pointer;display:grid;justify-items:center;gap:8px;font:500 13px Poppins;color:var(--ink);transition:background .2s,transform .2s}
+.ct svg{width:64px;height:52px;stroke:#5b5470;fill:none;stroke-width:1.4;stroke-linejoin:round}
+.ct:hover,.ct.on{background:var(--lav);color:var(--vio2);transform:translateY(-2px)}
+.ct:hover svg,.ct.on svg{stroke:var(--vio)}
+.other{display:grid;justify-items:center;padding:16px 0 0}
+.other select{width:min(320px,100%)}
+.lmsg{font-size:13px;color:var(--vio2);min-height:18px;margin-top:8px}
+</style>
+<div class="modal hide" id="cityModal" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <div class="mbox">
+    <button class="mx" id="cmX" aria-label="Close">×</button>
+    <h2 id="cmTitle">Select your city to continue</h2>
+    <div class="loc"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="locQ" placeholder="Search for a location" aria-label="Search for a location" list="allCities"><button id="locBtn" aria-label="Use my location" title="Use my location"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
+    <datalist id="allCities"></datalist>
+    <div class="lmsg" id="locMsg"></div>
+    <div class="countries" id="countries"></div>
+    <p style="margin:16px 0 10px;color:var(--mute)">Popular cities</p>
+    <div class="pop" id="pop"></div>
+    <div class="other"><select id="otherSel" aria-label="Events in other cities"></select>
+      <svg viewBox="0 0 320 110" width="320" style="max-width:100%;margin-top:8px" aria-hidden="true">
+        <g fill="#ede9fe"><circle cx="40" cy="98" r="10"/><circle cx="285" cy="96" r="12"/></g>
+        <g fill="#d6cff0"><rect x="95" y="38" width="26" height="62"/><rect x="125" y="20" width="22" height="80"/><rect x="175" y="28" width="24" height="72"/><rect x="203" y="46" width="22" height="54"/><rect x="70" y="60" width="22" height="40"/><rect x="230" y="62" width="20" height="38"/></g>
+        <g fill="#fff" opacity=".7"><rect x="100" y="46" width="5" height="5"/><rect x="110" y="46" width="5" height="5"/><rect x="100" y="58" width="5" height="5"/><rect x="129" y="30" width="5" height="5"/><rect x="138" y="30" width="5" height="5"/><rect x="129" y="42" width="5" height="5"/><rect x="180" y="36" width="5" height="5"/><rect x="190" y="36" width="5" height="5"/><rect x="180" y="48" width="5" height="5"/></g>
+        <rect x="40" y="99" width="240" height="2" fill="#c4b5fd"/>
+        <path d="M160 104s-20-18-20-32a20 20 0 0 1 40 0c0 14-20 32-20 32z" fill="url(#lg)"/><circle cx="160" cy="72" r="8" fill="#fff"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- DISCOVER -->
+<style>
+.hero{background:linear-gradient(180deg,#f6f3ff,#fff);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:30px;align-items:center;padding-block:clamp(34px,5vw,70px)}
+.hero h1{font-size:clamp(34px,5vw,54px);font-weight:700}
+.hero h1 span{color:var(--vio)}
+.hero p{color:var(--mute);font-size:17px;max-width:46ch;margin:14px 0 22px}
+.hsearch{display:flex;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 14px 40px #7c3aed18;max-width:560px}
+.hsearch input{border:0}.hsearch input:focus{box-shadow:none}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.qp{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:500 14px Poppins;cursor:pointer;color:var(--ink);min-height:40px}
+.qp:hover{border-color:var(--vio);color:var(--vio)}
+.fan{position:relative;height:380px;perspective:1100px}
+.fan .poster{position:absolute;width:200px;height:280px;border-radius:16px;box-shadow:0 30px 60px #4c1d9540;transition:transform .5s}
+.fan .poster:nth-child(1){left:6%;top:50px;transform:rotate(-10deg) rotateY(12deg)}
+.fan .poster:nth-child(2){left:calc(50% - 100px);top:10px;z-index:2;transform:translateZ(40px)}
+.fan .poster:nth-child(3){right:6%;top:50px;transform:rotate(10deg) rotateY(-12deg)}
+.fan:hover .poster:nth-child(1){transform:rotate(-14deg) translateX(-14px)}.fan:hover .poster:nth-child(3){transform:rotate(14deg) translateX(14px)}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.fan{height:300px}.fan .poster{width:150px;height:210px}.fan .poster:nth-child(2){left:calc(50% - 75px)}}
+.sec{padding-block:42px 10px}
+.sh{display:flex;align-items:end;gap:16px;margin-bottom:18px}
+.sh h2{font-size:clamp(24px,3vw,32px);font-weight:700}
+.sh p{margin:4px 0 0;color:var(--mute)}
+.arrows{margin-left:auto;display:flex;gap:8px}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,230px);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 20px;scrollbar-width:thin}
+.rail>*{scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px;padding:6px 0 20px}
+.card{background:#fff;border:1px solid #e4def5;border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0));transition:transform .25s,box-shadow .25s}
+.card:hover{--ty:-4px;box-shadow:0 18px 36px #7c3aed22}
+.card .poster{aspect-ratio:3/3.4;border-radius:0}
+.cb{padding:12px 12px 14px;display:grid;gap:6px}
+.cb h3{font-size:16px;font-weight:600;display:flex;gap:6px;align-items:center}
+.cb h3 .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vb{flex:none;width:18px;height:18px}
+.row{display:flex;align-items:center;gap:7px;color:var(--mute);font-size:14px}
+.row .ic{color:var(--vio);width:16px;height:16px}
+.fp{margin-left:auto;font-size:14px;color:var(--ink);font-weight:500;border-bottom:2px solid #c4b5fd}
+.fp.free{border-color:#7c3aed}
+.poster{position:relative;overflow:hidden;color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:space-between;background:var(--p,#7c3aed)}
+.poster.lt{color:#2e1065}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster .k{font-size:11px;font-weight:600;letter-spacing:.06em;opacity:.9;position:relative}
+.poster .pt{font-weight:800;font-size:clamp(20px,2.2vw,26px);line-height:1.02;position:relative;text-wrap:balance}
+.poster .pd{display:inline-flex;gap:6px;align-items:center;background:#ffffffe6;color:#4c1d95;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:600;width:max-content;position:relative}
+.poster .bl{position:absolute;border-radius:50%;opacity:.16;background:#fff}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.cat{border:1px solid var(--line);background:linear-gradient(160deg,#fff,#f6f3ff);border-radius:16px;padding:18px 14px;text-align:left;cursor:pointer;font:600 15px Poppins;color:var(--ink);display:grid;gap:10px;min-height:110px}
+.cat .ic{width:30px;height:30px;color:var(--vio)}
+.cat small{font-weight:400;color:var(--mute)}
+.cat:hover,.cat.on{border-color:var(--vio);box-shadow:0 10px 26px #7c3aed1f}
+.empty{grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--mute);background:var(--soft);border-radius:16px}
+.note{font-size:13px;color:var(--mute);margin:0 0 6px}
+.cta{margin:40px 0 10px;border-radius:24px;background:var(--grad);color:#fff;padding:clamp(26px,4vw,46px);display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.cta h2{font-size:clamp(24px,3vw,34px)}
+.cta p{margin:6px 0 0;opacity:.85}
+.cta .btn{background:#fff;color:var(--vio2);margin-left:auto}
+.totop{position:fixed;right:22px;bottom:22px;width:48px;height:48px;border-radius:50%;border:0;background:var(--grad);color:#fff;box-shadow:0 10px 24px #7c3aed55;cursor:pointer;z-index:35;display:grid;place-items:center}
+</style>
+<main id="v-discover">
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Feel the moment, <span>live it</span> with the people around you</h1>
+    <p>Concerts, runs, workshops and meetups in <b id="heroCity">your city</b>. Book in a tap, or create your own event in minutes.</p>
+    <form class="hsearch" id="hForm"><input id="hq" placeholder="Search concerts, runs, comedy…" aria-label="Search events"><button class="btn">Search</button></form>
+    <div class="quick" id="quick"></div>
+  </div>
+  <div class="fan" id="fan" aria-hidden="true"></div>
+</div></section>
+<div class="wrap">
+  <section class="sec">
+    <div class="sh"><div><h2 id="featH">Featured events</h2><p>Explore top events and unforgettable experiences</p></div>
+      <div class="arrows"><button class="round" id="prevF" aria-label="Previous"><svg class="ic" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="round" id="nextF" aria-label="Next"><svg class="ic" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+    <p class="note hide" id="sampleNote">Sample events are shown until the first real event is published.</p>
+    <div class="rail" id="feat"></div>
+  </section>
+  <section class="sec">
+    <div class="sh"><div><h2>Browse by category</h2><p>Find what you're in the mood for</p></div></div>
+    <div class="cats" id="cats"></div>
+  </section>
+  <section class="sec" id="allSec">
+    <div class="sh"><div><h2 id="allH">All events</h2><p id="allP"></p></div></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <div class="cta"><div><h2>Have an event in mind?</h2><p>Create it on Evnterz, share the link and watch the seats fill.</p></div><a class="btn" href="#host" style="text-decoration:none">Create event</a></div>
+</div>
+</main>
+
+<!-- AUTH -->
+<style>
+.authw{min-height:calc(100vh - 126px);display:grid;place-items:center;padding:40px 16px;background:linear-gradient(180deg,#f6f3ff,#fff)}
+.box{width:100%;max-width:440px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 30px 70px #7c3aed1c}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:999px;padding:4px;margin:20px 0}
+.seg button{border:0;background:none;color:var(--mute);font:600 15px Poppins;padding:10px;border-radius:999px;cursor:pointer;min-height:42px}
+.seg button.on{background:var(--grad);color:#fff}
+label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:16px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.msg{font-size:14px;min-height:20px;margin-top:10px}.msg.err{color:#be123c}.msg.ok{color:var(--vio2)}
+</style>
+<main id="v-login" class="hide"><div class="authw"><div class="box">
+  <h2 style="font-size:28px">Welcome to Evnterz</h2>
+  <p style="color:var(--mute);margin:6px 0 0">Log in to book tickets and create events.</p>
+  <div class="seg"><button id="tabIn" class="on" type="button">Log in</button><button id="tabUp" type="button">Sign up</button></div>
+  <form id="authForm">
+    <label id="nameRow" class="hide">Full name<input id="aName" autocomplete="name"></label>
+    <label>Email<input id="aEmail" type="email" required autocomplete="email"></label>
+    <label>Password<input id="aPass" type="password" required minlength="6" autocomplete="current-password"></label>
+    <button class="btn" style="width:100%" id="authBtn">Log in</button>
+  </form>
+  <div class="or">or</div>
+  <button class="btn ghost" style="width:100%" id="googleBtn" type="button">Continue with Google</button>
+  <button class="btn ghost" style="width:100%;margin-top:8px" id="magicBtn" type="button">Email me a magic link</button>
+  <div class="msg" id="authMsg"></div>
+</div></div></main>
+
+<!-- HOST -->
+<style>
+.formw{max-width:820px;padding-block:40px 70px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media(max-width:600px){.two{grid-template-columns:1fr}}
+.hostgrid{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:24px;align-items:start}
+@media(max-width:820px){.hostgrid{grid-template-columns:1fr}}
+</style>
+<main id="v-host" class="hide"><div class="wrap formw" style="max-width:1080px">
+  <h2 style="font-size:clamp(28px,4vw,40px)">Create an event</h2>
+  <p style="color:var(--mute)">Publish to Evnterz. Guests book through your event page and you can see everyone who registered.</p>
+  <div class="hostgrid">
+  <form id="hostForm" class="box" style="max-width:none;margin-top:12px">
+    <label>Event title<input id="hTitle" required maxlength="120" placeholder="Sunrise 5K Beach Run"></label>
+    <div class="two">
+      <label>Category<select id="hCat"></select></label>
+      <label>City<input id="hCity" required list="allCities" placeholder="Chennai"></label>
+      <label>Starts<input id="hDate" type="datetime-local" required></label>
+      <label>Venue<input id="hVenue" placeholder="Besant Nagar Beach"></label>
+      <label>Ticket price (₹, 0 = free)<input id="hPrice" type="number" min="0" value="0"></label>
+      <label>Capacity<input id="hCap" type="number" min="1" placeholder="200"></label>
+    </div>
+    <label>Poster image URL (optional)<input id="hCover" type="url" placeholder="https://…"></label>
+    <label>Description<textarea id="hDesc" rows="5" placeholder="What guests can expect, schedule, who should come"></textarea></label>
+    <button class="btn">Publish event</button>
+    <div class="msg" id="hostMsg"></div>
+  </form>
+  <div style="margin-top:12px"><p class="note">Live poster preview</p><div id="prev"></div></div>
+  </div>
+</div></main>
+
+<!-- MINE -->
+<main id="v-mine" class="hide"><div class="wrap" style="padding-block:40px 70px">
+  <h2 style="font-size:clamp(28px,4vw,40px)">My tickets and passes</h2>
+  <div class="sh" style="margin-top:28px"><h2 style="font-size:20px">Tickets I've booked</h2></div><div class="grid" id="gReg"></div>
+  <div class="sh"><h2 style="font-size:20px">Events I'm hosting</h2></div><div class="grid" id="gHost"></div>
+</div></main>
+
+<!-- EVENT PAGE (3D) -->
+<style>
+.ev3d{position:relative;height:min(64vh,600px);min-height:380px;overflow:hidden;background:radial-gradient(700px 420px at 20% 15%,#ddd6fe,transparent 60%),radial-gradient(700px 460px at 85% 80%,#e9d5ff,transparent 60%),linear-gradient(180deg,#f6f3ff,#fff)}
+.ev3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;cursor:grab;touch-action:pan-y}
+.ev3d canvas:active{cursor:grabbing}
+.ev3d .back{position:absolute;z-index:2;top:16px;left:max(3vw,16px);background:#fff;border:1px solid var(--line);text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:500;box-shadow:0 6px 16px #7c3aed18}
+.ev3d .hint{position:absolute;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);font-size:13px;background:#fff;border:1px solid var(--line);padding:6px 14px;border-radius:999px;white-space:nowrap;color:var(--mute)}
+.live{position:absolute;z-index:2;top:16px;right:max(3vw,16px);display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--vio2)}
+.live i{width:9px;height:9px;border-radius:50%;background:#7c3aed;box-shadow:0 0 0 0 #7c3aed;animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px #7c3aed00}}
+.fb{position:absolute;inset:0;display:none;place-items:center;perspective:1000px}
+.ev3d.nogl .fb{display:grid}.ev3d.nogl .hint{display:none}
+.fb>div{width:min(520px,84%);aspect-ratio:2/1;border-radius:22px;background:var(--grad);color:#fff;box-shadow:0 40px 80px #4c1d9540;padding:26px;display:flex;flex-direction:column;justify-content:flex-end;animation:sway 7s ease-in-out infinite}
+.fb b{font:800 clamp(22px,4vw,34px) Poppins,sans-serif}
+@keyframes sway{0%,100%{transform:rotateY(-14deg) rotateX(8deg)}50%{transform:rotateY(14deg) rotateX(-4deg)}}
+.evbody{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;padding-block:34px 40px;align-items:start}
+.evbody h1{font-size:clamp(30px,4.4vw,46px);margin:10px 0 16px;font-weight:700}
+.pill{display:inline-block;background:var(--lav);color:var(--vio2);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:600}
+.facts{display:grid;gap:12px;margin-bottom:22px}
+.facts>div{display:flex;gap:12px;align-items:center}
+.facts svg{flex:none;width:42px;height:42px;padding:10px;border-radius:12px;background:var(--soft);stroke:var(--vio);fill:none;stroke-width:2}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:18px}
+.panel h3{font-size:18px;margin-bottom:12px;font-weight:600}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;text-align:center}
+.cd div{background:var(--soft);border-radius:14px;padding:12px 4px}
+.cd b{display:block;font:700 clamp(24px,4vw,34px) Poppins,sans-serif;color:var(--vio);font-variant-numeric:tabular-nums}
+.cd span{font-size:13px;color:var(--mute)}
+.side{position:sticky;top:146px;box-shadow:0 24px 60px #7c3aed18}
+.big{font:700 32px Poppins,sans-serif;white-space:nowrap}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .6s}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acts>*{font-size:14px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;padding:10px}
+.hostrow{display:flex;gap:12px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font:700 18px Poppins,sans-serif;flex:none}
+.ctabar{display:none}
+@media(max-width:900px){.evbody{grid-template-columns:1fr}.side{position:static}
+ .ctabar{display:flex;position:fixed;z-index:30;left:0;right:0;bottom:0;gap:12px;align-items:center;justify-content:space-between;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));background:#fffffff0;backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+ #v-event{padding-bottom:80px}}
+</style>
+<main id="v-event" class="hide">
+  <section class="ev3d" id="stage">
+    <a class="back" href="#discover">← All events</a>
+    <div class="live"><i></i><span id="liveTxt">Live</span></div>
+    <div class="fb"><div><span id="fbMeta"></span><b id="fbTitle"></b></div></div>
+    <div class="hint">Drag to spin your ticket</div>
+  </section>
+  <div class="wrap evbody">
+    <div>
+      <span class="pill" id="eCat"></span>
+      <h1 id="eTitle"></h1>
+      <div class="facts">
+        <div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div><b id="eWhen"></b><div style="color:var(--mute);font-size:14px" id="eRel"></div></div></div>
+        <div><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><div><b id="eWhere"></b><div><a id="eMap" style="color:var(--vio);font-size:14px" href="#">Open in Google Maps</a></div></div></div>
+        <div><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/></svg><div><b id="ePrice"></b><div style="color:var(--mute);font-size:14px">per guest</div></div></div>
+      </div>
+      <div class="panel"><h3 id="cdHead">Starts in</h3><div class="cd" id="cd"></div></div>
+      <div class="panel"><h3>About this event</h3><p id="eDesc" style="margin:0;white-space:pre-line"></p></div>
+      <div class="panel"><h3>Hosted by</h3><div class="hostrow"><div class="av" id="hAv"></div><div><b id="hName"></b><div style="color:var(--mute);font-size:14px">Event host on Evnterz</div></div></div></div>
+    </div>
+    <aside class="panel side">
+      <div class="big" id="sPrice"></div>
+      <div style="color:var(--mute);margin-top:6px" id="sGoing"></div>
+      <div class="bar"><i id="sBar"></i></div>
+      <div style="color:var(--mute);font-size:14px" id="sLeft"></div>
+      <button class="btn" id="regBtn" style="width:100%;margin-top:16px;font-size:16px">Register</button>
+      <button class="btn ghost hide" id="passBtn" style="width:100%;margin-top:8px">View my pass</button>
+      <div class="acts"><a class="btn ghost" id="eCal" href="#">Add to calendar</a><button class="btn ghost" id="shareBtn" type="button">Copy link</button></div>
+      <div class="msg" id="regMsg"></div>
+    </aside>
+  </div>
+  <div class="wrap" style="padding-bottom:50px"><div class="sh"><h2 style="font-size:24px">More events you might like</h2></div><div class="rail" id="eSim"></div></div>
+  <div class="ctabar"><div><div style="font-weight:600" id="cPrice"></div><div style="color:var(--mute);font-size:13px" id="cGoing"></div></div><button class="btn" id="regBtn2">Register</button></div>
+</main>
+
+<!-- ADMIN / HOST DASHBOARD -->
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:8px 0 24px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.stat b{display:block;font-size:30px;font-weight:700;color:var(--vio2);font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:13px}
+.atabs{width:max-content;max-width:100%;overflow-x:auto;margin-bottom:16px}
+.apane{background:#fff;border:1px solid var(--line);border-radius:18px;padding:8px 8px 4px}
+.tg{width:46px;height:26px;border-radius:99px;border:0;background:#e5e1f0;position:relative;cursor:pointer;flex:none}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .2s}
+.tg.on{background:var(--vio)}.tg.on::after{left:23px}.tg:disabled{opacity:.4;cursor:not-allowed}
+.sm{padding:6px 12px;min-height:34px;font-size:13px;border-radius:999px}
+.danger{color:#be123c;border-color:#fecdd3}
+.ok{color:#047857;font-weight:600}.no{color:var(--mute)}
+.afilter{display:flex;gap:10px;flex-wrap:wrap;padding:8px 8px 12px}
+.afilter input,.afilter select{max-width:280px}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:16px}
+@media(max-width:760px){.ci{grid-template-columns:1fr}}
+.res{border-radius:16px;padding:22px;min-height:160px;display:grid;align-content:center;gap:6px;background:var(--soft);text-align:center}
+.res.good{background:#ecfdf5;color:#065f46}.res.bad{background:#fff1f2;color:#9f1239}
+.res b{font-size:22px}
+video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
+</style>
+<main id="v-admin" class="hide"><div class="wrap" style="padding-block:34px 70px">
+  <div class="sh" style="flex-wrap:wrap"><div><h2 id="aTitle">Admin panel</h2><p id="aSub">Manage events, guests, users and check-ins</p></div>
+    <div class="arrows" style="flex-wrap:wrap"><a class="btn" href="#host" style="text-decoration:none">Add event</a><button class="btn ghost" id="importBtn">Import sample events</button></div></div>
+  <div class="stats" id="aStats"></div>
+  <div class="tabs atabs" id="aTabs">
+    <button class="tab on" data-at="events">Events</button><button class="tab" data-at="guests">Guests and passes</button><button class="tab" data-at="users" id="usersTab">Users</button><button class="tab" data-at="checkin">Check-in</button>
+  </div>
+  <div class="apane" id="aPane"></div>
+  <div class="msg" id="aMsg"></div>
+</div></main>
+
+<!-- PASS MODAL -->
+<style>
+.pass{background:#fff;border-radius:22px;width:min(400px,100%);max-height:calc(100vh - 32px);overflow:auto;position:relative;box-shadow:0 30px 80px #2e106560}
+.ptop{background:var(--grad);color:#fff;padding:22px 24px 26px;position:relative}
+.ptop .k{font-size:12px;font-weight:600;letter-spacing:.06em;opacity:.85}
+.ptop h3{font-size:24px;font-weight:700;margin:6px 0 10px}
+.ptop p{margin:0;font-size:14px;opacity:.92}
+.perf{height:22px;position:relative;background:#fff}
+.perf::before{content:"";position:absolute;left:18px;right:18px;top:10px;border-top:2px dashed #ddd6fe}
+.perf i{position:absolute;top:-1px;width:24px;height:24px;border-radius:50%;background:#1f163380}
+.perf i:first-child{left:-12px}.perf i:last-child{right:-12px}
+.pqr{display:grid;justify-items:center;gap:8px;padding:4px 24px 10px}
+.pqr #qr svg{width:210px;height:210px;display:block}
+.pcode{font:600 13px ui-monospace,Menlo,monospace;letter-spacing:.04em;color:var(--mute);word-break:break-all;text-align:center}
+.pstat{font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--lav);color:var(--vio2)}
+.pstat.used{background:#ecfdf5;color:#047857}
+.pmeta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:12px 24px;border-top:1px solid var(--line);font-size:13px}
+.pmeta span{display:block;color:var(--mute);font-size:12px}
+.pacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 24px 22px}
+.pacts .btn{font-size:14px;padding:10px}
+.ptop .mx{color:#fff;z-index:3}
+.ptop .k{padding-right:40px}
+</style>
+<div class="modal hide" id="passModal" role="dialog" aria-modal="true" aria-label="Event pass">
+  <div class="pass">
+    <div class="ptop"><button class="mx" id="pX" aria-label="Close">×</button><div class="k" id="pK"></div><h3 id="pT"></h3><p id="pW"></p><p id="pV"></p></div>
+    <div class="perf"><i></i><i></i></div>
+    <div class="pqr"><div id="qr"></div><div class="pcode" id="pC"></div><div class="pstat" id="pS"></div></div>
+    <div class="pmeta"><div><span>Guest</span><b id="pG"></b></div><div><span>Price</span><b id="pP"></b></div><div><span>Booked</span><b id="pB"></b></div></div>
+    <div class="pacts"><button class="btn" id="pDl">Download pass</button><button class="btn ghost" id="pCopy">Copy code</button></div>
+  </div>
+</div>
+
+<style>
+footer{background:#faf8ff;border-top:1px solid var(--line);padding:34px 0;color:var(--mute);font-size:14px;margin-top:30px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+footer a{text-decoration:none}footer a:hover{color:var(--vio)}
+</style>
+<footer><div class="wrap"><b style="color:var(--ink)">evnterz</b><span>Discover, book and create events</span><span style="margin-left:auto;display:flex;gap:18px"><a href="#discover">Discover</a><a href="#host">Create</a><a href="#mine">My tickets</a></span></div></footer>
+<button class="totop hide" id="toTop" aria-label="Back to top"><svg class="ic" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="js/app1.js"></script>
+<script src="js/app2.js"></script>
+<script src="js/app3.js"></script>
+<script src="js/app4.js"></script>
+<script src="js/app5.js"></script>
+<script src="js/app6.js"></script>
+</body>
+</html>
