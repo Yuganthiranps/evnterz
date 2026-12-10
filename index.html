@@ -334,6 +334,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
       <label>Organiser name (optional)<input id="hOrg" placeholder="SphereThinkers"></label>
       <label>About the organiser (optional)<input id="hOrgAbout" placeholder="A community of founders in Chennai"></label>
     </div>
+    <div class="rep" data-kind="tickets"><div class="rh"><div><b>Ticket types</b><div style="font-size:13px;color:var(--mute)">Optional. Leave empty for one "General admission" ticket at the price above. Add Early bird, VIP or Group tickets here.</div></div><button type="button" class="btn ghost sm" data-add="tickets">+ Add ticket</button></div><div class="rows"></div></div>
     <div class="rep" data-kind="agenda"><div class="rh"><b>Agenda</b><button type="button" class="btn ghost sm" data-add="agenda">+ Add item</button></div><div class="rows"></div></div>
     <div class="rep" data-kind="speakers"><div class="rh"><b>Speakers</b><button type="button" class="btn ghost sm" data-add="speakers">+ Add speaker</button></div><div class="rows"></div></div>
     <div class="rep" data-kind="sponsors"><div class="rh"><b>Sponsors and partners</b><button type="button" class="btn ghost sm" data-add="sponsors">+ Add sponsor</button></div><div class="rows"></div></div>
@@ -351,6 +352,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
   <h2 style="font-size:clamp(28px,4vw,40px)">My tickets and passes</h2>
   <div class="sh" style="margin-top:28px"><h2 style="font-size:20px">Tickets I've booked</h2></div><div class="grid" id="gReg"></div>
   <div class="sh"><h2 style="font-size:20px">Events I'm hosting</h2></div><div class="grid" id="gHost"></div>
+  <div class="sh"><h2 style="font-size:20px">Booking history and refunds</h2></div><div class="panel" style="padding:8px" id="gOrders"></div>
 </div></main>
 
 <!-- EVENT PAGE (3D) -->
@@ -448,7 +450,9 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
       <div style="color:var(--mute);margin-top:6px" id="sGoing"></div>
       <div class="bar"><i id="sBar"></i></div>
       <div style="color:var(--mute);font-size:14px" id="sLeft"></div>
+      <div class="tix" id="tTypes"></div>
       <button class="btn" id="regBtn" style="width:100%;margin-top:16px;font-size:16px">Register</button>
+      <button class="btn ghost hide" id="cancelBtn" style="width:100%;margin-top:8px">Cancel booking</button>
       <button class="btn ghost hide" id="passBtn" style="width:100%;margin-top:8px">View my pass</button>
       <a class="btn ghost hide" id="joinBtn" target="_blank" rel="noopener" style="width:100%;margin-top:8px;display:flex;justify-content:center;text-decoration:none">Join online</a>
       <div style="color:var(--mute);font-size:13px;margin-top:8px" id="sDeadline"></div>
@@ -622,6 +626,20 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .stat b{display:block;font-size:30px;font-weight:700;color:var(--vio2);font-variant-numeric:tabular-nums}
 .stat span{color:var(--mute);font-size:13px}
+.stat small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.anp{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.anp h3{font-size:16px;margin-bottom:12px}
+.an2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.an2{grid-template-columns:1fr}}
+.vb{display:flex;align-items:flex-end;gap:3px;height:150px;border-bottom:1px solid var(--line)}
+.vb>div{flex:1;height:100%;display:flex;align-items:flex-end}
+.vb i{display:block;width:100%;background:var(--grad);border-radius:4px 4px 0 0}
+.vbx{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+.hb{display:grid;grid-template-columns:minmax(80px,1fr) 2fr auto;gap:10px;align-items:center;font-size:14px;margin-bottom:8px}
+.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb i{display:block;height:12px;border-radius:99px;background:var(--grad)}
+.hb b{font-weight:500;white-space:nowrap;font-size:13px}
+.testbar{background:#fef3c7;color:#92400e;border-radius:10px;padding:8px 12px;font-size:13px}
 .atabs{width:max-content;max-width:100%;overflow-x:auto;margin-bottom:16px}
 .apane{background:#fff;border:1px solid var(--line);border-radius:18px;padding:8px 8px 4px}
 .tg{width:46px;height:26px;border-radius:99px;border:0;background:#e5e1f0;position:relative;cursor:pointer;flex:none}
@@ -644,7 +662,7 @@ video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
     <div class="arrows" style="flex-wrap:wrap"><a class="btn" href="#host" style="text-decoration:none">Add event</a><button class="btn ghost" id="importBtn">Import sample events</button></div></div>
   <div class="stats" id="aStats"></div>
   <div class="tabs atabs" id="aTabs">
-    <button class="tab on" data-at="events">Events</button><button class="tab" data-at="guests">Guests and passes</button><button class="tab" data-at="users" id="usersTab">Users</button><button class="tab" data-at="checkin">Check-in</button>
+    <button class="tab on" data-at="events">Events</button><button class="tab" data-at="guests">Guests and passes</button><button class="tab" data-at="users" id="usersTab">Users</button><button class="tab" data-at="checkin">Check-in</button><button class="tab" data-at="analytics">Sales analyser</button>
   </div>
   <div class="apane" id="aPane"></div>
   <div class="msg" id="aMsg"></div>
@@ -677,11 +695,46 @@ video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
   <div class="pass">
     <div class="ptop"><button class="mx" id="pX" aria-label="Close">×</button><div class="k" id="pK"></div><h3 id="pT"></h3><p id="pW"></p><p id="pV"></p></div>
     <div class="perf"><i></i><i></i></div>
+    <div class="pnav hide" id="pNav"><button type="button" id="pPrev" aria-label="Previous pass">‹</button><span id="pIdx"></span><button type="button" id="pNext" aria-label="Next pass">›</button></div>
     <div class="pqr"><div id="qr"></div><div class="pcode" id="pC"></div><div class="pstat" id="pS"></div></div>
-    <div class="pmeta"><div><span>Guest</span><b id="pG"></b></div><div><span>Price</span><b id="pP"></b></div><div><span>Booked</span><b id="pB"></b></div></div>
-    <div class="pacts"><button class="btn" id="pDl">Download pass</button><button class="btn ghost" id="pCopy">Copy code</button></div>
+    <div class="pmeta"><div><span>Guest</span><b id="pG"></b></div><div><span>Ticket</span><b id="pTT"></b> <b id="pP" style="font-weight:500;color:var(--mute)"></b></div><div><span>Booked</span><b id="pB"></b></div></div>
+    <div class="pacts"><button class="btn" id="pDl">Download PDF</button><button class="btn ghost" id="pCopy">Copy code</button></div>
   </div>
 </div>
+
+<!-- CHECKOUT -->
+<style>
+.tix{display:grid;gap:8px;margin-top:14px}
+.tix:empty{display:none}
+.tt{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tt small{display:block;color:var(--mute);font-size:12px}
+.tt span{font-weight:600;white-space:nowrap}
+.tt.sold,.tt.ended{opacity:.55}.tt.soon small{color:#b45309}
+.danger-on{background:#be123c!important;color:#fff!important;border-color:#be123c!important}
+.co{background:#fff;border-radius:22px;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;position:relative;padding:24px;box-shadow:0 30px 80px #2e106560}
+.cohead small{color:var(--mute)}.cohead h3{font-size:22px;margin:4px 34px 12px 0}
+.testbar{background:#fef3c7;color:#92400e;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:6px}
+.co h4{margin:16px 0 8px;font-size:15px}.co h4 small{font-weight:400;color:var(--mute)}
+.corow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.corow small{display:block;color:var(--mute);font-size:13px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;color:var(--vio2)}
+.step button:disabled{opacity:.35;cursor:not-allowed}
+.step output{min-width:18px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.names{display:grid;gap:8px}
+.pm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pm label{border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;font-weight:500;margin:0;display:block}
+.pm label.on{border-color:var(--vio);background:var(--lav);color:var(--vio2)}
+.pm input{position:absolute;opacity:0;pointer-events:none}
+.coNote{font-size:13px;color:var(--mute);margin:8px 0 0}
+.cosum{display:flex;justify-content:space-between;align-items:center;margin:18px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
+.cosum b{font-size:24px}
+.done{text-align:center;padding:10px 0}.done .tick{width:64px;height:64px;border-radius:50%;background:#ecfdf5;color:#047857;font-size:32px;display:grid;place-items:center;margin:0 auto 12px}
+.done h3{font-size:24px;margin-bottom:6px}.done p{color:var(--mute);margin:0 0 18px}
+.pnav{display:flex;justify-content:center;align-items:center;gap:14px;padding:4px 0 8px;font-size:13px;color:var(--mute)}
+.pnav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:18px;color:var(--vio2)}
+</style>
+<div class="modal hide" id="coModal" role="dialog" aria-modal="true" aria-label="Book tickets"><div class="co"><button class="mx" id="coX" aria-label="Close">×</button><div id="coBody"></div></div></div>
 
 <style>
 footer{background:#faf8ff;border-top:1px solid var(--line);padding:34px 0;color:var(--mute);font-size:14px;margin-top:30px}
@@ -701,6 +754,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--vio)}
 <script src="js/app3.js"></script>
 <script src="js/app4.js"></script>
 <script src="js/app5.js"></script>
+<script src="js/app7.js"></script>
 <script src="js/app6.js"></script>
 </body>
 </html>

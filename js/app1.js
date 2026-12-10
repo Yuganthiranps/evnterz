@@ -94,6 +94,7 @@ async function load(){
     isAdmin=!!user?.admin;
     mineAll=demo.events.filter(e=>user&&(e.host_id===user.id||regs.has(e.id)));
   }
+  await loadMine();
   render();authUI();
 }
 const pool=()=>events.length?events:SAMPLE;
@@ -137,7 +138,8 @@ function render(){
     const uniq=a=>[...new Map(a.map(e=>[e.id,e])).values()];
     const mine=uniq(mineAll.filter(e=>e.host_id===user.id)),rg=uniq(mineAll.filter(e=>regs.has(e.id))).sort((a,b)=>isPast(a)-isPast(b)||a.starts_at.localeCompare(b.starts_at));
     $('gHost').innerHTML=mine.length?mine.map(card).join(''):`<div class="empty">You haven't created an event yet. <a href="#host">Create one</a>.</div>`;
-    $('gReg').innerHTML=rg.length?rg.map(e=>`<div style="display:grid;gap:8px">${card(e)}<button class="btn ghost sm" data-pass="${esc(e.id)}">${regs.get(e.id)?.checked_in_at?'Pass used · view':'View pass'}</button></div>`).join(''):`<div class="empty">No tickets yet. <a href="#discover">Discover events</a>.</div>`;
+    renderOrders();
+    $('gReg').innerHTML=rg.length?rg.map(e=>`<div style="display:grid;gap:8px">${card(e)}<button class="btn ghost sm" data-pass="${esc(e.id)}">${(passes.get(e.id)||[]).length>1?'View '+(passes.get(e.id)||[]).length+' passes':regs.get(e.id)?.checked_in_at?'Pass used · view':'View pass'}</button></div>`).join(''):`<div class="empty">No tickets yet. <a href="#discover">Discover events</a>.</div>`;
   }
 }
 function buildStatic(){

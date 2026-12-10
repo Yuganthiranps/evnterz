@@ -8,23 +8,29 @@ function qrSvg(text){
   m.forEach((row,r)=>row.forEach((on,c)=>{if(on)d+=`M${c+q} ${r+q}h1v1h-1z`}));
   return `<svg viewBox="0 0 ${n+q*2} ${n+q*2}" shape-rendering="crispEdges" role="img" aria-label="QR code for this pass"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#2e1065"/></svg>`;
 }
-let passEv=null,passReg=null;
-function openPass(id){
-  const e=findEvent(id),r=regs.get(e?.id);if(!e||!r)return;
+let passEv=null,passReg=null,passIdx=0;
+async function openPass(id,idx=0){
+  const e=findEvent(id);if(!e)return;
+  const list=passes.get(e.id)||(regs.get(e.id)?[regs.get(e.id)]:[]);if(!list.length)return;
+  passIdx=(idx+list.length)%list.length;const r=list[passIdx];
   passEv=e;passReg=r;const d=new Date(e.starts_at);
+  $('pIdx').textContent=`Pass ${passIdx+1} of ${list.length}`;$('pNav').classList.toggle('hide',list.length<2);
+  if(!avail.has(e.id))await ticketsFor(e).catch(()=>{});
+  $('pTT').textContent=avail.get(e.id)?.find(t=>t.id===r.ticket_type_id)?.name||'General admission';
   $('pK').textContent=e.category.toUpperCase()+' · EVENT PASS';$('pT').textContent=e.title;
   $('pW').textContent=d.toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
   $('pV').textContent=[e.venue,e.city].filter(Boolean).join(', ');
   $('qr').innerHTML=qrSvg(passText(r.pass_code));$('pC').textContent=r.pass_code;
   $('pS').textContent=r.checked_in_at?'Checked in '+new Date(r.checked_in_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Valid · show this QR at the entry';
   $('pS').classList.toggle('used',!!r.checked_in_at);
-  const nm=user?.user_metadata?.full_name||user?.email||'Guest';$('pG').textContent=nm.split('@')[0];
-  $('pP').textContent=fmtPrice(e);$('pB').textContent=new Date(r.created_at||Date.now()).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  const nm=r.attendee_name||user?.user_metadata?.full_name||user?.email||'Guest';$('pG').textContent=nm.split('@')[0];
+  const tp=avail.get(e.id)?.find(t=>t.id===r.ticket_type_id)?.price_inr;$('pP').textContent=tp!=null?(tp>0?'₹'+tp.toLocaleString('en-IN'):'Free'):fmtPrice(e);$('pB').textContent=new Date(r.created_at||Date.now()).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
   $('passModal').classList.remove('hide');
 }
 function closePass(){$('passModal').classList.add('hide')}
 $('pX').onclick=closePass;$('passModal').onclick=e=>{if(e.target.id==='passModal')closePass()};
 $('passBtn').onclick=()=>current&&openPass(current.id);
+$('pPrev').onclick=()=>passEv&&openPass(passEv.id,passIdx-1);$('pNext').onclick=()=>passEv&&openPass(passEv.id,passIdx+1);
 $('pCopy').onclick=async()=>{try{await navigator.clipboard.writeText(passReg.pass_code);toast('Pass code copied')}catch(x){toast('Pass code: '+passReg.pass_code)}};
 $('pDl').onclick=()=>{
   const e=passEv,r=passReg,W=720,H=1180,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');

@@ -45,10 +45,14 @@ function drawAdmin(){
   }else if(aTab==='guests'){
     const opts=`<select id="aEv" aria-label="Filter by event"><option value="">All events</option>${ev.map(e=>`<option value="${esc(e.id)}" ${String(e.id)===aEv?'selected':''}>${esc(e.title)}</option>`).join('')}</select>`;
     const rows=gu.filter(g=>(!aEv||String(g.event_id)===aEv)&&(!q||[g.guest,g.email,g.event_title,g.pass_code].join(' ').toLowerCase().includes(q)));
-    $('aPane').innerHTML=filterBar('Search guest, email or pass code',opts)+(rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Guest</th><th>Event</th><th>Booked</th><th>Pass code</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(g=>`<tr><td><b>${esc(g.guest)}</b><div class="no" style="font-size:13px">${esc(g.email||'')}</div></td><td>${esc(g.event_title)}</td><td>${esc(fmt(g.booked_at))}</td><td><code>${esc(String(g.pass_code).slice(0,8))}…</code></td><td>${g.checked_in_at?`<span class="ok">Checked in ${esc(fmt(g.checked_in_at))}</span>`:'<span class="no">Not yet</span>'}</td><td>${g.checked_in_at?'':`<button class="btn sm" data-ci="${esc(g.pass_code)}">Check in</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty" style="margin:8px">No passes yet. They appear here as guests book.</div>');
+    $('aPane').innerHTML=filterBar('Search guest, email or pass code',opts)+(rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Guest</th><th>Event</th><th>Ticket</th><th>Booked</th><th>Pass code</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(g=>`<tr><td><b>${esc(g.guest)}</b><div class="no" style="font-size:13px">${esc(g.email||'')}</div></td><td>${esc(g.event_title)}</td><td>${esc(g.ticket_type||'General admission')}</td><td>${esc(fmt(g.booked_at))}</td><td><code>${esc(String(g.pass_code).slice(0,8))}…</code></td><td>${g.checked_in_at?`<span class="ok">Checked in ${esc(fmt(g.checked_in_at))}</span>`:'<span class="no">Not yet</span>'}</td><td>${g.checked_in_at?'':`<button class="btn sm" data-ci="${esc(g.pass_code)}">Check in</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty" style="margin:8px">No passes yet. They appear here as guests book.</div>');
   }else if(aTab==='users'){
     const rows=us.filter(u=>!q||[u.full_name,u.email].join(' ').toLowerCase().includes(q));
     $('aPane').innerHTML=filterBar('Search users')+`<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Events hosted</th><th>Passes</th><th>Admin</th></tr></thead><tbody>${rows.map(u=>`<tr><td><b>${esc(u.full_name||'—')}</b></td><td>${esc(u.email)}</td><td>${esc(fmt(u.created_at))}</td><td>${ev.filter(e=>e.host_id===u.id).length}</td><td>${gu.filter(g=>g.user_id===u.id).length}</td><td><button class="tg ${u.is_admin?'on':''}" data-admin="${esc(u.id)}" aria-label="Admin access" aria-pressed="${!!u.is_admin}" ${u.id===user.id?'disabled title="You can\'t remove your own access"':''}></button></td></tr>`).join('')}</tbody></table></div>`;
+  }else if(aTab==='analytics'){
+    $('aPane').innerHTML=`<div class="afilter"><select id="anEv" aria-label="Event"><option value="">All ${isAdmin?'events':'my events'}</option>${ev.map(e=>`<option value="${esc(e.id)}" ${String(e.id)===anEv?'selected':''}>${esc(e.title)}</option>`).join('')}</select><select id="anDays" aria-label="Period">${[7,30,90].map(d=>`<option value="${d}" ${d===anDays?'selected':''}>Last ${d} days</option>`).join('')}</select></div><div id="anBody" style="padding:4px 8px 12px"><p class="no">Loading sales…</p></div>`;
+    $('anEv').onchange=e=>{anEv=e.target.value;loadAnalytics()};$('anDays').onchange=e=>{anDays=+e.target.value;loadAnalytics()};
+    loadAnalytics();
   }else{
     $('aPane').innerHTML=`<div class="ci"><div><h3 style="font-size:18px;margin-bottom:8px">Scan or enter a pass</h3><p class="no" style="margin:0 0 14px;font-size:14px">Scan the guest's QR code with your camera, or type the pass code printed under it.</p>
       <form id="ciForm" style="display:flex;gap:8px"><input id="ciCode" placeholder="Pass code" aria-label="Pass code" autocomplete="off"><button class="btn" style="white-space:nowrap;flex:none">Check in</button></form>
@@ -93,3 +97,28 @@ $('aPane').addEventListener('click',async e=>{
     else if(t.dataset.admin){const u=aData.users.find(x=>x.id===t.dataset.admin);await api.setAdmin(u.id,!u.is_admin);u.is_admin=!u.is_admin;drawAdmin()}
   }catch(err){msg('aMsg',err.message)}
 });
+
+/* ---------- Sales analyser ---------- */
+let anEv='',anDays=30;
+async function loadAnalytics(){
+  const box=$('anBody');if(!box)return;
+  if(!live){box.innerHTML='<div class="empty">The sales analyser reads live data, so it works on the hosted site.</div>';return}
+  const {data:a,error}=await sb.rpc('sales_analytics',{eid:anEv||null,days:anDays});
+  if(!$('anBody'))return;
+  if(error){box.innerHTML=`<p class="msg err">${esc(error.message)}</p>`;return}
+  const pct=(x,y)=>y?Math.round(x/y*100)+'%':'–',days=a.by_day||[],maxT=Math.max(1,...days.map(d=>d.tickets));
+  const tiles=[[inr(a.revenue),'Revenue (test)',`${a.orders_paid} paid orders`],[a.tickets_sold,'Tickets sold',a.capacity?`${pct(a.tickets_sold,a.capacity)} of capacity`:'No capacity limit'],
+    [pct(a.checked_in,a.tickets_sold),'Check-in rate',`${a.checked_in} of ${a.tickets_sold} checked in`],[a.orders_paid?inr(Math.round(a.revenue/a.orders_paid)):'–','Average order',`${a.orders_cancelled} cancelled`],
+    [inr(a.refunded),'Refunded (test)',`${a.orders_cancelled} refunds`],[a.waitlist,'On waitlists',`${a.upcoming} upcoming of ${a.events} events`]];
+  const bars=(list,label,val,fmtv)=>{const mx=Math.max(1,...list.map(val));return list.length?list.map(x=>`<div class="hb"><span>${esc(label(x))}</span><i style="width:${Math.max(2,val(x)/mx*100)}%"></i><b>${esc(fmtv(x))}</b></div>`).join(''):'<p class="no" style="margin:0">No sales yet.</p>'};
+  box.innerHTML=`<div class="testbar" style="margin:4px 0 14px">Test-mode figures: bookings are real, payments are simulated and no money was charged.</div>
+    <div class="stats">${tiles.map(([v,l,s])=>`<div class="stat"><b>${esc(String(v))}</b><span>${esc(l)}</span><small>${esc(s)}</small></div>`).join('')}</div>
+    <div class="anp"><h3>Tickets sold per day</h3><div class="vb" role="img" aria-label="Tickets sold per day over the last ${anDays} days">${days.map(d=>`<div title="${esc(new Date(d.day).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))}: ${d.tickets} tickets, ${inr(d.revenue)}"><i style="height:${d.tickets?Math.max(4,d.tickets/maxT*100):0}%"></i></div>`).join('')}</div>
+      <div class="vbx"><span>${days[0]?esc(new Date(days[0].day).toLocaleDateString('en-IN',{day:'numeric',month:'short'})):''}</span><span>Peak ${maxT===1&&!days.some(d=>d.tickets)?0:maxT} tickets/day</span><span>Today</span></div></div>
+    <div class="an2"><div class="anp"><h3>By ticket type</h3>${bars(a.by_type||[],x=>x.name,x=>x.sold,x=>x.sold+' · '+inr(x.revenue))}</div>
+      <div class="anp"><h3>By payment method</h3>${bars(a.by_method||[],x=>PAY_LABEL[x.method]||x.method,x=>x.orders,x=>x.orders+' orders · '+inr(x.revenue))}</div></div>
+    <div class="anp"><h3>Top events</h3>${(a.top_events||[]).length?`<div class="scroll"><table class="stack"><thead><tr><th>Event</th><th>Date</th><th>Sold</th><th>Sell-through</th><th>Checked in</th><th>Revenue</th></tr></thead><tbody>${a.top_events.map(t=>`<tr><td><a href="#event-${esc(t.id)}" style="color:var(--vio);font-weight:600">${esc(t.title)}</a></td><td>${esc(new Date(t.starts_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))}</td><td>${t.sold}</td><td>${t.capacity?pct(t.sold,t.capacity):'–'}</td><td>${t.checked_in}</td><td style="white-space:nowrap">${inr(t.revenue)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="no" style="margin:0">No events yet.</p>'}</div>
+    <button class="btn ghost sm" id="anCsv" style="margin-top:6px">Copy report as CSV</button>`;
+  $('anCsv').onclick=async()=>{const rows=[['Event','Date','Sold','Capacity','Checked in','Revenue (test INR)'],...(a.top_events||[]).map(t=>[t.title,t.starts_at.slice(0,10),t.sold,t.capacity??'',t.checked_in,t.revenue])];
+    const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');try{await navigator.clipboard.writeText(csv);toast('Report copied. Paste it into a spreadsheet.')}catch(x){toast('Copy failed. Your browser blocked the clipboard.')}};
+}

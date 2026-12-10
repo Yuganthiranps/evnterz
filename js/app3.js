@@ -16,20 +16,6 @@ async function attendees(e){
   if(live){const {data}=await sb.rpc('event_attendee_count',{eid:e.id});return data||0}
   return demo.regs.filter(r=>r.e===e.id).length;
 }
-async function refreshSide(){
-  const e=current;if(!e)return;
-  const sample=SAMPLE.includes(e),n=await attendees(e),on=regs.has(e.id),cap=e.capacity,full=cap&&n>=cap&&!on;
-  const going=sample?'Sample event · booking opens for real events':`${n} ${n===1?'person':'people'} going`;
-  $('sGoing').textContent=going;$('cGoing').textContent=sample?'Sample event':going;
-  $('sBar').style.width=cap?Math.min(100,n/cap*100)+'%':(n?'100%':'0');
-  $('sLeft').textContent=cap?(full?'Sold out':`${cap-n} of ${cap} spots left`):'Open capacity';
-  const closed=!on&&e.registration_deadline&&new Date(e.registration_deadline)<Date.now(),ended=isPast(e);
-  const label=sample?'Sample event':ended?'Event ended':on?"You're going · Cancel":full?'Sold out':closed?'Registration closed':(e.price_inr>0?'Book tickets':'RSVP for free');
-  for(const b of [$('regBtn'),$('regBtn2')]){b.textContent=label;b.disabled=!!(sample||ended||(!on&&(full||closed)))}
-  $('sDeadline').textContent=e.registration_deadline&&!closed&&!ended?'Register by '+new Date(e.registration_deadline).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
-  if(on)loadPrivate(e);
-  $('passBtn').classList.toggle('hide',!on);
-}
 async function showEvent(id){
   let e=findEvent(id);
   if(!e&&live&&/^[0-9a-f-]{36}$/i.test(id)){const {data}=await sb.from('events').select('*').eq('id',id).maybeSingle();if(data){mineAll.push(data);e=data}}
@@ -59,16 +45,6 @@ async function showEvent(id){
   if(first){msg('regMsg','');countdown(d);clearInterval(tick);tick=setInterval(()=>countdown(d),1000);clearInterval(poll);poll=setInterval(refreshSide,15000);start3d(e)}
   await refreshSide();
 }
-async function toggleReg(){
-  const e=current;if(!e)return;
-  if(!user){try{sessionStorage.setItem('after','event-'+e.id)}catch(x){}location.hash='login';return}
-  const on=regs.has(e.id);
-  if(live){const r=on?await sb.from('event_registrations').delete().eq('event_id',e.id).eq('user_id',user.id):await sb.from('event_registrations').insert({event_id:e.id,user_id:user.id});if(r.error)return msg('regMsg',r.error.message)}
-  else{if(on)demo.regs=demo.regs.filter(r=>!(r.e===e.id&&r.u===user.id));else demo.regs.push({e:e.id,u:user.id,code:uuid(),t:new Date().toISOString(),at:null})}
-  await load();await refreshSide();msg('regMsg',on?'Booking cancelled.':"You're in! Your pass with QR code is ready.",true);
-  if(!on){if(s3)s3.burst=1;setTimeout(()=>openPass(e.id),900)}
-}
-$('regBtn').onclick=toggleReg;$('regBtn2').onclick=toggleReg;
 $('shareBtn').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);msg('regMsg','Link copied.',true)}catch(x){msg('regMsg','Copy this link: '+location.href,true)}};
 
 /* ---------- live 3D ticket ---------- */

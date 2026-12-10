@@ -60,14 +60,15 @@ $('magicBtn').onclick=async()=>{
 $('logoutBtn').onclick=async()=>{if(live)await sb.auth.signOut();user=null;authUI();closeDrawer();await load();location.hash='discover'};
 
 /* ---------- host ---------- */
-const REP={agenda:[['time','Time e.g. 10:00'],['title','Session title'],['speaker','Speaker (optional)']],
+const REP={tickets:[['name','Name e.g. Early bird'],['price','Price ₹','number'],['qty','Quantity (blank = no limit)','number'],['sales_end','Sale ends (optional)','datetime-local']],
+  agenda:[['time','Time e.g. 10:00'],['title','Session title'],['speaker','Speaker (optional)']],
   speakers:[['name','Name'],['role','Role e.g. Founder'],['org','Organisation']],
   sponsors:[['name','Sponsor name'],['tier','Tier e.g. Gold'],['url','Website https://…']],
   faqs:[['q','Question'],['a','Answer']]};
 function addRow(kind,val={}){
   const box=document.querySelector(`.rep[data-kind="${kind}"] .rows`),f=REP[kind],r=document.createElement('div');
   r.className='r';r.style.setProperty('--c',f.length);
-  r.innerHTML=f.map(([k,ph])=>`<input data-k="${k}" placeholder="${esc(ph)}" maxlength="${k==='a'?600:160}">`).join('')+'<button type="button" class="x" aria-label="Remove">×</button>';
+  r.innerHTML=f.map(([k,ph,ty])=>`<input data-k="${k}" ${ty?`type="${ty}" ${ty==='number'?'min="0"':''} title="${esc(ph)}" aria-label="${esc(ph)}"`:''} placeholder="${esc(ph)}" maxlength="${k==='a'?600:160}">`).join('')+'<button type="button" class="x" aria-label="Remove">×</button>';
   f.forEach(([k])=>{r.querySelector(`[data-k="${k}"]`).value=val[k]||''});box.appendChild(r);
 }
 function readRows(kind){return [...document.querySelectorAll(`.rep[data-kind="${kind}"] .r`)].map(r=>Object.fromEntries([...r.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.value.trim()]))).filter(o=>Object.values(o).some(Boolean))}
@@ -82,6 +83,8 @@ function hostRow(){return{title:$('hTitle').value.trim(),category:$('hCat').valu
   capacity:$('hCap').value?parseInt($('hCap').value,10):null,cover_url:$('hCover').value.trim()||null,description:$('hDesc').value.trim()||null,
   tags:[...new Set($('hTags').value.split(',').map(t=>t.trim().replace(/^#/,'').toLowerCase()).filter(Boolean))].slice(0,8),
   eligibility:$('hElig').value.trim()||null,organiser_name:$('hOrg').value.trim()||null,organiser_about:$('hOrgAbout').value.trim()||null,
+  tickets:readRows('tickets').filter(t=>t.name).map((t,i)=>({name:t.name.slice(0,60),price_inr:Math.max(0,parseInt(t.price||'0',10)||0),quantity:t.qty?Math.max(1,parseInt(t.qty,10)):null,sales_end:t.sales_end?new Date(t.sales_end).toISOString():null,sort:i,
+    kind:/vip/i.test(t.name)?'vip':/early/i.test(t.name)?'early_bird':/group|team/i.test(t.name)?'group':/student/i.test(t.name)?'student':'general'})),
   agenda:readRows('agenda'),speakers:readRows('speakers'),sponsors:readRows('sponsors'),faqs:readRows('faqs')}}
 function validateRow(r){
   if(new Date(r.starts_at)<Date.now())return 'The start date is in the past. Pick a future date and time.';
@@ -89,6 +92,7 @@ function validateRow(r){
   if(r.registration_deadline&&new Date(r.registration_deadline)>new Date(r.starts_at))return 'Registration must close before the event starts.';
   if(r.mode!=='offline'&&$('hOnline').value&&!/^https:\/\//.test($('hOnline').value.trim()))return 'The online meeting link must start with https://';
   if(r.sponsors.some(s=>s.url&&!/^https:\/\//.test(s.url)))return 'Sponsor websites must start with https://';
+  if(r.tickets.some(t=>t.sales_end&&new Date(t.sales_end)>new Date(r.starts_at)))return 'Ticket sales must end before the event starts.';
   return null;
 }
 function preview(){$('hDate').min=$('hDeadline').min=localNow();const r=hostRow();$('prev').innerHTML=card({...r,id:'preview',title:r.title||'Your event title',city:r.city||city||'Your city'})}
@@ -96,14 +100,23 @@ $('hostForm').oninput=preview;
 $('hostForm').onsubmit=async ev=>{
   ev.preventDefault();if(!user){location.hash='login';return}
   const row=hostRow(),bad=validateRow(row);if(bad)return msg('hostMsg',bad);
+  const tickets=row.tickets;delete row.tickets;
+  if(tickets.length)row.price_inr=Math.min(...tickets.map(t=>t.price_inr));
   const btn=ev.target.querySelector('button.btn:not(.sm)');btn.disabled=true;msg('hostMsg','Publishing…',true);
   let id;
   try{
     if(live){
       const {data,error}=await sb.from('events').insert({...row,host_id:user.id}).select('id').single();if(error)throw error;id=data.id;
+      if(tickets.length){
+        const {data:def}=await sb.from('ticket_types').select('id').eq('event_id',id).limit(1).maybeSingle();
+        const [first,...rest]=tickets;
+        const u=def?await sb.from('ticket_types').update(first).eq('id',def.id):await sb.from('ticket_types').insert({...first,event_id:id});
+        if(u.error)throw new Error('Event saved, but ticket types could not be saved: '+u.error.message);
+        if(rest.length){const {error:te}=await sb.from('ticket_types').insert(rest.map(t=>({...t,event_id:id})));if(te)throw new Error('Event saved, but some ticket types could not be saved: '+te.message)}
+      }
       const url=$('hOnline').value.trim();
       if(url&&row.mode!=='offline'){const {error:pe}=await sb.from('event_private').insert({event_id:id,online_url:url});if(pe)throw new Error('Event saved, but the online link could not be saved: '+pe.message)}
-    }else{id='d'+Date.now();demo.events.push({...row,id,host_id:user.id})}
+    }else{id='d'+Date.now();demo.events.push({...row,id,host_id:user.id});demo.ticketTypes=[...(demo.ticketTypes||[]),...tickets.map((t,i)=>({...t,id:id+'-t'+i,event_id:id}))]}
   }catch(e){btn.disabled=false;return msg('hostMsg',e.message||String(e))}
   btn.disabled=false;ev.target.reset();document.querySelectorAll('.rep .rows').forEach(r=>r.innerHTML='');$('hOnlineRow').classList.add('hide');preview();msg('hostMsg','Published! Opening your event page…',true);await load();setTimeout(()=>openEvent(id),700);
 };
