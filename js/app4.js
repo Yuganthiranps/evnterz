@@ -36,15 +36,15 @@ $('pDl').onclick=()=>{
   const e=passEv,r=passReg,W=720,H=1180,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,W,H);
   const gr=g.createLinearGradient(0,0,W,380);gr.addColorStop(0,'#8b5cf6');gr.addColorStop(1,'#6d28d9');g.fillStyle=gr;g.fillRect(0,0,W,380);
-  g.fillStyle='#fff';g.font='600 24px Poppins,sans-serif';g.fillText('EVNTERZ · EVENT PASS',48,70);
-  g.font='700 50px Poppins,sans-serif';let y=150,line='';
+  g.fillStyle='#fff';g.font='600 24px Figtree,sans-serif';g.fillText('EVNTERZ · EVENT PASS',48,70);
+  g.font='700 50px Figtree,sans-serif';let y=150,line='';
   for(const w of e.title.split(' ')){const t=line?line+' '+w:w;if(g.measureText(t).width>620&&line){g.fillText(line,48,y);y+=60;line=w}else line=t}g.fillText(line,48,y);
-  g.font='400 26px Poppins,sans-serif';g.fillText($('pW').textContent,48,y+60);g.fillText($('pV').textContent,48,y+100);
+  g.font='400 26px Figtree,sans-serif';g.fillText($('pW').textContent,48,y+60);g.fillText($('pV').textContent,48,y+100);
   g.setLineDash([12,12]);g.strokeStyle='#ddd6fe';g.lineWidth=3;g.beginPath();g.moveTo(40,410);g.lineTo(W-40,410);g.stroke();g.setLineDash([]);
   const m=qrModules(passText(r.pass_code));
   if(m){const n=m.length,s=Math.floor(440/(n+8)),ox=(W-s*(n+8))/2;g.fillStyle='#2e1065';m.forEach((row,i)=>row.forEach((on,j)=>{if(on)g.fillRect(ox+(j+4)*s,440+(i+4)*s,s,s)}))}
   g.fillStyle='#6b6280';g.textAlign='center';g.font='600 22px ui-monospace,monospace';g.fillText(r.pass_code,W/2,940);
-  g.font='500 24px Poppins,sans-serif';g.fillStyle='#1f1633';g.fillText('Guest: '+$('pG').textContent+'   ·   '+fmtPrice(e),W/2,1000);
+  g.font='500 24px Figtree,sans-serif';g.fillStyle='#1f1633';g.fillText('Guest: '+$('pG').textContent+'   ·   '+fmtPrice(e),W/2,1000);
   g.fillStyle='#6d28d9';g.fillText('Show this QR code at the entry',W/2,1060);
   const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='evnterz-pass-'+e.title.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';document.body.appendChild(a);a.click();a.remove();
   toast('Pass downloaded. If nothing saved, take a screenshot of the pass.');

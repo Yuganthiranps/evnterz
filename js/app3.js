@@ -57,16 +57,16 @@ function ticketCanvas(e,back){
   g.setLineDash([10,12]);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=4;g.beginPath();g.moveTo(760,30);g.lineTo(760,482);g.stroke();g.setLineDash([]);
   g.fillStyle='#fff';const d=new Date(e.starts_at);
   if(!back){
-    g.font='600 30px Poppins,sans-serif';g.fillText(e.category.toUpperCase()+'  ·  ADMIT ONE',56,80);
-    g.font='800 60px Poppins,sans-serif';let line='',y=176,n=0;
+    g.font='600 30px Figtree,sans-serif';g.fillText(e.category.toUpperCase()+'  ·  ADMIT ONE',56,80);
+    g.font='800 60px Figtree,sans-serif';let line='',y=176,n=0;
     for(const w of e.title.split(' ')){const t=line?line+' '+w:w;if(g.measureText(t).width>660&&line){if(n<2)g.fillText(line,56,y);y+=70;n++;line=w}else line=t}
     if(n<3)g.fillText(line,56,y);
-    g.font='500 32px Poppins,sans-serif';g.fillText(d.toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),56,410);g.fillText(e.city,56,456);
-    g.textAlign='center';g.font='800 96px Poppins,sans-serif';g.fillText(String(d.getDate()),892,250);
-    g.font='600 34px Poppins,sans-serif';g.fillText(d.toLocaleString('en-IN',{month:'short'}).toUpperCase(),892,300);
-    g.font='700 34px Poppins,sans-serif';g.fillText(fmtPrice(e),892,420);
+    g.font='500 32px Figtree,sans-serif';g.fillText(d.toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),56,410);g.fillText(e.city,56,456);
+    g.textAlign='center';g.font='800 96px Figtree,sans-serif';g.fillText(String(d.getDate()),892,250);
+    g.font='600 34px Figtree,sans-serif';g.fillText(d.toLocaleString('en-IN',{month:'short'}).toUpperCase(),892,300);
+    g.font='700 34px Figtree,sans-serif';g.fillText(fmtPrice(e),892,420);
   }else{
-    g.font='700 80px Poppins,sans-serif';g.fillText('evnterz',56,150);g.font='500 32px Poppins,sans-serif';g.fillText('Show this ticket at the entry',56,210);
+    g.font='700 80px Figtree,sans-serif';g.fillText('evnterz',56,150);g.font='500 32px Figtree,sans-serif';g.fillText('Show this ticket at the entry',56,210);
     let k=hsh(e.id);for(let x=0;x<11;x++)for(let y=0;y<11;y++){k=k*1103515245+12345>>>0;if(k%3)g.fillRect(800+x*16,150+y*16,14,14)}
   }
   return c;
