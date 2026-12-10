@@ -31,8 +31,9 @@ async function refreshSide(){
   $('passBtn').classList.toggle('hide',!on);
 }
 async function showEvent(id){
-  const e=findEvent(id);
-  if(!e){location.hash='discover';return}
+  let e=findEvent(id);
+  if(!e&&live&&/^[0-9a-f-]{36}$/i.test(id)){const {data}=await sb.from('events').select('*').eq('id',id).maybeSingle();if(data){mineAll.push(data);e=data}}
+  if(!e){toast('That event could not be found.');location.hash='discover';return}
   const first=curId!==id;current=e;curId=id;
   const d=new Date(e.starts_at),where=[e.venue,e.city].filter(Boolean).join(', ');
   document.title=e.title+' · Evnterz';
