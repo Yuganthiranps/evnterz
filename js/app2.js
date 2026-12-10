@@ -12,13 +12,28 @@ let mode='in';
 function setMode(m){mode=m;$('tabIn').classList.toggle('on',m==='in');$('tabUp').classList.toggle('on',m==='up');$('nameRow').classList.toggle('hide',m==='in');$('authBtn').textContent=m==='in'?'Log in':'Create account';$('aPass').autocomplete=m==='in'?'current-password':'new-password';msg('authMsg','')}
 function msg(id,t,ok){const m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'err')}
 function after(){let a='mine';try{a=sessionStorage.getItem('after')||'mine';sessionStorage.removeItem('after')}catch(e){}location.hash=a}
+/* email verification: resend the sign-up link with a 60 s cooldown */
+let resendTo='',resendT=0;
+function showResend(email){resendTo=email;const b=$('resendBtn');b.classList.remove('hide');cool()}
+function cool(){const b=$('resendBtn'),left=Math.ceil((resendT-Date.now())/1000);if(left>0){b.disabled=true;b.textContent='Resend verification email in '+left+'s';setTimeout(cool,1000)}else{b.disabled=false;b.textContent='Resend verification email'}}
+$('resendBtn').onclick=async()=>{
+  const email=resendTo||$('aEmail').value.trim();if(!email)return msg('authMsg','Enter your email first.');
+  resendT=Date.now()+60000;cool();
+  if(!live)return msg('authMsg','Demo mode: no email is sent here.',true);
+  const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+'/'}});
+  msg('authMsg',error?(/rate|seconds/i.test(error.message)?'Please wait a minute before asking for another email.':error.message):'Sent again. Check '+email+' (and your Spam folder).',!error);
+};
 $('tabIn').onclick=()=>setMode('in');$('tabUp').onclick=()=>setMode('up');
 $('authForm').onsubmit=async ev=>{
   ev.preventDefault();const email=$('aEmail').value.trim(),pw=$('aPass').value,name=$('aName').value.trim();
   if(live){
     const r=mode==='in'?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{data:{full_name:name},emailRedirectTo:location.origin+location.pathname}});
-    if(r.error)return msg('authMsg',r.error.message);
-    if(mode==='up'&&!r.data.session)return msg('authMsg','Check your inbox to confirm your email, then log in.',true);
+    if(r.error){
+      if(/not confirmed/i.test(r.error.message)){msg('authMsg','Please verify your email first. Open the link we sent to '+email+'.');return showResend(email)}
+      return msg('authMsg',r.error.message);
+    }
+    if(mode==='up'&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){setMode('in');return msg('authMsg','An account with this email already exists. Log in instead, or use "Forgot password?".')}
+    if(mode==='up'&&!r.data.session){msg('authMsg','Almost there! We sent a verification link to '+email+' from no-reply@intecalic.in. Open it to activate your account, then log in. Check Spam or Promotions if you do not see it.',true);return showResend(email)}
     user=r.data.user;
   }else{
     const u=demo.users[email];

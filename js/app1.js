@@ -66,6 +66,7 @@ const hsh=s=>[...String(s)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
 function toast(t){const el=$('toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hide'),3200)}
 
 /* ---------- data ---------- */
+const JUST_VERIFIED=/type=(signup|email_change)/.test(location.hash);
 async function init(){
   try{
     sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -76,6 +77,7 @@ async function init(){
     sb.channel('events-live').on('postgres_changes',{event:'*',schema:'public',table:'events'},async()=>{await load();if(curId)showEvent(curId)}).subscribe();
   }catch(e){live=false;$('demoBanner').classList.remove('hide')}
   authUI();buildStatic();await load();route();
+  if(JUST_VERIFIED&&user)setTimeout(()=>toast('Your email is verified. Welcome to Evnterz!'),400);
   const q=new URLSearchParams(location.search).get('q');
   if(q){city='';$('q').value=q;if($('hq'))$('hq').value=q;render();goAll()}
   else if(!city&&location.pathname==='/'&&['','discover'].includes(location.hash.slice(1)))openCity();

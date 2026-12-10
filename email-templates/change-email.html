@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Confirm your new email</title></head>
+<body style="margin:0;padding:0;background:#f6f3ff;font-family:Figtree,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f1633">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Confirm your new email for Evnterz</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f3ff;padding:32px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
+<tr><td style="padding:0 4px 18px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td><img src="https://evnterz.intecalic.in/icon-192.png" width="40" height="40" alt="" style="display:block;border-radius:10px"></td>
+<td style="padding-left:10px;font-size:22px;font-weight:800;letter-spacing:-.02em">evnterz<div style="font-size:12px;font-weight:500;color:#6b6280;letter-spacing:0">by Intecalic Groups</div></td>
+</tr></table></td></tr>
+<tr><td style="background:#ffffff;border:1px solid #ece8f6;border-radius:20px;padding:34px 30px">
+<h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;letter-spacing:-.02em">Confirm your new email</h1>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#4b4366">Tap the button below to confirm {{ .NewEmail }} as the new email address for your Evnterz account.</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background:#7c3aed;background-image:linear-gradient(100deg,#8b5cf6,#6d28d9)">
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 30px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px">Confirm new email</a>
+</td></tr></table>
+<p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#6b6280">Button not working? Copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#7c3aed;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+</td></tr>
+<tr><td style="padding:18px 8px 0;font-size:12px;line-height:1.6;color:#8a82a0;text-align:center">If you didn't request this change, contact us right away.<br>Sent to {{ .Email }} by Evnterz · <a href="https://evnterz.intecalic.in" style="color:#7c3aed;text-decoration:none">evnterz.intecalic.in</a><br>© 2026 Intecalic Groups</td></tr>
+</table></td></tr></table></body></html>
