@@ -1,7 +1,7 @@
 /* ---------- event page ---------- */
 let tick=null,poll=null,curId=null,s3=null;
-function openEvent(id){location.hash='event-'+id}
-function leaveEvent(){clearInterval(tick);clearInterval(poll);curId=null;stop3d();document.title='Evnterz by Intecalic Groups · Events near you'}
+function openEvent(id){go('/e/'+encodeURIComponent(id))}
+function leaveEvent(){clearInterval(tick);clearInterval(poll);curId=null;stop3d();setMeta()}
 const pad=n=>String(n).padStart(2,'0');
 const gcal=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
 function countdown(d){
@@ -19,10 +19,10 @@ async function attendees(e){
 async function showEvent(id){
   let e=findEvent(id);
   if(!e&&live&&/^[0-9a-f-]{36}$/i.test(id)){const {data}=await sb.from('events').select('*').eq('id',id).maybeSingle();if(data){mineAll.push(data);e=data}}
-  if(!e){toast('That event could not be found.');location.hash='discover';return}
+  if(!e){toast('That event could not be found.');go('/');return}
   const first=curId!==id;current=e;curId=id;
   const d=new Date(e.starts_at),where=[e.venue,e.city].filter(Boolean).join(', ');
-  document.title=e.title+' · Evnterz';
+  setMeta(e.title+' · '+[e.city,new Date(e.starts_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})].filter(Boolean).join(' · ')+' | Evnterz',(e.description||'')+' '+(e.venue?'Venue: '+e.venue+'. ':'')+'Book tickets on Evnterz.','/e/'+encodeURIComponent(e.id));
   $('eCat').textContent=e.category;$('eTitle').textContent=e.title;
   $('eWhen').textContent=d.toLocaleString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
   const days=Math.round((d-Date.now())/864e5);$('eRel').textContent=days>1?`In ${days} days`:days===1?'Tomorrow':days===0?'Today':'Past event';
@@ -72,8 +72,12 @@ function ticketCanvas(e,back){
   return c;
 }
 function stop3d(){if(!s3)return;cancelAnimationFrame(s3.raf);s3.ro.disconnect();s3.cleanup();s3.r.dispose();s3.r.domElement.remove();s3=null}
+let threeP=null;
+function loadThree(){return threeP||(threeP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.async=true;s.onload=ok;s.onerror=()=>{threeP=null;no()};document.head.appendChild(s)}))}
 async function start3d(e){
   stop3d();const host=$('stage');host.classList.remove('nogl');
+  if(!window.THREE){try{await loadThree()}catch(x){}}
+  if(curId!==String(e.id))return;
   if(!window.THREE){host.classList.add('nogl');return}
   try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))])}catch(x){}
   if(curId!==String(e.id))return;

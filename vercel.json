@@ -1,6 +1,25 @@
 {
   "cleanUrls": true,
+  "trailingSlash": false,
+  "functions": {
+    "api/page.js": { "includeFiles": "index.html" }
+  },
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "evnterz.vercel.app" }], "destination": "https://evnterz.intecalic.in/:path*", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/e/:id", "destination": "/api/page?t=event&id=:id" },
+    { "source": "/city/:slug", "destination": "/api/page?t=city&id=:slug" },
+    { "source": "/privacy", "destination": "/api/page?t=privacy" },
+    { "source": "/terms", "destination": "/api/page?t=terms" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" }
+  ],
   "headers": [
-    { "source": "/js/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] }
+    { "source": "/js/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] },
+    { "source": "/(og.png|favicon.svg|apple-touch-icon.png|icon-192.png|icon-512.png)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ] }
   ]
 }

@@ -76,7 +76,9 @@ async function init(){
     sb.channel('events-live').on('postgres_changes',{event:'*',schema:'public',table:'events'},async()=>{await load();if(curId)showEvent(curId)}).subscribe();
   }catch(e){live=false;$('demoBanner').classList.remove('hide')}
   authUI();buildStatic();await load();route();
-  if(!city&&['','discover'].includes(location.hash.slice(1)))openCity();
+  const q=new URLSearchParams(location.search).get('q');
+  if(q){city='';$('q').value=q;if($('hq'))$('hq').value=q;render();goAll()}
+  else if(!city&&location.pathname==='/'&&['','discover'].includes(location.hash.slice(1)))openCity();
 }
 async function load(){
   if(live){
@@ -108,9 +110,16 @@ function poster(e,cls=''){
   const bl=[0,1,2].map(i=>{const s=50+(h>>>(i*3))%110;return `<span class="bl" style="width:${s}px;height:${s}px;left:${(h>>>(i*5))%80}%;top:${(h>>>(i*4+2))%70}%"></span>`}).join('');
   return `<div class="poster ${p[2]?'lt':''} ${cls}" style="--p:linear-gradient(${150+h%60}deg,${p[0]},${p[1]})">${bl}<span class="k">${esc(e.category.toUpperCase())}</span><span class="pt">${esc(e.title)}</span><span class="pd">${esc(d.toLocaleDateString('en-IN',{day:'numeric',month:'short'}))} · ${esc(e.city)}</span>${img}</div>`;
 }
+const SITE='https://evnterz.intecalic.in',HOME_T='Evnterz · Discover & book events near you | Concerts, runs, workshops',HOME_D='Find concerts, runs, comedy, workshops, tech meetups and free RSVP events in Chennai, Bengaluru, Mumbai, Hyderabad and more. Book tickets in a tap or host your own event on Evnterz by Intecalic Groups.';
+function setMeta(t,d,path){t=t||HOME_T;d=(d||HOME_D).replace(/\s+/g,' ').slice(0,300);path=path||'/';document.title=t;
+  const set=(q,v)=>{const el=document.querySelector(q);if(el)el.setAttribute(el.tagName==='LINK'?'href':'content',v)};
+  set('meta[name="description"]',d);set('link[rel="canonical"]',SITE+path);set('meta[property="og:url"]',SITE+path);
+  set('meta[property="og:title"]',t);set('meta[property="og:description"]',d);set('meta[name="twitter:title"]',t);set('meta[name="twitter:description"]',d)}
+const slug=n=>String(n||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function cityFromSlug(sl){const all=[...Object.values(COUNTRIES).flatMap(c=>[...c.pop,...(c.other||[])]),...events.map(e=>e.city)];return all.find(n=>slug(n)===sl)||''}
 function card(e){
   const d=new Date(e.starts_at),free=!(e.price_inr>0);
-  return `<article class="card" tabindex="0" data-id="${esc(e.id)}">${poster(e)}${isPast(e)?'<span class="pastb">Past event</span>':''}<div class="cb"><h3><span class="t">${esc(e.title)}</span>${e.verified?IC.ver:''}</h3><div class="row">${IC.pin}${esc(e.city)}</div><div class="row">${IC.cal}${esc(d.toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}))}<span class="fp ${free?'free':''}">${free?'Free':'Paid'}</span></div></div></article>`;
+  return `<article class="card" data-id="${esc(e.id)}">${poster(e)}${isPast(e)?'<span class="pastb">Past event</span>':''}<div class="cb"><h3><a class="t" href="/e/${encodeURIComponent(e.id)}">${esc(e.title)}</a>${e.verified?IC.ver:''}</h3><div class="row">${IC.pin}${esc(e.city)}</div><div class="row">${IC.cal}${esc(d.toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}))}<span class="fp ${free?'free':''}">${free?'Free':'Paid'}</span></div></div></article>`;
 }
 function matches(e,q){
   const t=TABS[tab];
@@ -162,7 +171,7 @@ function buildCities(){
 /* ---------- city modal ---------- */
 function openCity(){buildCities();$('cityModal').classList.remove('hide');setTimeout(()=>$('locQ').focus(),50)}
 function closeCity(){$('cityModal').classList.add('hide')}
-function pickCity(n){city=n;store.set('eventra_city',n);closeCity();render();toast('Showing events in '+n)}
+function pickCity(n){city=n;store.set('eventra_city',n);closeCity();render();syncCityUrl();toast('Showing events in '+n)}
 $('cityBtn').onclick=openCity;$('cmX').onclick=closeCity;$('dCity').onclick=()=>{closeDrawer();openCity()};
 $('cityModal').onclick=e=>{if(e.target.id==='cityModal')closeCity()};
 $('otherSel').onchange=e=>{if(e.target.value)pickCity(e.target.value)};
