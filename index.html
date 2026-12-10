@@ -23,6 +23,12 @@
 <meta name="twitter:image" content="https://evnterz.intecalic.in/og.png">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","@id":"https://evnterz.intecalic.in/#org","name":"Intecalic Groups","alternateName":"Evnterz","url":"https://evnterz.intecalic.in/","logo":"https://evnterz.intecalic.in/icon-512.png"},{"@context":"https://schema.org","@type":"WebSite","@id":"https://evnterz.intecalic.in/#website","name":"Evnterz","alternateName":"Evnterz by Intecalic Groups","url":"https://evnterz.intecalic.in/","publisher":{"@id":"https://evnterz.intecalic.in/#org"},"inLanguage":"en-IN","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://evnterz.intecalic.in/?q={search_term_string}"},"query-input":"required name=search_term_string"}}]</script>
 <!--/SEO-->
+<script>
+/* Launch gate: until the launch moment visitors see the countdown page. Admins (after login) and ?preview=team see the full site. */
+window.LAUNCH_AT=Date.parse('2026-12-12T18:00:00+05:30');
+(function(){var k='evnterz_preview';try{var q=new URLSearchParams(location.search);if(q.get('preview')==='team')localStorage.setItem(k,'1');if(q.get('preview')==='off')localStorage.removeItem(k);window.PREVIEW=localStorage.getItem(k)==='1'}catch(e){window.PREVIEW=false}
+var h=location.hash.slice(1),p=location.pathname;if(Date.now()<LAUNCH_AT&&!window.PREVIEW&&!(h==='login'||p==='/privacy'||p==='/terms'||/access_token|type=/.test(h)))document.documentElement.classList.add('prelaunch')})();
+</script>
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="author" content="Intecalic Groups">
 <meta name="application-name" content="Evnterz">
@@ -67,8 +73,90 @@ tr:hover td{background:#faf8ff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+/* ---------- pre-launch countdown ---------- */
+#launch{display:none}
+.prelaunch body>*:not(#launch):not(.toast){display:none!important}
+.prelaunch body{overflow-x:hidden}
+.prelaunch #launch{display:flex}
+#launch{min-height:100vh;min-height:100dvh;flex-direction:column;background:radial-gradient(1200px 600px at 85% -10%,#ddd6fe 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#ede9fe 0,transparent 55%),#fbfaff;position:relative;overflow:hidden}
+#launch .lw{width:100%;max-width:1180px;margin:0 auto;padding:0 max(4vw,18px)}
+#launch .ltop{display:flex;align-items:center;justify-content:space-between;padding-top:22px;padding-bottom:22px}
+#launch .lbrand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+#launch .lbrand svg{width:40px;height:40px}
+#launch .lbrand b{font-size:24px;font-weight:800;letter-spacing:-.03em;display:block;line-height:1}
+#launch .lbrand small{font-size:12px;color:var(--mute);font-weight:500}
+#launch .lmain{flex:1;display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(24px,5vw,72px);align-items:center;padding-top:20px;padding-bottom:40px}
+#launch .lbadge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--vio2);box-shadow:0 6px 18px #7c3aed14}
+#launch .lbadge i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e80;animation:lp 1.8s infinite}
+@keyframes lp{70%{box-shadow:0 0 0 9px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
+#launch h1{font-size:clamp(38px,6.2vw,74px);font-weight:900;letter-spacing:-.035em;line-height:1.02;margin:18px 0 14px}
+#launch h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#launch .lsub{font-size:clamp(17px,1.6vw,20px);color:#4b4366;max-width:36em;margin:0}
+#launch .lwhen{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-weight:700;color:var(--ink);font-size:17px}
+#launch .lwhen svg{width:20px;height:20px;stroke:var(--vio);fill:none;stroke-width:2}
+#launch .lcd{display:grid;grid-template-columns:repeat(4,minmax(0,92px));gap:12px;margin:26px 0 28px}
+#launch .lcd div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 6px 10px;text-align:center;box-shadow:0 10px 28px #7c3aed12}
+#launch .lcd b{display:block;font-size:clamp(28px,3.6vw,40px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+#launch .lcd span{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+#launch form{display:flex;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px;max-width:520px;box-shadow:0 14px 34px #7c3aed1c}
+#launch form input{flex:1;border:0;box-shadow:none;border-radius:999px;min-height:48px;padding:0 18px;font-size:16px}
+#launch form input:focus{box-shadow:none}
+#launch form .btn{flex:none;white-space:nowrap;padding:0 28px;min-height:48px}
+#launch .lnote{font-size:14px;color:var(--mute);margin:12px 4px 0;min-height:22px}
+#launch .lnote.ok{color:#15803d;font-weight:600}#launch .lnote.err{color:#b91c1c}
+#launch .lacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#launch .lacts a,#launch .lacts button{font:600 14px Figtree,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px}
+#launch .lacts svg{width:16px;height:16px;stroke:var(--vio);fill:none;stroke-width:2}
+#launch .lart{position:relative;aspect-ratio:4/5;max-width:420px;width:100%;justify-self:center;perspective:1200px}
+#launch .ltk{position:absolute;inset:6% 8%;border-radius:30px;background:linear-gradient(150deg,#a78bfa,#7c3aed 55%,#5b21b6);box-shadow:0 40px 80px -20px #6d28d966,inset 0 1px 0 #ffffff40;transform:rotateY(-14deg) rotateX(8deg) rotateZ(-4deg);animation:lf 6s ease-in-out infinite;color:#fff;padding:30px 28px;display:flex;flex-direction:column;overflow:hidden}
+@keyframes lf{50%{transform:rotateY(-6deg) rotateX(4deg) rotateZ(-2deg) translateY(-10px)}}
+#launch .ltk:before,#launch .ltk:after{content:"";position:absolute;top:58%;width:40px;height:40px;border-radius:50%;background:#f4f0ff}
+#launch .ltk:before{left:-20px}#launch .ltk:after{right:-20px}
+#launch .ltk .perf{position:absolute;left:26px;right:26px;top:calc(58% + 19px);height:2px;background:repeating-linear-gradient(90deg,#ffffff80 0 10px,transparent 10px 18px)}
+#launch .ltk small{font-size:12px;letter-spacing:.16em;font-weight:700;opacity:.85}
+#launch .ltk h2{font-size:clamp(28px,3vw,38px);font-weight:800;line-height:1.05;margin:14px 0 0;letter-spacing:-.03em}
+#launch .ltk .ld{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+#launch .ltk .ld b{font-size:clamp(40px,4.4vw,56px);line-height:.9;font-weight:900;letter-spacing:-.04em}
+#launch .ltk .ld span{font-size:13px;font-weight:600;opacity:.9;text-align:right}
+#launch .ltk .glow{position:absolute;width:220px;height:220px;border-radius:50%;background:#ffffff1f;right:-60px;top:-60px}
+#launch .chip{position:absolute;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;font-size:14px;font-weight:700;box-shadow:0 14px 30px #7c3aed22;display:flex;align-items:center;gap:8px;animation:lf2 5s ease-in-out infinite}
+#launch .chip i{font-style:normal;font-size:18px}
+#launch .chip.c1{left:-6%;top:1%}#launch .chip.c2{right:-8%;top:36%;animation-delay:-1.6s}#launch .chip.c3{right:-2%;bottom:-1%;animation-delay:-3s}
+@keyframes lf2{50%{transform:translateY(-8px)}}
+#launch .lstats{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px;color:var(--mute);font-size:14px}
+#launch .lstats b{display:block;color:var(--ink);font-size:24px;font-weight:800;letter-spacing:-.02em}
+#launch .lfoot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:20px;padding-bottom:26px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+#launch .lfoot a{color:var(--mute);text-decoration:none;margin-left:16px}#launch .lfoot a:hover{color:var(--vio)}
+@media(max-width:860px){#launch .lmain{grid-template-columns:1fr;padding-top:4px}#launch .lart{display:none}}
+@media(max-width:480px){#launch .lcd{grid-template-columns:repeat(4,1fr);gap:8px}#launch .lcd div{border-radius:14px;padding:10px 2px 8px}#launch form{flex-direction:column;border-radius:20px}#launch form .btn{width:100%}#launch .lfoot a{margin:0 14px 0 0}#launch .lart{max-width:260px}}
+</style>
 </head>
 <body>
+<section id="launch" aria-label="Evnterz launches soon">
+  <div class="lw ltop"><a class="lbrand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="llg" x1="0" x2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><path d="M6 6h20a2 2 0 0 1 2 2v4a4 4 0 0 0 0 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4a4 4 0 0 0 0-8V8a2 2 0 0 1 2-2z" fill="url(#llg)"/><path d="M12 12h9M12 16h7M12 20h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span><b>evnterz</b><small>by Intecalic Groups</small></span></a><a class="btn ghost" href="#login" id="lTeam" style="min-height:40px;padding:8px 18px;font-size:14px">Team login</a></div>
+  <div class="lw lmain">
+    <div>
+      <span class="lbadge"><i></i>Launching this weekend</span>
+      <h1>Evnterz goes <span>live</span> on Saturday</h1>
+      <p class="lsub">Discover and book concerts, runs, comedy, workshops and meetups near you, and host your own event in minutes.</p>
+      <div class="lwhen"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Sat, 12 December 2026 · 6:00 PM IST</div>
+      <div class="lcd" role="timer" aria-live="off"><div><b id="cdD">00</b><span>Days</span></div><div><b id="cdH">00</b><span>Hours</span></div><div><b id="cdM">00</b><span>Mins</span></div><div><b id="cdS">00</b><span>Secs</span></div></div>
+      <form id="lForm" novalidate><label for="lEmail" class="sr" style="position:absolute;left:-9999px">Email address</label><input id="lEmail" type="email" placeholder="Your email address" autocomplete="email" required><button class="btn" type="submit" id="lBtn">Notify me at launch</button></form>
+      <p class="lnote" id="lNote">Be the first to know. No spam, just the launch.</p>
+      <div class="lacts">
+        <a id="lCal" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Evnterz%20launch&amp;dates=20261212T123000Z/20261212T133000Z&amp;details=Evnterz%20goes%20live%3A%20https%3A%2F%2Fevnterz.intecalic.in&amp;location=https%3A%2F%2Fevnterz.intecalic.in"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M12 13v5M9.5 15.5h5"/></svg>Add to calendar</a>
+        <button type="button" id="lShare"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share with friends</button>
+      </div>
+      <div class="lstats" id="lStats"></div>
+    </div>
+    <div class="lart" aria-hidden="true">
+      <div class="ltk"><span class="glow"></span><small>ADMIT ONE · LAUNCH NIGHT</small><h2>Live events near you</h2><span class="perf"></span><div class="ld"><b>12<br>Dec</b><span>6:00 PM IST<br>evnterz.intecalic.in</span></div></div>
+      <span class="chip c1"><i>🎵</i>Concerts</span><span class="chip c2"><i>🏃</i>Runs</span><span class="chip c3"><i>🎤</i>Meetups</span>
+    </div>
+  </div>
+  <div class="lw lfoot"><span>© 2026 Intecalic Groups · evnterz.intecalic.in</span><span><a href="/privacy">Privacy</a><a href="/terms">Terms</a></span></div>
+</section>
 
 <!-- HEADER -->
 <style>
@@ -696,7 +784,7 @@ video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
     <div class="arrows" style="flex-wrap:wrap"><a class="btn" href="#host" style="text-decoration:none">Add event</a><button class="btn ghost" id="importBtn">Import sample events</button></div></div>
   <div class="stats" id="aStats"></div>
   <div class="tabs atabs" id="aTabs">
-    <button class="tab on" data-at="events">Events</button><button class="tab" data-at="guests">Guests and passes</button><button class="tab" data-at="users" id="usersTab">Users</button><button class="tab" data-at="checkin">Check-in</button><button class="tab" data-at="analytics">Sales analyser</button>
+    <button class="tab on" data-at="events">Events</button><button class="tab" data-at="guests">Guests and passes</button><button class="tab" data-at="users" id="usersTab">Users</button><button class="tab" data-at="checkin">Check-in</button><button class="tab" data-at="analytics">Sales analyser</button><button class="tab" data-at="launch" id="launchTab">Launch list</button>
   </div>
   <div class="apane" id="aPane"></div>
   <div class="msg" id="aMsg"></div>
@@ -836,6 +924,7 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 <script src="/js/app4.js"></script>
 <script src="/js/app5.js"></script>
 <script src="/js/app7.js"></script>
+<script src="/js/app8.js"></script>
 <script src="/js/app6.js"></script>
 </body>
 </html>

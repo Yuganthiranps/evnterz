@@ -24,8 +24,8 @@ const api={
 async function openAdmin(){
   $('aTitle').textContent=isAdmin?'Admin panel':'Host dashboard';
   $('aSub').textContent=isAdmin?'Manage every event, guest, user and check-in on Evnterz':'Manage your events, guests and door check-in';
-  $('usersTab').classList.toggle('hide',!isAdmin);$('importBtn').classList.toggle('hide',!isAdmin);
-  if(!isAdmin&&aTab==='users')aTab='events';
+  $('usersTab').classList.toggle('hide',!isAdmin);$('launchTab').classList.toggle('hide',!isAdmin);$('importBtn').classList.toggle('hide',!isAdmin);
+  if(!isAdmin&&(aTab==='users'||aTab==='launch'))aTab='events';
   $('aPane').innerHTML='<p style="padding:20px;color:var(--mute)">Loading…</p>';
   try{const [ev,gu,us]=await Promise.all([api.events(),api.guests(),api.users()]);aData={events:ev||[],guests:gu||[],users:us||[]}}
   catch(err){$('aPane').innerHTML=`<p style="padding:20px" class="msg err">${esc(err.message)}</p>`;return}
@@ -53,6 +53,8 @@ function drawAdmin(){
     $('aPane').innerHTML=`<div class="afilter"><select id="anEv" aria-label="Event"><option value="">All ${isAdmin?'events':'my events'}</option>${ev.map(e=>`<option value="${esc(e.id)}" ${String(e.id)===anEv?'selected':''}>${esc(e.title)}</option>`).join('')}</select><select id="anDays" aria-label="Period">${[7,30,90].map(d=>`<option value="${d}" ${d===anDays?'selected':''}>Last ${d} days</option>`).join('')}</select></div><div id="anBody" style="padding:4px 8px 12px"><p class="no">Loading sales…</p></div>`;
     $('anEv').onchange=e=>{anEv=e.target.value;loadAnalytics()};$('anDays').onchange=e=>{anDays=+e.target.value;loadAnalytics()};
     loadAnalytics();
+  }else if(aTab==='launch'){
+    $('aPane').innerHTML='<div id="lList"><p class="msg">Loading the launch list…</p></div>';loadLaunchList();
   }else{
     $('aPane').innerHTML=`<div class="ci"><div><h3 style="font-size:18px;margin-bottom:8px">Scan or enter a pass</h3><p class="no" style="margin:0 0 14px;font-size:14px">Scan the guest's QR code with your camera, or type the pass code printed under it.</p>
       <form id="ciForm" style="display:flex;gap:8px"><input id="ciCode" placeholder="Pass code" aria-label="Pass code" autocomplete="off"><button class="btn" style="white-space:nowrap;flex:none">Check in</button></form>
@@ -121,4 +123,17 @@ async function loadAnalytics(){
     <button class="btn ghost sm" id="anCsv" style="margin-top:6px">Copy report as CSV</button>`;
   $('anCsv').onclick=async()=>{const rows=[['Event','Date','Sold','Capacity','Checked in','Revenue (test INR)'],...(a.top_events||[]).map(t=>[t.title,t.starts_at.slice(0,10),t.sold,t.capacity??'',t.checked_in,t.revenue])];
     const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');try{await navigator.clipboard.writeText(csv);toast('Report copied. Paste it into a spreadsheet.')}catch(x){toast('Copy failed. Your browser blocked the clipboard.')}};
+}
+
+/* admin: people who asked to be notified at launch */
+async function loadLaunchList(){
+  const box=$('lList');if(!box)return;
+  let rows=[];
+  if(live){const {data,error}=await sb.rpc('launch_list');if(error){box.innerHTML=`<p class="msg err">${esc(error.message)}</p>`;return}rows=data||[]}
+  else{try{rows=JSON.parse(localStorage.getItem('evnterz_launch_demo')||'[]')}catch(x){}}
+  if(!$('lList'))return;
+  const when=new Date(LAUNCH_AT).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'});
+  box.innerHTML=`<div class="arrows" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px"><p style="margin:0"><b style="font-size:22px">${rows.length}</b> ${rows.length===1?'person is':'people are'} waiting for launch · ${esc(when)} IST</p>${rows.length?'<button class="btn ghost sm" id="llCsv">Copy emails as CSV</button>':''}</div>`+
+    (rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Email</th><th>City</th><th>Joined</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.email)}</td><td>${esc(r.city||'—')}</td><td>${esc(new Date(r.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No sign-ups yet. Share the countdown page to start the list.</div>');
+  const b=$('llCsv');if(b)b.onclick=async()=>{const csv='email,city,joined\n'+rows.map(r=>[r.email,r.city||'',r.created_at].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');try{await navigator.clipboard.writeText(csv);toast('Copied '+rows.length+' emails.')}catch(x){toast('Could not copy here.')}};
 }

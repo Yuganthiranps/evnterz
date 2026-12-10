@@ -28,6 +28,7 @@ function route(){
   if(v==='admin')openAdmin();else stopCam();
   if(v==='host')preview();
   if(v==='login')drawProviders();
+  gate(v);
   if(v==='event'){if(curId!==evId)scrollTo(0,0);showEvent(evId)}else{leaveEvent();scrollTo(0,0);pageMeta(v)}
 }
 function pageMeta(v){

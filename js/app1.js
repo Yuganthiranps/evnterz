@@ -80,9 +80,10 @@ async function init(){
   if(JUST_VERIFIED&&user)setTimeout(()=>toast('Your email is verified. Welcome to Evnterz!'),400);
   const q=new URLSearchParams(location.search).get('q');
   if(q){city='';$('q').value=q;if($('hq'))$('hq').value=q;render();goAll()}
-  else if(!city&&location.pathname==='/'&&['','discover'].includes(location.hash.slice(1)))openCity();
+  else if(!document.documentElement.classList.contains('prelaunch')&&!city&&location.pathname==='/'&&['','discover'].includes(location.hash.slice(1)))openCity();
 }
-async function load(){
+async function load(){try{return await load_()}finally{if(typeof gate==='function')gate()}}
+async function load_(){
   if(live){
     const {data}=await sb.from('events').select('*').gte('starts_at',new Date(Date.now()-864e5).toISOString()).order('starts_at');
     events=data||[];regs=new Map();isAdmin=false;
