@@ -39,12 +39,14 @@ async function loadProviders(){
 }
 async function drawProviders(){
   const box=$('oauthBtns');if(!box)return;
-  const list=live?await loadProviders():PROVIDERS.slice(0,2);
+  let list=live?await loadProviders():PROVIDERS.slice(0,2);
+  if(window.FIREBASE_CONFIG)list=[['firebase-google','Google','#4f46e5'],...list.filter(p=>p[0]!=='google')];
   box.innerHTML=list.length?list.map(([k,n,c])=>`<button class="btn ghost" type="button" data-oauth="${k}"><span class="dot" style="background:${c}">${n[0]}</span>Continue with ${esc(n)}</button>`).join(''):'<p class="muted">Social sign-in is coming soon. Use email for now.</p>';
 }
 $('oauthBtns').addEventListener('click',async e=>{
   const b=e.target.closest('[data-oauth]');if(!b)return;
   if(!live)return msg('authMsg','Social sign-in works on the hosted site once the provider is switched on in Supabase.');
+  if(b.dataset.oauth==='firebase-google')return firebaseGoogle(b);
   b.disabled=true;
   const {error}=await sb.auth.signInWithOAuth({provider:b.dataset.oauth,options:{redirectTo:location.origin+location.pathname}});
   if(error){b.disabled=false;msg('authMsg',/not enabled/i.test(error.message)?'That sign-in option isn\'t available yet. Please use email.':error.message)}
@@ -70,3 +72,30 @@ $('hostForm').onsubmit=async ev=>{
   else{id='d'+Date.now();demo.events.push({...row,id,host_id:user.id})}
   ev.target.reset();preview();msg('hostMsg','Published! Opening your event page…',true);await load();setTimeout(()=>openEvent(id),700);
 };
+
+/* Google sign-in through Firebase, handed to Supabase so bookings, passes and admin keep working */
+const FB_VER='10.12.2';
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)})}
+async function firebaseGoogle(btn){
+  btn.disabled=true;msg('authMsg','Opening Google…',true);
+  try{
+    await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app-compat.js`);
+    await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-auth-compat.js`);
+    if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);
+    const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+    const res=await firebase.auth().signInWithPopup(provider);
+    const idToken=res.credential&&res.credential.idToken;
+    if(!idToken)throw new Error('Google did not return a sign-in token. Please try again.');
+    const {data,error}=await sb.auth.signInWithIdToken({provider:'google',token:idToken});
+    if(error){
+      if(/provider.*(not enabled|disabled)|unacceptable audience|audience/i.test(error.message))throw new Error('Google sign-in is set up in Firebase but not yet allowed in Supabase. The site owner needs to add the Firebase web client ID in Supabase.');
+      if(/nonce/i.test(error.message))throw new Error('Supabase rejected the Google token (nonce check). The site owner should turn on "Skip nonce checks" for Google in Supabase.');
+      throw error;
+    }
+    user=data.user;await firebase.auth().signOut().catch(()=>{});
+    authUI();await load();after();
+  }catch(e){
+    const m=e.code==='auth/popup-closed-by-user'?'Google sign-in was closed before finishing.':e.code==='auth/unauthorized-domain'?'This site isn\'t on the Firebase authorized domains list yet.':e.code==='auth/popup-blocked'?'Your browser blocked the Google pop-up. Allow pop-ups for this site and try again.':(e.message||String(e));
+    msg('authMsg',m);
+  }finally{btn.disabled=false}
+}
