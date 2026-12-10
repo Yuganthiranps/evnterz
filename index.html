@@ -117,6 +117,7 @@ header{position:sticky;top:0;z-index:40;background:#fff;box-shadow:0 1px 0 var(-
   <a href="#admin" id="dAdmin" class="hide">Dashboard</a>
   <button id="dCity">Change city</button>
   <a href="#login" id="dLogin">Log in or sign up</a>
+  <button id="pwBtn" class="hide">Change password</button>
   <button id="logoutBtn" class="hide">Log out</button>
   <span style="height:1px;background:var(--line);margin:8px 0"></span>
   <a href="#privacy">Privacy policy</a>
@@ -288,6 +289,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
   <div class="or">or</div>
   <div class="oauth" id="oauthBtns"></div>
   <button class="btn ghost" style="width:100%;margin-top:8px" id="magicBtn" type="button">Email me a magic link</button>
+  <button type="button" id="forgotBtn" style="display:block;margin:12px auto 0;background:none;border:0;color:var(--vio);font:500 14px Poppins,sans-serif;cursor:pointer;min-height:40px">Forgot password?</button>
   <div class="msg" id="authMsg"></div>
 </div></div></main>
 
@@ -701,6 +703,19 @@ video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
     <div class="pacts"><button class="btn" id="pDl">Download PDF</button><button class="btn ghost" id="pCopy">Copy code</button></div>
   </div>
 </div>
+
+<!-- SET PASSWORD -->
+<div class="modal hide" id="pwModal" role="dialog" aria-modal="true" aria-labelledby="pwTitle"><div class="co" style="width:min(420px,100%)">
+  <button class="mx" id="pwX" aria-label="Close">×</button>
+  <h3 id="pwTitle" style="font-size:22px;margin:0 34px 6px 0">Set a new password</h3>
+  <p style="color:var(--mute);margin:0 0 16px;font-size:14px">At least 8 characters, with a letter and a number. Don't reuse a password from another site.</p>
+  <form id="pwForm">
+    <label>New password<input id="pw1" type="password" minlength="8" required autocomplete="new-password"></label>
+    <label>Confirm new password<input id="pw2" type="password" minlength="8" required autocomplete="new-password"></label>
+    <button class="btn" style="width:100%">Save password</button>
+    <div class="msg" id="pwMsg"></div>
+  </form>
+</div></div>
 
 <!-- CHECKOUT -->
 <style>

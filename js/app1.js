@@ -72,7 +72,7 @@ async function init(){
     const r=await Promise.race([sb.from('events').select('id').limit(1),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),4000))]);
     if(r.error)throw r.error;live=true;
     const {data}=await sb.auth.getSession();user=data.session?.user||null;
-    sb.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;authUI();load()});
+    sb.auth.onAuthStateChange((ev,s)=>{user=s?.user||null;authUI();load();if(ev==='PASSWORD_RECOVERY')setTimeout(()=>openPw(true),300)});
     sb.channel('events-live').on('postgres_changes',{event:'*',schema:'public',table:'events'},async()=>{await load();if(curId)showEvent(curId)}).subscribe();
   }catch(e){live=false;$('demoBanner').classList.remove('hide')}
   authUI();buildStatic();await load();route();

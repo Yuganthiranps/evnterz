@@ -3,7 +3,7 @@ function authUI(){
   const nm=user?(user.user_metadata?.full_name||user.email):'';
   $('loginBtn').textContent=user?nm.split(' ')[0].split('@')[0]:'Login';$('loginBtn').href=user?'#mine':'#login';
   $('dHello').textContent=user?'Hi, '+nm.split(' ')[0].split('@')[0]:'Welcome to Evnterz';
-  $('dLogin').classList.toggle('hide',!!user);$('logoutBtn').classList.toggle('hide',!user);
+  $('dLogin').classList.toggle('hide',!!user);$('logoutBtn').classList.toggle('hide',!user);$('pwBtn').classList.toggle('hide',!user);
   const dash=user&&(isAdmin||events.some(e=>e.host_id===user.id));
   $('adminBtn').classList.toggle('hide',!dash);$('dAdmin').classList.toggle('hide',!dash);
   $('adminBtn').textContent=$('dAdmin').textContent=isAdmin?'Admin panel':'Host dashboard';
@@ -147,3 +147,26 @@ async function firebaseGoogle(btn){
     msg('authMsg',m);
   }finally{btn.disabled=false}
 }
+
+/* ---------- password reset and change ---------- */
+function openPw(recovery){$('pwTitle').textContent=recovery?'Choose a new password':'Change password';$('pwForm').reset();msg('pwMsg','');$('pwModal').classList.remove('hide');setTimeout(()=>$('pw1').focus(),50)}
+function closePw(){$('pwModal').classList.add('hide')}
+$('pwX').onclick=closePw;$('pwModal').onclick=e=>{if(e.target.id==='pwModal')closePw()};
+$('pwBtn').onclick=()=>{closeDrawer();openPw(false)};
+$('forgotBtn').onclick=async()=>{
+  const email=$('aEmail').value.trim();
+  if(!email)return msg('authMsg','Type your email above, then click "Forgot password?" again.');
+  if(!live)return msg('authMsg','Password reset works on the hosted site.');
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  error?msg('authMsg',error.message):msg('authMsg','If an account exists for that email, a reset link is on its way. Open it on this device.',true);
+};
+$('pwForm').onsubmit=async ev=>{
+  ev.preventDefault();const a=$('pw1').value,b=$('pw2').value;
+  if(a.length<8||!/[a-z]/i.test(a)||!/\d/.test(a))return msg('pwMsg','Use at least 8 characters with a letter and a number.');
+  if(a!==b)return msg('pwMsg','The two passwords do not match.');
+  if(!live||!user)return msg('pwMsg','Log in on the hosted site first.');
+  const btn=ev.target.querySelector('button');btn.disabled=true;
+  const {error}=await sb.auth.updateUser({password:a});btn.disabled=false;
+  if(error)return msg('pwMsg',error.message);
+  ev.target.reset();msg('pwMsg','Password saved. Use it next time you log in.',true);setTimeout(closePw,1500);
+};
