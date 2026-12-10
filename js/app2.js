@@ -60,17 +60,52 @@ $('magicBtn').onclick=async()=>{
 $('logoutBtn').onclick=async()=>{if(live)await sb.auth.signOut();user=null;authUI();closeDrawer();await load();location.hash='discover'};
 
 /* ---------- host ---------- */
+const REP={agenda:[['time','Time e.g. 10:00'],['title','Session title'],['speaker','Speaker (optional)']],
+  speakers:[['name','Name'],['role','Role e.g. Founder'],['org','Organisation']],
+  sponsors:[['name','Sponsor name'],['tier','Tier e.g. Gold'],['url','Website https://…']],
+  faqs:[['q','Question'],['a','Answer']]};
+function addRow(kind,val={}){
+  const box=document.querySelector(`.rep[data-kind="${kind}"] .rows`),f=REP[kind],r=document.createElement('div');
+  r.className='r';r.style.setProperty('--c',f.length);
+  r.innerHTML=f.map(([k,ph])=>`<input data-k="${k}" placeholder="${esc(ph)}" maxlength="${k==='a'?600:160}">`).join('')+'<button type="button" class="x" aria-label="Remove">×</button>';
+  f.forEach(([k])=>{r.querySelector(`[data-k="${k}"]`).value=val[k]||''});box.appendChild(r);
+}
+function readRows(kind){return [...document.querySelectorAll(`.rep[data-kind="${kind}"] .r`)].map(r=>Object.fromEntries([...r.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.value.trim()]))).filter(o=>Object.values(o).some(Boolean))}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addRow(b.dataset.add));
+$('hostForm').addEventListener('click',e=>{if(e.target.classList.contains('x'))e.target.closest('.r').remove()});
+$('hMode').onchange=()=>$('hOnlineRow').classList.toggle('hide',$('hMode').value==='offline');
+const toIso=v=>v?new Date(v).toISOString():null;
+function localNow(){const d=new Date(Date.now()+5*6e4);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
 function hostRow(){return{title:$('hTitle').value.trim(),category:$('hCat').value,city:$('hCity').value.trim(),venue:$('hVenue').value.trim()||null,
-  starts_at:$('hDate').value?new Date($('hDate').value).toISOString():new Date().toISOString(),price_inr:Math.max(0,parseInt($('hPrice').value||'0',10)),
-  capacity:$('hCap').value?parseInt($('hCap').value,10):null,cover_url:$('hCover').value.trim()||null,description:$('hDesc').value.trim()||null}}
-function preview(){const r=hostRow();$('prev').innerHTML=card({...r,id:'preview',title:r.title||'Your event title',city:r.city||city||'Your city'})}
+  starts_at:toIso($('hDate').value)||new Date().toISOString(),ends_at:toIso($('hEnd').value),timezone:$('hTz').value,mode:$('hMode').value,
+  registration_deadline:toIso($('hDeadline').value),price_inr:Math.max(0,parseInt($('hPrice').value||'0',10)),
+  capacity:$('hCap').value?parseInt($('hCap').value,10):null,cover_url:$('hCover').value.trim()||null,description:$('hDesc').value.trim()||null,
+  tags:[...new Set($('hTags').value.split(',').map(t=>t.trim().replace(/^#/,'').toLowerCase()).filter(Boolean))].slice(0,8),
+  eligibility:$('hElig').value.trim()||null,organiser_name:$('hOrg').value.trim()||null,organiser_about:$('hOrgAbout').value.trim()||null,
+  agenda:readRows('agenda'),speakers:readRows('speakers'),sponsors:readRows('sponsors'),faqs:readRows('faqs')}}
+function validateRow(r){
+  if(new Date(r.starts_at)<Date.now())return 'The start date is in the past. Pick a future date and time.';
+  if(r.ends_at&&new Date(r.ends_at)<=new Date(r.starts_at))return 'The end time must be after the start time.';
+  if(r.registration_deadline&&new Date(r.registration_deadline)>new Date(r.starts_at))return 'Registration must close before the event starts.';
+  if(r.mode!=='offline'&&$('hOnline').value&&!/^https:\/\//.test($('hOnline').value.trim()))return 'The online meeting link must start with https://';
+  if(r.sponsors.some(s=>s.url&&!/^https:\/\//.test(s.url)))return 'Sponsor websites must start with https://';
+  return null;
+}
+function preview(){$('hDate').min=$('hDeadline').min=localNow();const r=hostRow();$('prev').innerHTML=card({...r,id:'preview',title:r.title||'Your event title',city:r.city||city||'Your city'})}
 $('hostForm').oninput=preview;
 $('hostForm').onsubmit=async ev=>{
   ev.preventDefault();if(!user){location.hash='login';return}
-  const row=hostRow();let id;
-  if(live){const {data,error}=await sb.from('events').insert({...row,host_id:user.id}).select('id').single();if(error)return msg('hostMsg',error.message);id=data.id}
-  else{id='d'+Date.now();demo.events.push({...row,id,host_id:user.id})}
-  ev.target.reset();preview();msg('hostMsg','Published! Opening your event page…',true);await load();setTimeout(()=>openEvent(id),700);
+  const row=hostRow(),bad=validateRow(row);if(bad)return msg('hostMsg',bad);
+  const btn=ev.target.querySelector('button.btn:not(.sm)');btn.disabled=true;msg('hostMsg','Publishing…',true);
+  let id;
+  try{
+    if(live){
+      const {data,error}=await sb.from('events').insert({...row,host_id:user.id}).select('id').single();if(error)throw error;id=data.id;
+      const url=$('hOnline').value.trim();
+      if(url&&row.mode!=='offline'){const {error:pe}=await sb.from('event_private').insert({event_id:id,online_url:url});if(pe)throw new Error('Event saved, but the online link could not be saved: '+pe.message)}
+    }else{id='d'+Date.now();demo.events.push({...row,id,host_id:user.id})}
+  }catch(e){btn.disabled=false;return msg('hostMsg',e.message||String(e))}
+  btn.disabled=false;ev.target.reset();document.querySelectorAll('.rep .rows').forEach(r=>r.innerHTML='');$('hOnlineRow').classList.add('hide');preview();msg('hostMsg','Published! Opening your event page…',true);await load();setTimeout(()=>openEvent(id),700);
 };
 
 /* Google sign-in through Firebase, handed to Supabase so bookings, passes and admin keep working */

@@ -296,6 +296,14 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 .formw{max-width:820px;padding-block:40px 70px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 @media(max-width:600px){.two{grid-template-columns:1fr}}
+.rep{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.rep .rh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rep .rows:not(:empty){margin-top:10px;display:grid;gap:8px}
+.rep .r{display:grid;gap:8px;grid-template-columns:repeat(var(--c,3),minmax(0,1fr)) 40px;align-items:start}
+.rep .r input,.rep .r textarea{min-height:40px;padding:8px 10px;font-size:14px}
+.rep .r .x{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--mute);font-size:18px}
+@media(max-width:600px){.rep .r{grid-template-columns:minmax(0,1fr) 40px}.rep .r>*:not(.x){grid-column:1}}
+.sm{padding:6px 12px;min-height:34px;font-size:13px;border-radius:999px}
 .hostgrid{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:24px;align-items:start}
 @media(max-width:820px){.hostgrid{grid-template-columns:1fr}}
 </style>
@@ -309,12 +317,27 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
       <label>Category<select id="hCat"></select></label>
       <label>City<input id="hCity" required list="allCities" placeholder="Chennai"></label>
       <label>Starts<input id="hDate" type="datetime-local" required></label>
+      <label>Ends (optional)<input id="hEnd" type="datetime-local"></label>
+      <label>Time zone<select id="hTz"><option value="Asia/Kolkata">India (IST)</option><option value="Asia/Dubai">UAE (GST)</option><option value="Asia/Singapore">Singapore (SGT)</option><option value="Asia/Kuala_Lumpur">Malaysia (MYT)</option><option value="Asia/Bangkok">Thailand (ICT)</option><option value="Europe/London">UK (GMT/BST)</option><option value="Europe/Paris">Central Europe (CET)</option><option value="America/New_York">US Eastern</option><option value="America/Los_Angeles">US Pacific</option><option value="Australia/Sydney">Sydney (AET)</option></select></label>
+      <label>Registration closes (optional)<input id="hDeadline" type="datetime-local"></label>
+      <label>Format<select id="hMode"><option value="offline">In person</option><option value="online">Online</option><option value="hybrid">Hybrid</option></select></label>
       <label>Venue<input id="hVenue" placeholder="Besant Nagar Beach"></label>
       <label>Ticket price (₹, 0 = free)<input id="hPrice" type="number" min="0" value="0"></label>
       <label>Capacity<input id="hCap" type="number" min="1" placeholder="200"></label>
     </div>
+    <label id="hOnlineRow" class="hide">Online meeting link (only registered guests see it)<input id="hOnline" type="url" placeholder="https://meet.google.com/…"></label>
+    <label>Tags (comma separated)<input id="hTags" placeholder="startups, networking, ai"></label>
     <label>Poster image URL (optional)<input id="hCover" type="url" placeholder="https://…"></label>
-    <label>Description<textarea id="hDesc" rows="5" placeholder="What guests can expect, schedule, who should come"></textarea></label>
+    <label>Description<textarea id="hDesc" rows="5" placeholder="What guests can expect and who should come"></textarea></label>
+    <label>Who can attend (optional)<textarea id="hElig" rows="2" placeholder="Open to founders and students. Bring a college ID."></textarea></label>
+    <div class="two">
+      <label>Organiser name (optional)<input id="hOrg" placeholder="SphereThinkers"></label>
+      <label>About the organiser (optional)<input id="hOrgAbout" placeholder="A community of founders in Chennai"></label>
+    </div>
+    <div class="rep" data-kind="agenda"><div class="rh"><b>Agenda</b><button type="button" class="btn ghost sm" data-add="agenda">+ Add item</button></div><div class="rows"></div></div>
+    <div class="rep" data-kind="speakers"><div class="rh"><b>Speakers</b><button type="button" class="btn ghost sm" data-add="speakers">+ Add speaker</button></div><div class="rows"></div></div>
+    <div class="rep" data-kind="sponsors"><div class="rh"><b>Sponsors and partners</b><button type="button" class="btn ghost sm" data-add="sponsors">+ Add sponsor</button></div><div class="rows"></div></div>
+    <div class="rep" data-kind="faqs"><div class="rh"><b>FAQs</b><button type="button" class="btn ghost sm" data-add="faqs">+ Add question</button></div><div class="rows"></div></div>
     <button class="btn">Publish event</button>
     <p style="font-size:13px;color:var(--mute);margin:10px 0 0">By publishing you confirm you are the organiser and agree to the <a href="#terms" style="color:var(--vio)">host rules in our Terms</a>.</p>
     <div class="msg" id="hostMsg"></div>
@@ -366,6 +389,29 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 .hostrow{display:flex;gap:12px;align-items:center}
 .av{width:48px;height:48px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font:700 18px Poppins,sans-serif;flex:none}
 .ctabar{display:none}
+.ecover{width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:20px;margin-bottom:18px;border:1px solid var(--line)}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill.mode{background:#ecfdf5;color:#047857}.pill.mode.online{background:#eff6ff;color:#1d4ed8}.pill.mode.hybrid{background:#fff7ed;color:#c2410c}
+.tg2{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mute);margin:0 6px 0 0}
+.agenda{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.agenda li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.agenda li:last-child{border-bottom:0}
+.agenda time{font-weight:600;color:var(--vio2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.agenda small{display:block;color:var(--mute)}
+.spk{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.spk>div{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:12px}
+.spk small{display:block;color:var(--mute);font-size:13px}
+.spon{display:flex;flex-wrap:wrap;gap:10px}
+.spon a,.spon span{border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:600;text-decoration:none;background:#fff}
+.spon em{display:block;font-style:normal;font-weight:400;font-size:12px;color:var(--mute)}
+#eFaq details{border-bottom:1px solid var(--line);padding:12px 0}
+#eFaq details:last-child{border-bottom:0}
+#eFaq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+#eFaq summary::after{content:"+";color:var(--vio);font-size:20px;line-height:1}
+#eFaq details[open] summary::after{content:"–"}
+#eFaq p{margin:8px 0 0;color:#3b3350;white-space:pre-line}
+.pastb{position:absolute;margin:10px;background:#1f1633d9;color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;z-index:2}
+.card{position:relative}
 @media(max-width:900px){.evbody{grid-template-columns:1fr}.side{position:static}
  .ctabar{display:flex;position:fixed;z-index:30;left:0;right:0;bottom:0;gap:12px;align-items:center;justify-content:space-between;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));background:#fffffff0;backdrop-filter:blur(12px);border-top:1px solid var(--line)}
  #v-event{padding-bottom:80px}}
@@ -379,16 +425,23 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
   </section>
   <div class="wrap evbody">
     <div>
-      <span class="pill" id="eCat"></span>
+      <img class="ecover hide" id="eCover" alt="">
+      <div class="tagrow"><span class="pill" id="eCat"></span><span class="pill mode" id="eMode"></span><span id="eTags"></span></div>
       <h1 id="eTitle"></h1>
       <div class="facts">
         <div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div><b id="eWhen"></b><div style="color:var(--mute);font-size:14px" id="eRel"></div></div></div>
         <div><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><div><b id="eWhere"></b><div><a id="eMap" style="color:var(--vio);font-size:14px" href="#">Open in Google Maps</a></div></div></div>
         <div><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/></svg><div><b id="ePrice"></b><div style="color:var(--mute);font-size:14px">per guest</div></div></div>
+        <div id="fDeadline" class="hide"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><div><b id="eDeadline"></b><div style="color:var(--mute);font-size:14px">Registration deadline</div></div></div>
       </div>
       <div class="panel"><h3 id="cdHead">Starts in</h3><div class="cd" id="cd"></div></div>
       <div class="panel"><h3>About this event</h3><p id="eDesc" style="margin:0;white-space:pre-line"></p></div>
-      <div class="panel"><h3>Hosted by</h3><div class="hostrow"><div class="av" id="hAv"></div><div><b id="hName"></b><div style="color:var(--mute);font-size:14px">Event host on Evnterz</div></div></div></div>
+      <div class="panel hide" id="pAgenda"><h3>Agenda</h3><ol class="agenda" id="eAgenda"></ol></div>
+      <div class="panel hide" id="pSpk"><h3>Speakers</h3><div class="spk" id="eSpk"></div></div>
+      <div class="panel hide" id="pElig"><h3>Who can attend</h3><p id="eElig" style="margin:0;white-space:pre-line"></p></div>
+      <div class="panel"><h3>Organiser</h3><div class="hostrow"><div class="av" id="hAv"></div><div><b id="hName"></b><div style="color:var(--mute);font-size:14px" id="hAbout">Event host on Evnterz</div></div></div></div>
+      <div class="panel hide" id="pSpon"><h3>Sponsors and partners</h3><div class="spon" id="eSpon"></div></div>
+      <div class="panel hide" id="pFaq"><h3>Frequently asked questions</h3><div id="eFaq"></div></div>
     </div>
     <aside class="panel side">
       <div class="big" id="sPrice"></div>
@@ -397,6 +450,8 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
       <div style="color:var(--mute);font-size:14px" id="sLeft"></div>
       <button class="btn" id="regBtn" style="width:100%;margin-top:16px;font-size:16px">Register</button>
       <button class="btn ghost hide" id="passBtn" style="width:100%;margin-top:8px">View my pass</button>
+      <a class="btn ghost hide" id="joinBtn" target="_blank" rel="noopener" style="width:100%;margin-top:8px;display:flex;justify-content:center;text-decoration:none">Join online</a>
+      <div style="color:var(--mute);font-size:13px;margin-top:8px" id="sDeadline"></div>
       <div class="acts"><a class="btn ghost" id="eCal" href="#">Add to calendar</a><button class="btn ghost" id="shareBtn" type="button">Copy link</button></div>
       <div class="msg" id="regMsg"></div>
     </aside>

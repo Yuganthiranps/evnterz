@@ -12,23 +12,26 @@ function countdown(d){
   cd.innerHTML=p.map(x=>`<div><b>${pad(x[0])}</b><span>${x[1]}</span></div>`).join('');
 }
 async function attendees(e){
-  if(!events.includes(e))return 0;
+  if(SAMPLE.includes(e))return 0;
   if(live){const {data}=await sb.rpc('event_attendee_count',{eid:e.id});return data||0}
   return demo.regs.filter(r=>r.e===e.id).length;
 }
 async function refreshSide(){
   const e=current;if(!e)return;
-  const sample=!events.includes(e),n=await attendees(e),on=regs.has(e.id),cap=e.capacity,full=cap&&n>=cap&&!on;
+  const sample=SAMPLE.includes(e),n=await attendees(e),on=regs.has(e.id),cap=e.capacity,full=cap&&n>=cap&&!on;
   const going=sample?'Sample event · booking opens for real events':`${n} ${n===1?'person':'people'} going`;
   $('sGoing').textContent=going;$('cGoing').textContent=sample?'Sample event':going;
   $('sBar').style.width=cap?Math.min(100,n/cap*100)+'%':(n?'100%':'0');
   $('sLeft').textContent=cap?(full?'Sold out':`${cap-n} of ${cap} spots left`):'Open capacity';
-  const label=sample?'Sample event':full?'Sold out':on?"You're going · Cancel":(e.price_inr>0?'Book tickets':'RSVP for free');
-  for(const b of [$('regBtn'),$('regBtn2')]){b.textContent=label;b.disabled=!!(sample||full)}
+  const closed=!on&&e.registration_deadline&&new Date(e.registration_deadline)<Date.now(),ended=isPast(e);
+  const label=sample?'Sample event':ended?'Event ended':on?"You're going · Cancel":full?'Sold out':closed?'Registration closed':(e.price_inr>0?'Book tickets':'RSVP for free');
+  for(const b of [$('regBtn'),$('regBtn2')]){b.textContent=label;b.disabled=!!(sample||ended||(!on&&(full||closed)))}
+  $('sDeadline').textContent=e.registration_deadline&&!closed&&!ended?'Register by '+new Date(e.registration_deadline).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+  if(on)loadPrivate(e);
   $('passBtn').classList.toggle('hide',!on);
 }
 async function showEvent(id){
-  const e=[...events,...SAMPLE].find(x=>String(x.id)===id);
+  const e=findEvent(id);
   if(!e){location.hash='discover';return}
   const first=curId!==id;current=e;curId=id;
   const d=new Date(e.starts_at),where=[e.venue,e.city].filter(Boolean).join(', ');
@@ -39,15 +42,19 @@ async function showEvent(id){
   $('eWhere').textContent=where;$('eMap').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(where);
   for(const k of ['ePrice','sPrice','cPrice'])$(k).textContent=fmtPrice(e);
   $('eDesc').textContent=e.description||"The host hasn't added a description yet.";
+  renderDetails(e);
   $('eCal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title)+'&dates='+gcal(d)+'/'+gcal(new Date(+d+3*36e5))+'&location='+encodeURIComponent(where)+'&details='+encodeURIComponent((e.description||'')+'\n'+location.href);
   $('fbTitle').textContent=e.title;$('fbMeta').textContent=d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' · '+e.city;
   let hn='Evnterz community';
   if(live&&e.host_id){const {data}=await sb.from('profiles').select('full_name').eq('id',e.host_id).maybeSingle();hn=data?.full_name||hn}
   else if(e.host_id){hn=Object.values(demo.users).find(u=>u.id===e.host_id)?.user_metadata.full_name||hn}
+  if(e.organiser_name)hn=e.organiser_name;
   $('hName').textContent=hn;$('hAv').textContent=hn.trim()[0]?.toUpperCase()||'E';
+  $('hAbout').textContent=e.organiser_about||'Event host on Evnterz';
+  loadPrivate(e);
   const others=pool().filter(x=>x!==e);
   const sim=[...others.filter(x=>x.category===e.category||x.city===e.city),...others.filter(x=>x.category!==e.category&&x.city!==e.city)].slice(0,10);
-  $('eSim').innerHTML=sim.map(card).join('');
+  $('eSim').innerHTML=sim.length?sim.map(card).join(''):'<p style="color:var(--mute);margin:0">More events are coming soon. <a href="#discover" style="color:var(--vio)">Browse all events</a></p>';
   if(first){msg('regMsg','');countdown(d);clearInterval(tick);tick=setInterval(()=>countdown(d),1000);clearInterval(poll);poll=setInterval(refreshSide,15000);start3d(e)}
   await refreshSide();
 }
@@ -137,4 +144,37 @@ async function start3d(e){
     r.render(scene,cam);s3.raf=requestAnimationFrame(frame);
   };
   s3.raf=requestAnimationFrame(frame);
+}
+
+/* ---------- Phase 1: rich event details ---------- */
+const MODE_LABEL={offline:'In person',online:'Online',hybrid:'Hybrid'};
+const arr=v=>Array.isArray(v)?v:[];
+const fmtWhen=(iso,tz)=>{try{return new Date(iso).toLocaleString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:tz||undefined,timeZoneName:'short'})}catch(x){return new Date(iso).toLocaleString('en-IN')}};
+function renderDetails(e){
+  const tz=e.timezone||'Asia/Kolkata',mode=e.mode||'offline';
+  $('eWhen').textContent=fmtWhen(e.starts_at,tz)+(e.ends_at?' – '+new Date(e.ends_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:tz}):'');
+  const m=$('eMode');m.textContent=MODE_LABEL[mode]||'In person';m.className='pill mode '+mode;
+  $('eTags').innerHTML=arr(e.tags).map(t=>`<span class="tg2">#${esc(t)}</span>`).join('');
+  if(mode==='online'){$('eWhere').textContent='Online event';$('eMap').classList.add('hide')}else $('eMap').classList.remove('hide');
+  const cv=$('eCover');if(e.cover_url&&/^https:\/\//.test(e.cover_url)){cv.src=e.cover_url;cv.alt='Cover image for '+e.title;cv.classList.remove('hide');cv.onerror=()=>cv.classList.add('hide')}else cv.classList.add('hide');
+  const dl=e.registration_deadline;
+  $('fDeadline').classList.toggle('hide',!dl);if(dl)$('eDeadline').textContent=fmtWhen(dl,tz);
+  const show=(id,on)=>$(id).classList.toggle('hide',!on);
+  const ag=arr(e.agenda);show('pAgenda',ag.length);
+  $('eAgenda').innerHTML=ag.map(a=>`<li><time>${esc(a.time||'')}</time><div><b>${esc(a.title||'')}</b>${a.speaker?`<small>${esc(a.speaker)}</small>`:''}${a.detail?`<small>${esc(a.detail)}</small>`:''}</div></li>`).join('');
+  const sp=arr(e.speakers);show('pSpk',sp.length);
+  $('eSpk').innerHTML=sp.map(p=>`<div><div class="av">${esc((p.name||'?').trim()[0]||'?').toUpperCase()}</div><div><b>${esc(p.name||'')}</b><small>${esc([p.role,p.org].filter(Boolean).join(' · '))}</small></div></div>`).join('');
+  show('pElig',!!e.eligibility);$('eElig').textContent=e.eligibility||'';
+  const so=arr(e.sponsors);show('pSpon',so.length);
+  $('eSpon').innerHTML=so.map(x=>{const inner=`${esc(x.name||'')}${x.tier?`<em>${esc(x.tier)}</em>`:''}`;return /^https:\/\//.test(x.url||'')?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${inner}</a>`:`<span>${inner}</span>`}).join('');
+  const fq=arr(e.faqs);show('pFaq',fq.length);
+  $('eFaq').innerHTML=fq.map(f=>`<details><summary>${esc(f.q||'')}</summary><p>${esc(f.a||'')}</p></details>`).join('');
+  const md=document.querySelector('meta[name=description]')||Object.assign(document.head.appendChild(document.createElement('meta')),{name:'description'});
+  md.content=(e.description||e.title).slice(0,155);
+}
+async function loadPrivate(e){
+  const b=$('joinBtn');b.classList.add('hide');
+  if(!live||!user||SAMPLE.includes(e)||(e.mode||'offline')==='offline')return;
+  const {data}=await sb.from('event_private').select('online_url').eq('event_id',e.id).maybeSingle();
+  if(data?.online_url&&current===e){b.href=data.online_url;b.classList.remove('hide')}
 }

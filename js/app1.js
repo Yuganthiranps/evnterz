@@ -58,7 +58,7 @@ const SAMPLE=[
  {id:'s13',title:'Investor Mixer',category:'Networking',city:'Dubai',venue:'DIFC lounge',starts_at:day(12),price_inr:2500,capacity:60,description:'Meet VCs, family offices and founders over drinks.'},
  {id:'s14',title:'Watercolour Sunday',category:'Arts',city:'Chennai',venue:'Besant Nagar art cafe',starts_at:day(8,10),price_inr:0,capacity:30,description:'Free open studio. Bring a friend, we bring the paints.'}];
 
-let sb=null,live=false,user=null,isAdmin=false,events=[],regs=new Map(),cat='All',city=store.get('eventra_city')||'',tab='events',current=null;
+let sb=null,live=false,user=null,isAdmin=false,events=[],mineAll=[],regs=new Map(),cat='All',city=store.get('eventra_city')||'',tab='events',current=null;
 let country='India';
 const demo={users:{},events:[],regs:[]};
 const fmtPrice=e=>e.price_inr>0?'₹'+Number(e.price_inr).toLocaleString('en-IN'):'Free';
@@ -83,15 +83,22 @@ async function load(){
     const {data}=await sb.from('events').select('*').gte('starts_at',new Date(Date.now()-864e5).toISOString()).order('starts_at');
     events=data||[];regs=new Map();isAdmin=false;
     if(user){const {data:r}=await sb.from('event_registrations').select('event_id,pass_code,checked_in_at,created_at').eq('user_id',user.id);(r||[]).forEach(x=>regs.set(x.event_id,x));
-      const {data:a}=await sb.rpc('is_admin');isAdmin=!!a}
+      const {data:a}=await sb.rpc('is_admin');isAdmin=!!a;
+      const ids=[...regs.keys()];
+      const [{data:h},{data:b}]=await Promise.all([sb.from('events').select('*').eq('host_id',user.id).order('starts_at',{ascending:false}),ids.length?sb.from('events').select('*').in('id',ids):Promise.resolve({data:[]})]);
+      mineAll=[...(h||[]),...(b||[])]}
+    else mineAll=[];
   }else{
     events=[...demo.events].sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
     regs=new Map(demo.regs.filter(r=>user&&r.u===user.id).map(r=>[r.e,{event_id:r.e,pass_code:r.code,checked_in_at:r.at,created_at:r.t}]));
     isAdmin=!!user?.admin;
+    mineAll=demo.events.filter(e=>user&&(e.host_id===user.id||regs.has(e.id)));
   }
   render();authUI();
 }
 const pool=()=>events.length?events:SAMPLE;
+const findEvent=id=>[...events,...mineAll,...SAMPLE].find(x=>String(x.id)===String(id));
+const isPast=e=>new Date(e.starts_at)<Date.now()-3*36e5;
 
 /* ---------- posters & cards ---------- */
 function poster(e,cls=''){
@@ -102,7 +109,7 @@ function poster(e,cls=''){
 }
 function card(e){
   const d=new Date(e.starts_at),free=!(e.price_inr>0);
-  return `<article class="card" tabindex="0" data-id="${esc(e.id)}">${poster(e)}<div class="cb"><h3><span class="t">${esc(e.title)}</span>${e.verified?IC.ver:''}</h3><div class="row">${IC.pin}${esc(e.city)}</div><div class="row">${IC.cal}${esc(d.toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}))}<span class="fp ${free?'free':''}">${free?'Free':'Paid'}</span></div></div></article>`;
+  return `<article class="card" tabindex="0" data-id="${esc(e.id)}">${poster(e)}${isPast(e)?'<span class="pastb">Past event</span>':''}<div class="cb"><h3><span class="t">${esc(e.title)}</span>${e.verified?IC.ver:''}</h3><div class="row">${IC.pin}${esc(e.city)}</div><div class="row">${IC.cal}${esc(d.toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}))}<span class="fp ${free?'free':''}">${free?'Free':'Paid'}</span></div></div></article>`;
 }
 function matches(e,q){
   const t=TABS[tab];
@@ -127,7 +134,8 @@ function render(){
   $('cats').querySelectorAll('.cat').forEach(b=>{b.classList.toggle('on',b.dataset.c===cat);const n=list.filter(e=>e.category===b.dataset.c).length;b.querySelector('small').textContent=n?n+(n===1?' event':' events'):'Be the first to host'});
   if(!$('fan').childElementCount)$('fan').innerHTML=list.slice(0,3).map(e=>poster(e)).join('');
   if(user){
-    const mine=events.filter(e=>e.host_id===user.id),rg=events.filter(e=>regs.has(e.id));
+    const uniq=a=>[...new Map(a.map(e=>[e.id,e])).values()];
+    const mine=uniq(mineAll.filter(e=>e.host_id===user.id)),rg=uniq(mineAll.filter(e=>regs.has(e.id))).sort((a,b)=>isPast(a)-isPast(b)||a.starts_at.localeCompare(b.starts_at));
     $('gHost').innerHTML=mine.length?mine.map(card).join(''):`<div class="empty">You haven't created an event yet. <a href="#host">Create one</a>.</div>`;
     $('gReg').innerHTML=rg.length?rg.map(e=>`<div style="display:grid;gap:8px">${card(e)}<button class="btn ghost sm" data-pass="${esc(e.id)}">${regs.get(e.id)?.checked_in_at?'Pass used · view':'View pass'}</button></div>`).join(''):`<div class="empty">No tickets yet. <a href="#discover">Discover events</a>.</div>`;
   }

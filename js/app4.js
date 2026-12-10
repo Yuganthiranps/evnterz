@@ -10,7 +10,7 @@ function qrSvg(text){
 }
 let passEv=null,passReg=null;
 function openPass(id){
-  const e=[...events,...SAMPLE].find(x=>String(x.id)===String(id)),r=regs.get(e?.id);if(!e||!r)return;
+  const e=findEvent(id),r=regs.get(e?.id);if(!e||!r)return;
   passEv=e;passReg=r;const d=new Date(e.starts_at);
   $('pK').textContent=e.category.toUpperCase()+' · EVENT PASS';$('pT').textContent=e.title;
   $('pW').textContent=d.toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
