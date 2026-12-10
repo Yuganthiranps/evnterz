@@ -46,3 +46,4 @@ $('lShare').onclick=async()=>{
   const data={title:'Evnterz launches Sat 12 Dec, 6 PM',text:'Evnterz goes live on Saturday 12 Dec at 6 PM IST: discover and book events near you.',url:'https://evnterz.intecalic.in/?ref=share'};
   try{if(navigator.share)return await navigator.share(data);await navigator.clipboard.writeText(data.text+' '+data.url);toast('Link copied. Share it anywhere!')}catch(x){}
 };
+if(isPre())startCountdown();
