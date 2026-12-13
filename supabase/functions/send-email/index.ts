@@ -1,4 +1,4 @@
-// send-email: sends the queued emails in public.email_outbox (welcome, event submitted/approved/rejected).
+// send-email: sends the queued emails in public.email_outbox (welcome, event submitted/approved/rejected, host reminder/open).
 // Called by the database (x-mailer-secret header, value kept in Vault) or by an admin from the dashboard.
 // Sending needs the RESEND_API_KEY secret; until it is set, emails stay queued and nothing is lost.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -78,6 +78,27 @@ function render(kind: string, d: Record<string, any>) {
           (d.note ? `<div style="margin:0 0 14px;padding:14px 16px;background:#f6f3ff;border-radius:12px;font-size:15px;line-height:1.6;color:#1f1633"><b>Reason:</b> ${esc(d.note)}</div>` : "") +
           p("Edit the event and save it, and it goes back to our team for review automatically."),
           "Edit your event", ev, "You're getting this because you host this event on Evnterz."),
+      };
+    case "host_reminder":
+      return {
+        subject: "You're on the list: hosting opens 1 Jan 2027 🎉",
+        html: layout("We'll email you the moment event posting opens.", "You're on the host list! 🎤",
+          p("Thanks for wanting to host on Evnterz. We're in <b>beta</b> right now, and event posting opens for everyone on:") +
+          `<div style="margin:4px 0 18px;padding:18px;background:linear-gradient(135deg,#7c3aed,#a855f7);border-radius:16px;text-align:center;color:#ffffff">
+<div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85">Event posting opens</div>
+<div style="font-size:30px;font-weight:800;letter-spacing:-.01em;margin-top:4px">01 · JAN · 2027</div></div>` +
+          p("We'll email you that morning so you can post your first concert, run, workshop or meetup straight away.") +
+          p("Until then, have a look around: book events near you and see how hosts set up theirs."),
+          "Explore events", SITE, "You're getting this because you asked to be reminded when hosting opens on Evnterz."),
+      };
+    case "host_open":
+      return {
+        subject: "Hosting is open on Evnterz: post your first event 🚀",
+        html: layout("Event posting is now open for everyone.", "It's here: you can host on Evnterz! 🚀",
+          p("Happy New Year! As promised, <b>event posting is now open</b>.") +
+          p("Create your event in a few minutes: add a poster, date, venue and tickets, and our team reviews it, usually within 24 hours. Once it's approved, share the link and watch the seats fill.") +
+          p("Concerts, runs, workshops, meetups: we can't wait to see what you bring to your city."),
+          "Create my event", `${SITE}/#host`, "You're getting this because you asked to be reminded when hosting opens on Evnterz."),
       };
   }
   return null;

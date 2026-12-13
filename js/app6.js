@@ -93,7 +93,7 @@ $('bpForm').onsubmit=async ev=>{
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$('bpMsg').textContent='Please enter a valid email.';return}
   const b=ev.target.querySelector('button');b.disabled=true;
   try{if(live){const {error}=await sb.rpc('join_launch_list',{p_email:email,p_city:city||null,p_source:'host-2027'});if(error)throw error}
-    $('bpMsg').textContent="You're on the list. We'll email you when posting opens. 💜";$('bpEmail').value=''}
+    $('bpMsg').textContent="You're on the list! Check your inbox for a confirmation. We'll email you again on 1 Jan 2027. 💜";$('bpEmail').value=''}
   catch(e){$('bpMsg').textContent='Could not save that just now. Please try again.'}
   finally{b.disabled=false}
 };
