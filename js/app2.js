@@ -147,7 +147,8 @@ async function firebaseGoogle(btn){
     const res=await firebase.auth().signInWithPopup(provider);
     const idToken=res.credential&&res.credential.idToken;
     if(!idToken)throw new Error('Google did not return a sign-in token. Please try again.');
-    const {data,error}=await sb.auth.signInWithIdToken({provider:'google',token:idToken});
+    const ct=await captchaToken();
+    const {data,error}=await sb.auth.signInWithIdToken({provider:'google',token:idToken,options:ct?{captchaToken:ct}:undefined});
     if(error){
       if(/provider.*(not enabled|disabled)|unacceptable audience|audience/i.test(error.message))throw new Error('Google sign-in is set up in Firebase but not yet allowed in Supabase. The site owner needs to add the Firebase web client ID in Supabase.');
       if(/nonce/i.test(error.message))throw new Error('Supabase rejected the Google token (nonce check). The site owner should turn on "Skip nonce checks" for Google in Supabase.');
@@ -170,7 +171,8 @@ $('forgotBtn').onclick=async()=>{
   const email=$('aEmail').value.trim();
   if(!email)return msg('authMsg','Type your email above, then click "Forgot password?" again.');
   if(!live)return msg('authMsg','Password reset works on the hosted site.');
-  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  const ct=await captchaToken();
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname,captchaToken:ct});
   error?msg('authMsg',error.message):msg('authMsg','If an account exists for that email, a reset link is on its way. Open it on this device.',true);
 };
 $('pwForm').onsubmit=async ev=>{

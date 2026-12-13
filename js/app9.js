@@ -41,6 +41,7 @@ function backToStep1(px){$(px+'Step2').classList.add('hide');$(px+'Step1').class
 function friendly(err,px){
   const m=err.message||String(err);
   if(/signups not allowed|user not found|otp.*disabled for this user/i.test(m))return px==='li'?'We couldn\'t find an account with that. Create one on the sign-up page.':m;
+  if(/captcha/i.test(m))return 'The security check didn\'t go through. Please refresh the page and try again.';
   if(/email rate limit|over_email_send_rate_limit/i.test(m))return 'Lots of people are signing up right now, so codes are paused for a moment. Please try again in a few minutes, or continue with Google.';
   if(/rate|seconds|too many/i.test(m))return 'Please wait a minute before asking for another code.';
   if(/expired|invalid.*(otp|token)|token has expired/i.test(m))return 'That code is wrong or has expired. Check it, or ask for a new one.';
@@ -63,6 +64,7 @@ async function sendCode(px){
     if(live){
       const opts={shouldCreateUser:px==='su',emailRedirectTo:location.origin+'/'};
       if(px==='su')opts.data={full_name:o.name};
+      const ct=await captchaToken();if(ct)opts.captchaToken=ct;
       const {error}=await sb.auth.signInWithOtp(o.via==='email'?{email:to,options:opts}:{phone:to,options:opts});
       if(error)throw error;
     }else if(px==='li'&&o.via==='email'&&!demo.users[to])throw new Error('Signups not allowed for otp');
@@ -106,7 +108,7 @@ $('liPwBtn').onclick=async()=>{
   if(!validEmail(email)||!pw)return msg('authMsg','Enter your email and password.');
   const btn=$('liPwBtn');btn.disabled=true;
   try{
-    if(live){const {data,error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;user=data.user}
+    if(live){const ct=await captchaToken();const {data,error}=await sb.auth.signInWithPassword({email,password:pw,options:ct?{captchaToken:ct}:undefined});if(error)throw error;user=data.user}
     else{const u=demo.users[email];if(!u||u.pw!==pw)throw new Error('Wrong email or password.');user=u}
     authUI();await load();after();
   }catch(e){msg('authMsg',/invalid login/i.test(e.message)?'Wrong email or password. Or log in with a code instead.':/not confirmed/i.test(e.message)?'Please verify your email first: use "Send login code".':e.message)}
