@@ -1,6 +1,6 @@
 /* ---------- Phase 2: tickets, test checkout, waitlist, booking history ---------- */
 let passes=new Map(),myOrders=[],myWait=new Map(),avail=new Map();
-const PAY_LABEL={free:'Free',upi:'UPI',card:'Card',netbanking:'Net banking'};
+const PAY_LABEL={free:'Free',upi:'UPI',card:'Card',netbanking:'Net banking',razorpay:'Razorpay'};
 const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 
 async function loadMine(){
@@ -11,8 +11,9 @@ async function loadMine(){
       sb.from('event_registrations').select('id,event_id,pass_code,checked_in_at,created_at,attendee_name,ticket_type_id,order_id').eq('user_id',user.id).order('created_at'),
       sb.from('orders').select('*').eq('user_id',user.id).order('created_at',{ascending:false}),
       sb.from('waitlist').select('event_id,notified_at,created_at').eq('user_id',user.id)]);
-    (r||[]).forEach(x=>{if(!passes.has(x.event_id))passes.set(x.event_id,[]);passes.get(x.event_id).push(x)});
-    myOrders=o||[];(w||[]).forEach(x=>myWait.set(x.event_id,x));
+    const okOrder=new Set((o||[]).filter(x=>x.status==='paid').map(x=>x.id));
+    (r||[]).filter(x=>!x.order_id||okOrder.has(x.order_id)).forEach(x=>{if(!passes.has(x.event_id))passes.set(x.event_id,[]);passes.get(x.event_id).push(x)});
+    myOrders=(o||[]).filter(x=>x.status!=='pending');(w||[]).forEach(x=>myWait.set(x.event_id,x));
   }else{
     demo.regs.filter(r=>r.u===user.id).forEach(r=>{const x={id:r.code,event_id:r.e,pass_code:r.code,checked_in_at:r.at,created_at:r.t,attendee_name:r.name||null,ticket_type_id:r.tt||null,order_id:r.o||null};if(!passes.has(r.e))passes.set(r.e,[]);passes.get(r.e).push(x)});
     myOrders=(demo.orders||[]).filter(o=>o.user_id===user.id);
@@ -88,18 +89,45 @@ $('cancelBtn').onclick=async function(){
   b.disabled=true;
   try{
     if(!live)throw new Error('Cancelling works on the live site.');
-    const {data,error}=await sb.rpc('cancel_booking',{oid:b.dataset.oid});if(error)throw error;
+    const ord=myOrders.find(o=>o.id===b.dataset.oid);let data;
+    if(ord&&ord.gateway==='razorpay'){data=await payApi('cancel',{order_id:b.dataset.oid})}
+    else{const r=await sb.rpc('cancel_booking',{oid:b.dataset.oid});if(r.error)throw r.error;data=r.data}
     await load();await refreshSide();
-    msg('regMsg',data.refund_inr>0?`Booking cancelled. Test refund of ${inr(data.refund_inr)} recorded.`:'Booking cancelled.',true);
+    msg('regMsg',!data.refund_inr?'Booking cancelled.':data.gateway==='razorpay'?(data.refund==='failed'?`Booking cancelled. The refund of ${inr(data.refund_inr)} couldn't be started automatically; our team will process it.`:`Booking cancelled. Your refund of ${inr(data.refund_inr)} is on its way to your original payment method (usually 5–7 working days).`):`Booking cancelled. Test refund of ${inr(data.refund_inr)} recorded.`,true);
   }catch(err){msg('regMsg',err.message||String(err))}finally{b.disabled=false;resetCancel()}
 };
 
 /* checkout */
-let co=null;
+let co=null,payCfg=null,rzpP=null;
+async function payConfig(){
+  if(payCfg)return payCfg;
+  if(!live)return payCfg={enabled:false,mode:'off'};
+  try{const r=await fetch(SUPABASE_URL+'/functions/v1/razorpay?action=config',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:'{}'});payCfg=await r.json()}catch(e){payCfg={enabled:false,mode:'off'}}
+  return payCfg;
+}
+async function payApi(action,body){
+  const {data:{session}}=await sb.auth.getSession();
+  const r=await fetch(SUPABASE_URL+'/functions/v1/razorpay?action='+action,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+(session?.access_token||''),'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({error:'Network error. Please try again.'}));
+  if(!r.ok||j.error)throw new Error(j.error||'Something went wrong.');
+  return j;
+}
+function loadRazorpay(){return rzpP||(rzpP=new Promise((ok,no)=>{if(window.Razorpay)return ok();const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=()=>{rzpP=null;no(new Error('Could not load Razorpay. Check your connection and try again.'))};document.head.appendChild(s)}))}
+function payWithRazorpay(o,e){
+  return new Promise((resolve,reject)=>{
+    let settled=false;
+    const rz=new Razorpay({key:o.key_id,order_id:o.rzp_order_id,amount:o.amount,currency:'INR',name:'Evnterz',description:`${o.seats} ${o.seats===1?'ticket':'tickets'} · ${e.title}`.slice(0,250),
+      image:location.origin+'/icon-512.png',prefill:{name:o.name,email:o.email,contact:o.contact},notes:{evnterz_order:o.order_id},theme:{color:'#7c3aed'},
+      handler:async resp=>{settled=true;try{resolve(await payApi('verify',{order_id:o.order_id,...resp}))}catch(err){reject(err)}},
+      modal:{ondismiss:()=>{if(settled)return;payApi('release',{order_id:o.order_id}).catch(()=>{});reject(new Error('Payment cancelled. Your seats have been released.'))},confirm_close:true}});
+    rz.on('payment.failed',r=>{/* Razorpay lets the guest retry inside the window */console.warn(r.error&&r.error.description)});
+    rz.open();
+  });
+}
 async function openCheckout(e){
   const tix=(await ticketsFor(e)).filter(t=>typeState(t)[0]==='ok');
   if(!tix.length)return msg('regMsg','No tickets are on sale right now.');
-  co={e,tix,qty:Object.fromEntries(tix.map((t,i)=>[t.id,tix.length===1||i===0?1:0])),method:'upi',names:[],busy:false};
+  co={e,tix,qty:Object.fromEntries(tix.map((t,i)=>[t.id,tix.length===1||i===0?1:0])),method:'upi',names:[],busy:false,pay:await payConfig()};
   co.names[0]=user?.user_metadata?.full_name||'';
   drawCheckout();$('coModal').classList.remove('hide');
 }
@@ -109,15 +137,16 @@ function drawCheckout(){
   const names=Array.from({length:seats},(_,i)=>co.names[i]||'');
   $('coBody').innerHTML=`
     <div class="cohead"><small>${esc(new Date(e.starts_at).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))} · ${esc(e.city)}</small><h3>${esc(e.title)}</h3></div>
-    <div class="testbar">Test mode: no real money is charged. Payments are simulated until a payment provider is connected.</div>
+    ${co.pay.enabled?(co.pay.mode==='test'?'<div class="testbar">Razorpay test mode: use Razorpay test cards or UPI. No real money moves.</div>':''):'<div class="testbar">Test mode: no real money is charged. Payments are simulated until a payment provider is connected.</div>'}
     <h4>Tickets</h4>
     ${tix.map(t=>{const max=Math.min(10,t.quantity!=null?t.quantity-t.sold:10);return `<div class="corow"><div><b>${esc(t.name)}</b><small>${t.price_inr>0?inr(t.price_inr)+' each':'Free'}${t.quantity!=null?' · '+(t.quantity-t.sold)+' left':''}</small></div>
       <div class="step"><button type="button" data-q="${esc(t.id)}" data-d="-1" aria-label="Fewer ${esc(t.name)}" ${co.qty[t.id]<=0?'disabled':''}>−</button><output>${co.qty[t.id]||0}</output><button type="button" data-q="${esc(t.id)}" data-d="1" aria-label="More ${esc(t.name)}" ${(co.qty[t.id]||0)>=max||seats>=10?'disabled':''}>+</button></div></div>`}).join('')}
     ${seats?`<h4>Attendee names <small>(one per pass)</small></h4><div class="names">${names.map((n,i)=>`<input data-name="${i}" value="${esc(n)}" placeholder="Attendee ${i+1} full name" maxlength="120" autocomplete="${i?'off':'name'}">`).join('')}</div>`:''}
-    ${total>0?`<h4>Payment method</h4><div class="pm">${['upi','card','netbanking'].map(m=>`<label class="${co.method===m?'on':''}"><input type="radio" name="pm" value="${m}" ${co.method===m?'checked':''}>${PAY_LABEL[m]}</label>`).join('')}</div>
+    ${total>0&&co.pay.enabled?`<div class="rzbox"><b>Secure payment by Razorpay</b><span>UPI · Cards · Net banking · Wallets</span><small>Your seats are held for 15 minutes while you pay.</small></div>`:''}
+    ${total>0&&!co.pay.enabled?`<h4>Payment method</h4><div class="pm">${['upi','card','netbanking'].map(m=>`<label class="${co.method===m?'on':''}"><input type="radio" name="pm" value="${m}" ${co.method===m?'checked':''}>${PAY_LABEL[m]}</label>`).join('')}</div>
       <p class="coNote">${co.method==='upi'?'Test UPI: no app will open and nothing is charged.':co.method==='card'?'Test card: no card details are collected.':'Test net banking: no bank page will open.'}</p>`:''}
     <div class="cosum"><span>${seats} ${seats===1?'ticket':'tickets'}</span><b>${total>0?inr(total):'Free'}</b></div>
-    <button class="btn" id="coPay" style="width:100%" ${!seats||co.busy?'disabled':''}>${co.busy?'Processing…':total>0?`Pay ${inr(total)} (test)`:`Confirm ${seats>1?seats+' free passes':'free pass'}`}</button>
+    <button class="btn" id="coPay" style="width:100%" ${!seats||co.busy?'disabled':''}>${co.busy?'Processing…':total>0?(co.pay.enabled?`Pay ${inr(total)} securely`:`Pay ${inr(total)} (test)`):`Confirm ${seats>1?seats+' free passes':'free pass'}`}</button>
     <div class="msg" id="coMsg"></div>`;
 }
 $('coBody').addEventListener('click',e=>{
@@ -137,11 +166,19 @@ $('coBody').addEventListener('click',async e=>{
     if(!live)throw new Error('Booking works on the live site.');
     const items=co.tix.filter(t=>co.qty[t.id]>0).map(t=>({ticket_type_id:t.id,qty:co.qty[t.id]}));
     const ordered=co.tix.flatMap(t=>Array(co.qty[t.id]||0).fill(t.id));
-    const {data,error}=await sb.rpc('checkout',{eid:co.e.id,items,attendees:names.map(n=>({name:n})),method:total>0?co.method:'free'});
-    if(error)throw error;
+    let data;
+    if(total>0&&co.pay.enabled){
+      const o=await payApi('create',{event_id:co.e.id,items,attendees:names.map(n=>({name:n}))});
+      await loadRazorpay();
+      const v=await payWithRazorpay(o,co.e);
+      data={seats:v.seats,total:v.total,payment_ref:v.payment_id,real:true};
+    }else{
+      const r=await sb.rpc('checkout',{eid:co.e.id,items,attendees:names.map(n=>({name:n})),method:total>0?co.method:'free'});
+      if(r.error)throw r.error;data=r.data;
+    }
     const e=co.e;await load();
     $('coBody').innerHTML=`<div class="done"><div class="tick">✓</div><h3>You're going!</h3>
-      <p>${data.seats} ${data.seats===1?'pass':'passes'} for <b>${esc(e.title)}</b>${data.total>0?`<br>Test payment ${inr(data.total)} · ref <code>${esc(data.payment_ref)}</code>`:''}</p>
+      <p>${data.seats} ${data.seats===1?'pass':'passes'} for <b>${esc(e.title)}</b>${data.total>0?`<br>${data.real?'Paid':'Test payment'} ${inr(data.total)} · ref <code>${esc(data.payment_ref)}</code>`:''}</p>
       <button class="btn" id="coPasses" style="width:100%">View my ${data.seats>1?'passes':'pass'}</button></div>`;
     $('coPasses').onclick=()=>{closeCheckout();openPass(e.id,0)};
     refreshSide();if(s3)s3.burst=1;
@@ -156,7 +193,7 @@ function renderOrders(){
   if(!user||!myOrders.length){box.innerHTML='<div class="empty">No bookings yet.</div>';return}
   box.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Event</th><th>Booked</th><th>Tickets</th><th>Amount</th><th>Payment</th><th>Status</th></tr></thead><tbody>${myOrders.map(o=>{
     const e=findEvent(o.event_id);
-    return `<tr><td>${e?`<a href="#event-${esc(o.event_id)}" style="color:var(--vio);font-weight:600">${esc(e.title)}</a>`:'Event'}</td><td>${esc(new Date(o.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</td><td>${o.seats}</td><td style="white-space:nowrap">${o.total_inr>0?inr(o.total_inr):'Free'}</td><td>${esc(PAY_LABEL[o.payment_method]||o.payment_method)}${o.payment_ref?`<div class="no" style="font-size:12px">${esc(o.payment_ref)}${o.is_test?' · test':''}</div>`:''}</td><td>${o.status==='paid'?'<span class="ok">Confirmed</span>':`<span class="no">Cancelled${o.refund_status==='refunded'?' · refunded '+inr(o.refund_inr)+(o.is_test?' (test)':''):''}</span>`}</td></tr>`}).join('')}</tbody></table></div>`;
+    return `<tr><td>${e?`<a href="#event-${esc(o.event_id)}" style="color:var(--vio);font-weight:600">${esc(e.title)}</a>`:'Event'}</td><td>${esc(new Date(o.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</td><td>${o.seats}</td><td style="white-space:nowrap">${o.total_inr>0?inr(o.total_inr):'Free'}</td><td>${esc(PAY_LABEL[o.payment_method]||o.payment_method)}${o.payment_ref?`<div class="no" style="font-size:12px">${esc(o.payment_ref)}${o.is_test?' · test':''}</div>`:''}</td><td>${o.status==='paid'?'<span class="ok">Confirmed</span>':`<span class="no">Cancelled${o.refund_status==='refunded'?' · refunded '+inr(o.refund_inr)+(o.is_test?' (test)':''):o.refund_status==='pending'?' · refund of '+inr(o.refund_inr)+' in progress':o.refund_status==='failed'?' · refund pending with our team':''}</span>`}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 
 /* PDF ticket */
