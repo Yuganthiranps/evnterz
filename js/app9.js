@@ -41,6 +41,7 @@ function backToStep1(px){$(px+'Step2').classList.add('hide');$(px+'Step1').class
 function friendly(err,px){
   const m=err.message||String(err);
   if(/signups not allowed|user not found|otp.*disabled for this user/i.test(m))return px==='li'?'We couldn\'t find an account with that. Create one on the sign-up page.':m;
+  if(/email rate limit|over_email_send_rate_limit/i.test(m))return 'Lots of people are signing up right now, so codes are paused for a moment. Please try again in a few minutes, or continue with Google.';
   if(/rate|seconds|too many/i.test(m))return 'Please wait a minute before asking for another code.';
   if(/expired|invalid.*(otp|token)|token has expired/i.test(m))return 'That code is wrong or has expired. Check it, or ask for a new one.';
   if(/phone.*(provider|disabled|not enabled)|unsupported phone provider|sms/i.test(m))return 'Mobile number login is coming soon. Please use your email for now.';
