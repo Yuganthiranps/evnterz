@@ -49,6 +49,13 @@ function friendly(err,px){
   if(/error sending|smtp|email.*(send|deliver)/i.test(m))return 'We couldn\'t send the email just now. Please try again in a few minutes.';
   return m;
 }
+/* email codes are sent and checked by Evnterz's own auth-code function (Resend, no-reply@intecalic.in) */
+async function codeApi(action,body){
+  const r=await fetch(SUPABASE_URL+'/functions/v1/auth-code?action='+action,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok||j.error)throw new Error(j.error||'Something went wrong. Please try again.');
+  return j;
+}
 async function sendCode(px){
   const o=OTP[px],btn=$(px+(px==='li'?'Send':'Send'));
   let to;
@@ -62,11 +69,17 @@ async function sendCode(px){
   o.to=to;btn.disabled=true;const label=btn.textContent;btn.textContent='Sending…';
   try{
     if(live){
-      const opts={shouldCreateUser:px==='su',emailRedirectTo:location.origin+'/'};
-      if(px==='su')opts.data={full_name:o.name};
-      const ct=await captchaToken();if(ct)opts.captchaToken=ct;
-      const {error}=await sb.auth.signInWithOtp(o.via==='email'?{email:to,options:opts}:{phone:to,options:opts});
-      if(error)throw error;
+      const ct=await captchaToken();
+      if(o.via==='email'){
+        const j=await codeApi('send',{email:to,purpose:px==='su'?'signup':'login',name:px==='su'?o.name:undefined,captcha:ct});
+        if(px==='su'&&j.existing)toast('You already have an account with this email. The code will log you in.');
+      }else{
+        const opts={shouldCreateUser:px==='su'};
+        if(px==='su')opts.data={full_name:o.name};
+        if(ct)opts.captchaToken=ct;
+        const {error}=await sb.auth.signInWithOtp({phone:to,options:opts});
+        if(error)throw error;
+      }
     }else if(px==='li'&&o.via==='email'&&!demo.users[to])throw new Error('Signups not allowed for otp');
     msg(MSG[px],'');showCode(px);
   }catch(e){msg(MSG[px],friendly(e,px))}
@@ -78,7 +91,12 @@ async function verifyCode(px){
   const btn=$(px+'Verify');btn.disabled=true;btn.textContent='Verifying…';
   try{
     if(live){
-      const {data,error}=await sb.auth.verifyOtp(o.via==='email'?{email:o.to,token:code,type:'email'}:{phone:o.to,token:code,type:'sms'});
+      let data,error;
+      if(o.via==='email'){
+        const j=await codeApi('verify',{email:o.to,code,name:px==='su'?o.name:undefined});
+        o.isNew=!!j.new_user;
+        ({data,error}=await sb.auth.verifyOtp({token_hash:j.token_hash,type:'email'}));
+      }else({data,error}=await sb.auth.verifyOtp({phone:o.to,token:code,type:'sms'}));
       if(error)throw error;
       user=data.user||data.session?.user||user;
       if(px==='su'&&o.name&&!user?.user_metadata?.full_name){await sb.auth.updateUser({data:{full_name:o.name}}).catch(()=>{})}
@@ -88,9 +106,10 @@ async function verifyCode(px){
       if(!demo.users[key])demo.users[key]={id:'u'+Date.now(),email:o.via==='email'?key:null,phone:o.via==='phone'?key:null,admin:!Object.keys(demo.users).length,created_at:new Date().toISOString(),user_metadata:{full_name:o.name||''}};
       user=demo.users[key];
     }
-    msg(MSG[px],px==='su'?'You\'re verified. Welcome to Evnterz!':'You\'re in!',true);
-    if(px==='su')setTimeout(()=>toast('Welcome to Evnterz, '+((o.name||'friend').split(' ')[0])+'! 💜 Check your inbox for a hello from us.'),300);
-    authUI();await load();backToStep1(px);after();
+    const fresh=live?o.isNew:px==='su';
+    msg(MSG[px],fresh?'You\'re verified. Welcome to Evnterz!':'You\'re in!',true);
+    authUI();await load();backToStep1(px);
+    if(fresh)showWelcome(o.name||user?.user_metadata?.full_name);else after();
   }catch(e){msg(MSG[px],friendly(e,px))}
   finally{btn.disabled=false;btn.textContent='Verify and continue'}
 }
@@ -114,3 +133,14 @@ $('liPwBtn').onclick=async()=>{
   }catch(e){msg('authMsg',/invalid login/i.test(e.message)?'Wrong email or password. Or log in with a code instead.':/not confirmed/i.test(e.message)?'Please verify your email first: use "Send login code".':e.message)}
   finally{btn.disabled=false}
 };
+
+/* welcome page for brand-new accounts (email code or Google) */
+function showWelcome(name){
+  const first=String(name||user?.user_metadata?.full_name||user?.email||'friend').split(' ')[0].split('@')[0];
+  $('wcName').textContent=first;
+  $('welcomeModal').classList.remove('hide');
+}
+function closeWelcome(to){$('welcomeModal').classList.add('hide');if(to)location.hash=to;else after()}
+$('wcExplore').onclick=()=>{$('welcomeModal').classList.add('hide');try{sessionStorage.removeItem('after')}catch(e){};typeof go==='function'?go('/'):location.hash='discover'};
+$('wcHost').onclick=()=>closeWelcome('host');
+$('wcX').onclick=()=>closeWelcome();

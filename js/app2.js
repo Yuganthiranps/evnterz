@@ -155,7 +155,9 @@ async function firebaseGoogle(btn){
       throw error;
     }
     user=data.user;await firebase.auth().signOut().catch(()=>{});
-    authUI();await load();after();
+    const fresh=user&&Date.now()-new Date(user.created_at).getTime()<120000;
+    authUI();await load();
+    if(fresh&&typeof showWelcome==='function')showWelcome(user.user_metadata?.full_name||user.user_metadata?.name);else after();
   }catch(e){
     const m=e.code==='auth/popup-closed-by-user'?'Google sign-in was closed before finishing.':e.code==='auth/unauthorized-domain'?'This site isn\'t on the Firebase authorized domains list yet.':e.code==='auth/popup-blocked'?'Your browser blocked the Google pop-up. Allow pop-ups for this site and try again.':(e.message||String(e));
     msg(box,m);

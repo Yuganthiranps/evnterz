@@ -392,6 +392,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 .oauth .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;font-size:14px}
 .oauth .btn:only-child{grid-column:1/-1}
 .oauth .gbtn{grid-column:1/-1;padding:11px 16px;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:999px;font:600 15px Figtree,sans-serif;box-shadow:none}.oauth .gbtn:hover{background:#f8f9fa;border-color:#c6c9cc;box-shadow:0 1px 3px rgba(60,64,67,.18)}.oauth .gbtn:disabled{opacity:.6}.oauth .glogo{flex:none}
+.wc h3{font-size:24px;margin:4px 0 8px}.wc-burst{font-size:44px;line-height:1;margin-top:6px;animation:wcPop .6s ease-out}@keyframes wcPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}.wc-lead{color:var(--mute);margin:0 0 14px;font-size:15px;line-height:1.55}.wc-list{list-style:none;padding:14px 16px;margin:0 0 12px;background:#f6f3ff;border-radius:14px;text-align:left;font-size:14px;line-height:2}.wc-note{font-size:13px;color:var(--mute);margin:0 0 16px}.wc-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:420px){.wc-btns{grid-template-columns:1fr}}
 #tsBox{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999}
 .oauth .dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 12px Figtree,sans-serif;flex:none}
 .oauth .muted{grid-column:1/-1;font-size:13px;color:var(--mute);text-align:center;margin:0}
@@ -927,6 +928,15 @@ video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
 </div>
 
 <!-- SET PASSWORD -->
+<div class="modal hide" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="wcTitle"><div class="co wc" style="width:min(460px,100%);text-align:center">
+  <button class="mx" id="wcX" aria-label="Close">×</button>
+  <div class="wc-burst" aria-hidden="true">🎉</div>
+  <h3 id="wcTitle">Welcome to Evnterz, <span id="wcName">friend</span>!</h3>
+  <p class="wc-lead">Your account is verified. A whole city of concerts, runs, workshops and meetups is waiting for you.</p>
+  <ul class="wc-list"><li>🎟️ Book in a tap; your QR pass lives on your phone</li><li>📍 Pick your city to see what's on near you</li><li>✨ Have an idea? Host your own event</li></ul>
+  <p class="wc-note">We've sent a welcome note to your inbox too.</p>
+  <div class="wc-btns"><button class="btn" id="wcExplore" type="button">Explore events</button><button class="btn ghost" id="wcHost" type="button">Host an event</button></div>
+</div></div>
 <div class="modal hide" id="pwModal" role="dialog" aria-modal="true" aria-labelledby="pwTitle"><div class="co" style="width:min(420px,100%)">
   <button class="mx" id="pwX" aria-label="Close">×</button>
   <h3 id="pwTitle" style="font-size:22px;margin:0 34px 6px 0">Set a new password</h3>
@@ -1019,16 +1029,16 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="/js/firebase-config.js?v=20261213j"></script>
-<script src="/js/captcha.js?v=20261213j"></script>
-<script src="/js/app1.js?v=20261213j"></script>
-<script src="/js/app2.js?v=20261213j"></script>
-<script src="/js/app3.js?v=20261213j"></script>
-<script src="/js/app4.js?v=20261213j"></script>
-<script src="/js/app5.js?v=20261213j"></script>
-<script src="/js/app7.js?v=20261213j"></script>
-<script src="/js/app9.js?v=20261213j"></script>
-<script src="/js/app8.js?v=20261213j"></script>
-<script src="/js/app6.js?v=20261213j"></script>
+<script src="/js/firebase-config.js?v=20261213k"></script>
+<script src="/js/captcha.js?v=20261213k"></script>
+<script src="/js/app1.js?v=20261213k"></script>
+<script src="/js/app2.js?v=20261213k"></script>
+<script src="/js/app3.js?v=20261213k"></script>
+<script src="/js/app4.js?v=20261213k"></script>
+<script src="/js/app5.js?v=20261213k"></script>
+<script src="/js/app7.js?v=20261213k"></script>
+<script src="/js/app9.js?v=20261213k"></script>
+<script src="/js/app8.js?v=20261213k"></script>
+<script src="/js/app6.js?v=20261213k"></script>
 </body>
 </html>
