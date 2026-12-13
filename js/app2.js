@@ -29,7 +29,7 @@ async function drawProviders(){
 const oauthClick=async e=>{
   const b=e.target.closest('[data-oauth]');if(!b)return;
   if(!live)return msg('authMsg','Social sign-in works on the hosted site once the provider is switched on in Supabase.');
-  if(b.dataset.oauth==='firebase-google')return firebaseGoogle(b);
+  if(b.dataset.oauth==='firebase-google'||(b.dataset.oauth==='google'&&window.FIREBASE_CONFIG))return firebaseGoogle(b);
   b.disabled=true;
   const {error}=await sb.auth.signInWithOAuth({provider:b.dataset.oauth,options:{redirectTo:location.origin+location.pathname}});
   if(error){b.disabled=false;msg('authMsg',/not enabled/i.test(error.message)?'That sign-in option isn\'t available yet. Please use email.':error.message)}
