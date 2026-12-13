@@ -4,7 +4,7 @@ const nowTs=()=>Date.now()+clockSkew;
 function isPre(){return !launched&&nowTs()<LAUNCH_AT}
 function gate(v){
   if(v)lastView=v;
-  const open=['login','privacy','terms'].includes(lastView);
+  const open=['login','signup','privacy','terms'].includes(lastView);
   const lock=isPre()&&!window.PREVIEW&&!isAdmin&&!open;
   document.documentElement.classList.toggle('prelaunch',lock);
   if(isPre())startCountdown();

@@ -1,48 +1,15 @@
 /* ---------- auth ---------- */
 function authUI(){
-  const nm=user?(user.user_metadata?.full_name||user.email):'';
+  const nm=user?(user.user_metadata?.full_name||user.email||user.phone||'You'):'';
   $('loginBtn').textContent=user?nm.split(' ')[0].split('@')[0]:'Login';$('loginBtn').href=user?'#mine':'#login';
   $('dHello').textContent=user?'Hi, '+nm.split(' ')[0].split('@')[0]:'Welcome to Evnterz';
-  $('dLogin').classList.toggle('hide',!!user);$('logoutBtn').classList.toggle('hide',!user);$('pwBtn').classList.toggle('hide',!user);
+  $('dLogin').classList.toggle('hide',!!user);$('dSignup').classList.toggle('hide',!!user);$('logoutBtn').classList.toggle('hide',!user);$('pwBtn').classList.toggle('hide',!user);
   const dash=user&&(isAdmin||events.some(e=>e.host_id===user.id));
   $('adminBtn').classList.toggle('hide',!dash);$('dAdmin').classList.toggle('hide',!dash);
   $('adminBtn').textContent=$('dAdmin').textContent=isAdmin?'Admin panel':'Host dashboard';
 }
-let mode='in';
-function setMode(m){mode=m;$('tabIn').classList.toggle('on',m==='in');$('tabUp').classList.toggle('on',m==='up');$('nameRow').classList.toggle('hide',m==='in');$('authBtn').textContent=m==='in'?'Log in':'Create account';$('aPass').autocomplete=m==='in'?'current-password':'new-password';msg('authMsg','')}
-function msg(id,t,ok){const m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'err')}
+function msg(id,t,ok){const m=$(id);if(!m)return;m.textContent=t;m.className='msg '+(ok?'ok':'err')}
 function after(){let a='mine';try{a=sessionStorage.getItem('after')||'mine';sessionStorage.removeItem('after')}catch(e){}location.hash=a}
-/* email verification: resend the sign-up link with a 60 s cooldown */
-let resendTo='',resendT=0;
-function showResend(email){resendTo=email;const b=$('resendBtn');b.classList.remove('hide');cool()}
-function cool(){const b=$('resendBtn'),left=Math.ceil((resendT-Date.now())/1000);if(left>0){b.disabled=true;b.textContent='Resend verification email in '+left+'s';setTimeout(cool,1000)}else{b.disabled=false;b.textContent='Resend verification email'}}
-$('resendBtn').onclick=async()=>{
-  const email=resendTo||$('aEmail').value.trim();if(!email)return msg('authMsg','Enter your email first.');
-  resendT=Date.now()+60000;cool();
-  if(!live)return msg('authMsg','Demo mode: no email is sent here.',true);
-  const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+'/'}});
-  msg('authMsg',error?(/rate|seconds/i.test(error.message)?'Please wait a minute before asking for another email.':error.message):'Sent again. Check '+email+' (and your Spam folder).',!error);
-};
-$('tabIn').onclick=()=>setMode('in');$('tabUp').onclick=()=>setMode('up');
-$('authForm').onsubmit=async ev=>{
-  ev.preventDefault();const email=$('aEmail').value.trim(),pw=$('aPass').value,name=$('aName').value.trim();
-  if(live){
-    const r=mode==='in'?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{data:{full_name:name},emailRedirectTo:location.origin+location.pathname}});
-    if(r.error){
-      if(/not confirmed/i.test(r.error.message)){msg('authMsg','Please verify your email first. Open the link we sent to '+email+'.');return showResend(email)}
-      return msg('authMsg',r.error.message);
-    }
-    if(mode==='up'&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){setMode('in');return msg('authMsg','An account with this email already exists. Log in instead, or use "Forgot password?".')}
-    if(mode==='up'&&!r.data.session){msg('authMsg','Almost there! We sent a verification link to '+email+' from no-reply@intecalic.in. Open it to activate your account, then log in. Check Spam or Promotions if you do not see it.',true);return showResend(email)}
-    user=r.data.user;
-  }else{
-    const u=demo.users[email];
-    if(mode==='up'){if(u)return msg('authMsg','An account with this email already exists.');demo.users[email]={id:'u'+Date.now(),email,pw,admin:!Object.keys(demo.users).length,created_at:new Date().toISOString(),user_metadata:{full_name:name||email.split('@')[0]}};if(demo.users[email].admin)toast('Demo: the first account is an admin, so you can try the admin panel.')}
-    else if(!u||u.pw!==pw)return msg('authMsg','Wrong email or password. In demo mode, sign up first.');
-    user=demo.users[email];
-  }
-  authUI();await load();after();
-};
 /* social sign-in: shows only the providers switched on in Supabase */
 const PROVIDERS=[['google','Google','#4f46e5'],['github','GitHub','#24292f'],['azure','Microsoft','#2563eb'],['discord','Discord','#5865f2'],['apple','Apple','#111'],['linkedin_oidc','LinkedIn','#0a66c2']];
 let enabledProviders=null;
@@ -53,25 +20,21 @@ async function loadProviders(){
   return enabledProviders;
 }
 async function drawProviders(){
-  const box=$('oauthBtns');if(!box)return;
+  const boxes=['oauthBtns','oauthBtns2'].map(id=>$(id)).filter(Boolean);if(!boxes.length)return;
   let list=live?await loadProviders():PROVIDERS.slice(0,2);
   if(window.FIREBASE_CONFIG)list=[['firebase-google','Google','#4f46e5'],...list.filter(p=>p[0]!=='google')];
-  box.innerHTML=list.length?list.map(([k,n,c])=>`<button class="btn ghost" type="button" data-oauth="${k}"><span class="dot" style="background:${c}">${n[0]}</span>Continue with ${esc(n)}</button>`).join(''):'<p class="muted">Social sign-in is coming soon. Use email for now.</p>';
+  const h=list.length?list.map(([k,n,c])=>`<button class="btn ghost" type="button" data-oauth="${k}"><span class="dot" style="background:${c}">${n[0]}</span>Continue with ${esc(n)}</button>`).join(''):'<p class="muted">Social sign-in is coming soon. Use email for now.</p>';
+  boxes.forEach(b=>{b.innerHTML=h;b.closest('.box').querySelectorAll('.or').forEach(o=>o.classList.toggle('hide',!list.length));b.classList.toggle('hide',!list.length)});
 }
-$('oauthBtns').addEventListener('click',async e=>{
+const oauthClick=async e=>{
   const b=e.target.closest('[data-oauth]');if(!b)return;
   if(!live)return msg('authMsg','Social sign-in works on the hosted site once the provider is switched on in Supabase.');
   if(b.dataset.oauth==='firebase-google')return firebaseGoogle(b);
   b.disabled=true;
   const {error}=await sb.auth.signInWithOAuth({provider:b.dataset.oauth,options:{redirectTo:location.origin+location.pathname}});
   if(error){b.disabled=false;msg('authMsg',/not enabled/i.test(error.message)?'That sign-in option isn\'t available yet. Please use email.':error.message)}
-});
-$('magicBtn').onclick=async()=>{
-  const email=$('aEmail').value.trim();if(!email)return msg('authMsg','Enter your email first.');
-  if(!live)return msg('authMsg','Magic links work on the hosted site.');
-  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
-  error?msg('authMsg',error.message):msg('authMsg','Magic link sent. Check your inbox.',true);
 };
+$('oauthBtns').addEventListener('click',oauthClick);$('oauthBtns2').addEventListener('click',oauthClick);
 $('logoutBtn').onclick=async()=>{if(live)await sb.auth.signOut();user=null;authUI();closeDrawer();await load();location.hash='discover'};
 
 /* ---------- host ---------- */
@@ -112,10 +75,43 @@ function validateRow(r){
 }
 function preview(){$('hDate').min=$('hDeadline').min=localNow();const r=hostRow();$('prev').innerHTML=card({...r,id:'preview',title:r.title||'Your event title',city:r.city||city||'Your city'})}
 $('hostForm').oninput=preview;
+let editingId=null;
+const toLocalInput=iso=>{if(!iso)return '';const d=new Date(iso);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+function hostButtons(){$('hSubmit').textContent=editingId?'Save changes':isAdmin?'Publish event':'Submit for review';$('hHead').textContent=editingId?'Edit event':'Create an event';$('hEditNote').classList.toggle('hide',!editingId);$('hCancelEdit').classList.toggle('hide',!editingId)}
+function stopEditing(){editingId=null;$('hostForm').reset();document.querySelectorAll('.rep .rows').forEach(r=>r.innerHTML='');$('hOnlineRow').classList.add('hide');hostButtons();preview()}
+$('hCancelEdit').onclick=()=>{stopEditing();location.hash='mine'};
+async function editEvent(id){
+  const e=findEvent(id)||(live?(await sb.from('events').select('*').eq('id',id).maybeSingle()).data:null);
+  if(!e)return toast('That event could not be found.');
+  stopEditing();editingId=e.id;
+  const set=(k,v)=>{$(k).value=v??''};
+  set('hTitle',e.title);set('hCat',e.category);set('hCity',e.city);set('hVenue',e.venue);set('hDate',toLocalInput(e.starts_at));set('hEnd',toLocalInput(e.ends_at));
+  if(e.timezone)set('hTz',e.timezone);set('hMode',e.mode||'offline');set('hDeadline',toLocalInput(e.registration_deadline));set('hPrice',e.price_inr||0);set('hCap',e.capacity);
+  set('hCover',e.cover_url);set('hDesc',e.description);set('hTags',(e.tags||[]).join(', '));set('hElig',e.eligibility);set('hOrg',e.organiser_name);set('hOrgAbout',e.organiser_about);
+  for(const k of ['agenda','speakers','sponsors','faqs'])(Array.isArray(e[k])?e[k]:[]).forEach(v=>addRow(k,v));
+  $('hOnlineRow').classList.toggle('hide',(e.mode||'offline')==='offline');
+  if(live&&e.mode!=='offline'){const {data}=await sb.from('event_private').select('online_url').eq('event_id',e.id).maybeSingle();set('hOnline',data?.online_url)}
+  hostButtons();preview();location.hash='host';
+}
 $('hostForm').onsubmit=async ev=>{
   ev.preventDefault();if(!user){location.hash='login';return}
   const row=hostRow(),bad=validateRow(row);if(bad)return msg('hostMsg',bad);
   const tickets=row.tickets;delete row.tickets;
+  if(editingId){
+    const btn=$('hSubmit');btn.disabled=true;msg('hostMsg','Saving…',true);
+    const was=findEvent(editingId);
+    try{
+      if(live){
+        const {data,error}=await sb.from('events').update(row).eq('id',editingId).select('status').single();if(error)throw error;
+        const url=$('hOnline').value.trim();
+        if(row.mode!=='offline'&&url){const {error:pe}=await sb.from('event_private').upsert({event_id:editingId,online_url:url});if(pe)throw new Error('Saved, but the online link could not be saved: '+pe.message)}
+        if(was)was.status=data.status;
+      }else{const d=demo.events.find(x=>x.id===editingId);Object.assign(d,row);if(d.status==='rejected'&&!isAdmin)d.status='pending'}
+    }catch(e){btn.disabled=false;return msg('hostMsg',e.message||String(e))}
+    btn.disabled=false;const id=editingId;const st=(findEvent(id)||{}).status;
+    msg('hostMsg',st==='pending'&&was?.status==='rejected'?'Saved and sent back for review.':'Changes saved.',true);
+    stopEditing();await load();setTimeout(()=>openEvent(id),600);return;
+  }
   if(tickets.length)row.price_inr=Math.min(...tickets.map(t=>t.price_inr));
   const btn=ev.target.querySelector('button.btn:not(.sm)');btn.disabled=true;msg('hostMsg','Publishing…',true);
   let id;
@@ -131,9 +127,9 @@ $('hostForm').onsubmit=async ev=>{
       }
       const url=$('hOnline').value.trim();
       if(url&&row.mode!=='offline'){const {error:pe}=await sb.from('event_private').insert({event_id:id,online_url:url});if(pe)throw new Error('Event saved, but the online link could not be saved: '+pe.message)}
-    }else{id='d'+Date.now();demo.events.push({...row,id,host_id:user.id});demo.ticketTypes=[...(demo.ticketTypes||[]),...tickets.map((t,i)=>({...t,id:id+'-t'+i,event_id:id}))]}
+    }else{id='d'+Date.now();demo.events.push({...row,id,host_id:user.id,status:isAdmin?'approved':'pending',created_at:new Date().toISOString()});demo.ticketTypes=[...(demo.ticketTypes||[]),...tickets.map((t,i)=>({...t,id:id+'-t'+i,event_id:id}))]}
   }catch(e){btn.disabled=false;return msg('hostMsg',e.message||String(e))}
-  btn.disabled=false;ev.target.reset();document.querySelectorAll('.rep .rows').forEach(r=>r.innerHTML='');$('hOnlineRow').classList.add('hide');preview();msg('hostMsg','Published! Opening your event page…',true);await load();setTimeout(()=>openEvent(id),700);
+  btn.disabled=false;ev.target.reset();document.querySelectorAll('.rep .rows').forEach(r=>r.innerHTML='');$('hOnlineRow').classList.add('hide');preview();msg('hostMsg',isAdmin?'Published! Opening your event page…':'Submitted for review! Our team checks every event before it goes live, usually within 24 hours. We\'ll email you when it\'s approved.',true);if(!isAdmin)toast('Thanks! Your event is in review.');await load();setTimeout(()=>openEvent(id),700);
 };
 
 /* Google sign-in through Firebase, handed to Supabase so bookings, passes and admin keep working */

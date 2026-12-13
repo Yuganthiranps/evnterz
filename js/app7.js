@@ -53,6 +53,7 @@ async function refreshSide(){
   const w=myWait.get(e.id);
   let label,act,dis=false;
   if(sample){label='Sample event';dis=true}
+  else if((e.status||'approved')!=='approved'){label=e.status==='rejected'?'Not published':'Waiting for approval';dis=true}
   else if(on){label=mine.length>1?`View my ${mine.length} passes`:'View my pass';act='pass'}
   else if(ended){label='Event ended';dis=true}
   else if(closed){label='Registration closed';dis=true}

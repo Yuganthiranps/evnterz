@@ -24,6 +24,7 @@ async function showEvent(id){
   const d=new Date(e.starts_at),where=[e.venue,e.city].filter(Boolean).join(', ');
   setMeta(e.title+' · '+[e.city,new Date(e.starts_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})].filter(Boolean).join(' · ')+' | Evnterz',(e.description||'')+' '+(e.venue?'Venue: '+e.venue+'. ':'')+'Book tickets on Evnterz.','/e/'+encodeURIComponent(e.id));
   $('eCat').textContent=e.category;$('eTitle').textContent=e.title;
+  {const b=$('eStatus'),st=e.status||'approved';b.className='estat '+(st==='pending'?'wait':st==='rejected'?'no':'hide');const canEdit=user&&(e.host_id===user.id||isAdmin);b.innerHTML=(st==='pending'?'<b>In review.</b> Only you and the Evnterz team can see this event. It goes public as soon as an admin approves it.':st==='rejected'?'<b>Changes needed.</b> '+esc(e.review_note||'Please update this event.')+' Edit and save it to send it back for review.':'')+(canEdit&&st!=='approved'?` <button class="btn ghost sm" type="button" onclick="editEvent('${esc(e.id)}')" style="margin-left:6px">Edit event</button>`:'')}
   $('eWhen').textContent=d.toLocaleString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
   const days=Math.round((d-Date.now())/864e5);$('eRel').textContent=days>1?`In ${days} days`:days===1?'Tomorrow':days===0?'Today':'Past event';
   $('eWhere').textContent=where;$('eMap').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(where);

@@ -85,7 +85,7 @@ async function init(){
 async function load(){try{return await load_()}finally{if(typeof gate==='function')gate()}}
 async function load_(){
   if(live){
-    const {data}=await sb.from('events').select('*').gte('starts_at',new Date(Date.now()-864e5).toISOString()).order('starts_at');
+    const {data}=await sb.from('events').select('*').eq('status','approved').gte('starts_at',new Date(Date.now()-864e5).toISOString()).order('starts_at');
     events=data||[];regs=new Map();isAdmin=false;
     if(user){const {data:r}=await sb.from('event_registrations').select('event_id,pass_code,checked_in_at,created_at').eq('user_id',user.id);(r||[]).forEach(x=>regs.set(x.event_id,x));
       const {data:a}=await sb.rpc('is_admin');isAdmin=!!a;
@@ -94,7 +94,7 @@ async function load_(){
       mineAll=[...(h||[]),...(b||[])]}
     else mineAll=[];
   }else{
-    events=[...demo.events].sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
+    events=demo.events.filter(e=>(e.status||'approved')==='approved').sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
     regs=new Map(demo.regs.filter(r=>user&&r.u===user.id).map(r=>[r.e,{event_id:r.e,pass_code:r.code,checked_in_at:r.at,created_at:r.t}]));
     isAdmin=!!user?.admin;
     mineAll=demo.events.filter(e=>user&&(e.host_id===user.id||regs.has(e.id)));
@@ -122,7 +122,7 @@ const slug=n=>String(n||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/
 function cityFromSlug(sl){const all=[...Object.values(COUNTRIES).flatMap(c=>[...c.pop,...(c.other||[])]),...events.map(e=>e.city)];return all.find(n=>slug(n)===sl)||''}
 function card(e){
   const d=new Date(e.starts_at),free=!(e.price_inr>0);
-  return `<article class="card" data-id="${esc(e.id)}">${poster(e)}${isPast(e)?'<span class="pastb">Past event</span>':''}<div class="cb"><h3><a class="t" href="/e/${encodeURIComponent(e.id)}">${esc(e.title)}</a>${e.verified?IC.ver:''}</h3><div class="row">${IC.pin}${esc(e.city)}</div><div class="row">${IC.cal}${esc(d.toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}))}<span class="fp ${free?'free':''}">${free?'Free':'Paid'}</span></div></div></article>`;
+  return `<article class="card" data-id="${esc(e.id)}">${poster(e)}${isPast(e)?'<span class="pastb">Past event</span>':''}${e.status==='pending'?'<span class="stb wait">In review</span>':e.status==='rejected'?'<span class="stb no">Changes needed</span>':''}<div class="cb"><h3><a class="t" href="/e/${encodeURIComponent(e.id)}">${esc(e.title)}</a>${e.verified?IC.ver:''}</h3><div class="row">${IC.pin}${esc(e.city)}</div><div class="row">${IC.cal}${esc(d.toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}))}<span class="fp ${free?'free':''}">${free?'Free':'Paid'}</span></div></div></article>`;
 }
 function matches(e,q){
   const t=TABS[tab];

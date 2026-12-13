@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Verify your email for Evnterz</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Howdy! Let's get you verified 💜</title></head>
 <body style="margin:0;padding:0;background:#f6f3ff;font-family:Figtree,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f1633">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">Confirm your email to start booking events</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Your Evnterz code is inside. One step and you're in!</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f3ff;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
 <tr><td style="padding:0 4px 18px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
@@ -9,12 +9,16 @@
 <td style="padding-left:10px;font-size:22px;font-weight:800;letter-spacing:-.02em">evnterz<div style="font-size:12px;font-weight:500;color:#6b6280;letter-spacing:0">by Intecalic Groups</div></td>
 </tr></table></td></tr>
 <tr><td style="background:#ffffff;border:1px solid #ece8f6;border-radius:20px;padding:34px 30px">
-<h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;letter-spacing:-.02em">Verify your email for Evnterz</h1>
-<p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#4b4366">Welcome to Evnterz! Tap the button below to verify your email address and activate your account. Then you can book tickets, RSVP to free events and host your own.</p>
-<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background:#7c3aed;background-image:linear-gradient(100deg,#8b5cf6,#6d28d9)">
+<h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;letter-spacing:-.02em">Howdy! Let's get you verified 💜</h1>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#4b4366">We're so happy you're joining Evnterz. Use the code below to verify your email, and your seat at the best events in town is saved.</p>
+<div style="margin:6px 0 22px;padding:18px;background:#f6f3ff;border:1px dashed #c4b5fd;border-radius:16px;text-align:center">
+<div style="font-size:13px;font-weight:700;letter-spacing:.14em;color:#6d28d9;margin-bottom:6px">YOUR CODE</div>
+<div style="font-size:36px;font-weight:800;letter-spacing:.32em;color:#1f1633;font-family:'SFMono-Regular',Menlo,Consolas,monospace">{{ .Token }}</div>
+<div style="font-size:13px;color:#6b6280;margin-top:6px">Type it on Evnterz. It expires in 1 hour.</div></div>
+<p style="margin:0 0 12px;font-size:14px;color:#6b6280">Or tap the button instead:</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background:#7c3aed">
 <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 30px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px">Verify my email</a>
 </td></tr></table>
-<p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#6b6280">Button not working? Copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#7c3aed;word-break:break-all">{{ .ConfirmationURL }}</a></p>
 </td></tr>
-<tr><td style="padding:18px 8px 0;font-size:12px;line-height:1.6;color:#8a82a0;text-align:center">If you didn't create an Evnterz account, you can ignore this email.<br>Sent to {{ .Email }} by Evnterz · <a href="https://evnterz.intecalic.in" style="color:#7c3aed;text-decoration:none">evnterz.intecalic.in</a><br>© 2026 Intecalic Groups</td></tr>
+<tr><td style="padding:18px 8px 0;font-size:12px;line-height:1.6;color:#8a82a0;text-align:center">Didn't sign up for Evnterz? You can safely ignore this email.<br>Sent to {{ .Email }} by Evnterz · <a href="https://evnterz.intecalic.in" style="color:#7c3aed;text-decoration:none">evnterz.intecalic.in</a><br>© 2026 Intecalic Groups</td></tr>
 </table></td></tr></table></body></html>

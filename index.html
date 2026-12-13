@@ -27,7 +27,7 @@
 /* Launch gate: until the launch moment visitors see the countdown page. Admins (after login) and ?preview=team see the full site. */
 window.LAUNCH_AT=Date.parse('2026-12-12T18:00:00+05:30');
 (function(){var k='evnterz_preview';try{var q=new URLSearchParams(location.search);if(q.get('preview')==='team')localStorage.setItem(k,'1');if(q.get('preview')==='off')localStorage.removeItem(k);window.PREVIEW=localStorage.getItem(k)==='1'}catch(e){window.PREVIEW=false}
-var h=location.hash.slice(1),p=location.pathname;if(Date.now()<LAUNCH_AT&&!window.PREVIEW&&!(h==='login'||p==='/privacy'||p==='/terms'||/access_token|type=/.test(h)))document.documentElement.classList.add('prelaunch')})();
+var h=location.hash.slice(1),p=location.pathname;if(Date.now()<LAUNCH_AT&&!window.PREVIEW&&!(h==='login'||h==='signup'||p==='/privacy'||p==='/terms'||/access_token|type=/.test(h)))document.documentElement.classList.add('prelaunch')})();
 </script>
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="author" content="Intecalic Groups">
@@ -235,7 +235,8 @@ header{position:sticky;top:0;z-index:40;background:#fff;box-shadow:0 1px 0 var(-
   <a href="#mine">My tickets and passes</a>
   <a href="#admin" id="dAdmin" class="hide">Dashboard</a>
   <button id="dCity">Change city</button>
-  <a href="#login" id="dLogin">Log in or sign up</a>
+  <a href="#login" id="dLogin">Log in</a>
+  <a href="#signup" id="dSignup">Create account</a>
   <button id="pwBtn" class="hide">Change password</button>
   <button id="logoutBtn" class="hide">Log out</button>
   <span style="height:1px;background:var(--line);margin:8px 0"></span>
@@ -394,23 +395,81 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 .oauth .muted{grid-column:1/-1;font-size:13px;color:var(--mute);text-align:center;margin:0}
 .msg{font-size:14px;min-height:20px;margin-top:10px}.msg.err{color:#be123c}.msg.ok{color:var(--vio2)}
 </style>
+<style>
+.authw{display:grid;place-items:center;padding:48px 18px 70px}
+.authw .box{width:100%;max-width:440px}
+.authw h2{font-size:30px;letter-spacing:-.02em;margin:0}
+.authw .sub{color:var(--mute);margin:6px 0 18px}
+.authw .seg{margin:0 0 16px}
+.phone{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px}
+.phone select{min-height:48px}
+.codein{font-size:28px;letter-spacing:.5em;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.otpto{margin:0 0 12px;padding:12px 14px;background:var(--soft,#f6f3ff);border-radius:12px;font-size:14px;color:var(--ink)}
+.otprow{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.linkbtn{background:none;border:0;color:var(--vio);font:600 14px Figtree,sans-serif;cursor:pointer;min-height:40px;padding:0}
+.linkbtn:disabled{color:var(--mute);cursor:default}
+.authalt{text-align:center;font-size:15px;margin:18px 0 0;color:var(--mute)}
+.authalt a{color:var(--vio);font-weight:700;text-decoration:none}
+.pwbox{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute);margin:4px 0 14px;font-weight:500}
+.chk input{width:20px;height:20px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--vio)}
+.trust{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;color:var(--mute);margin-top:14px}
+.trust svg{width:16px;height:16px;stroke:#16a34a;fill:none;stroke-width:2.2}
+</style>
 <main id="v-login" class="hide"><div class="authw"><div class="box">
-  <h2 style="font-size:28px">Welcome to Evnterz</h2>
-  <p style="color:var(--mute);margin:6px 0 0">Log in to book tickets and create events.</p>
-  <div class="seg"><button id="tabIn" class="on" type="button">Log in</button><button id="tabUp" type="button">Sign up</button></div>
-  <form id="authForm">
-    <label id="nameRow" class="hide">Full name<input id="aName" autocomplete="name"></label>
-    <label>Email<input id="aEmail" type="email" required autocomplete="email"></label>
-    <label>Password<input id="aPass" type="password" required minlength="6" autocomplete="current-password"></label>
-    <button class="btn" style="width:100%" id="authBtn">Log in</button>
-    <p style="font-size:13px;color:var(--mute);margin:12px 0 0;text-align:center">By continuing you agree to the Evnterz <a href="/terms" style="color:var(--vio)">Terms and conditions</a> and <a href="/privacy" style="color:var(--vio)">Privacy policy</a>.</p>
+  <h2>Welcome back</h2>
+  <p class="sub">Log in with a one-time code. No password needed.</p>
+  <div class="seg" role="tablist"><button id="liTabE" class="on" type="button">Email</button><button id="liTabP" type="button">Mobile number</button></div>
+  <form id="liForm" novalidate>
+    <div id="liStep1">
+      <label id="liEmailRow">Email<input id="aEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <div id="liPhoneRow" class="hide"><label for="liPhone">Mobile number</label><div class="phone"><select class="cc" id="liCc" aria-label="Country code"><option value="+91" selected>🇮🇳 +91</option><option value="+971">🇦🇪 +971</option><option value="+1">🇺🇸 +1</option><option value="+65">🇸🇬 +65</option><option value="+60">🇲🇾 +60</option><option value="+66">🇹🇭 +66</option><option value="+44">🇬🇧 +44</option><option value="+61">🇦🇺 +61</option></select><input id="liPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210"></div></div>
+      <button class="btn" style="width:100%" id="liSend" type="submit">Send login code</button>
+      <div class="pwbox hide" id="liPwBox">
+        <label>Password<input id="aPass" type="password" autocomplete="current-password"></label>
+        <button class="btn ghost" style="width:100%" id="liPwBtn" type="button">Log in with password</button>
+        <button type="button" id="forgotBtn" class="linkbtn" style="display:block;margin:6px auto 0">Forgot password?</button>
+      </div>
+      <button type="button" class="linkbtn" id="liPwToggle" style="display:block;margin:8px auto 0">Use password instead</button>
+    </div>
+    <div class="otp hide" id="liStep2">
+    <p class="otpto" id="liTo"></p>
+    <label for="liCode">6-digit code</label>
+    <input id="liCode" class="codein" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="••••••">
+    <button class="btn" style="width:100%" id="liVerify" type="button">Verify and continue</button>
+    <div class="otprow"><button type="button" class="linkbtn" id="liBack">Change email or number</button><button type="button" class="linkbtn" id="liResend">Resend code</button></div>
+  </div>
   </form>
   <div class="or">or</div>
   <div class="oauth" id="oauthBtns"></div>
-  <button class="btn ghost" style="width:100%;margin-top:8px" id="magicBtn" type="button">Email me a magic link</button>
-  <button type="button" id="forgotBtn" style="display:block;margin:12px auto 0;background:none;border:0;color:var(--vio);font:500 14px Figtree,sans-serif;cursor:pointer;min-height:40px">Forgot password?</button>
-  <div class="msg" id="authMsg"></div>
-  <button class="btn ghost hide" style="width:100%;margin-top:10px" id="resendBtn" type="button">Resend verification email</button>
+  <div class="msg" id="authMsg" role="status"></div>
+  <p class="authalt">New to Evnterz? <a href="#signup">Create an account</a></p>
+</div></div></main>
+<main id="v-signup" class="hide"><div class="authw"><div class="box">
+  <h2>Create your account</h2>
+  <p class="sub">Join in under a minute. We'll verify you with a 6-digit code.</p>
+  <div class="seg" role="tablist"><button id="suTabE" class="on" type="button">Email</button><button id="suTabP" type="button">Mobile number</button></div>
+  <form id="suForm" novalidate>
+    <div id="suStep1">
+      <label>Full name<input id="suName" autocomplete="name" maxlength="80" placeholder="Your name"></label>
+      <label id="suEmailRow">Email<input id="suEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <div id="suPhoneRow" class="hide"><label for="suPhone">Mobile number</label><div class="phone"><select class="cc" id="suCc" aria-label="Country code"><option value="+91" selected>🇮🇳 +91</option><option value="+971">🇦🇪 +971</option><option value="+1">🇺🇸 +1</option><option value="+65">🇸🇬 +65</option><option value="+60">🇲🇾 +60</option><option value="+66">🇹🇭 +66</option><option value="+44">🇬🇧 +44</option><option value="+61">🇦🇺 +61</option></select><input id="suPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210"></div></div>
+      <label class="chk"><input type="checkbox" id="suTerms"><span>I agree to the Evnterz <a href="/terms" style="color:var(--vio)">Terms</a> and <a href="/privacy" style="color:var(--vio)">Privacy policy</a>.</span></label>
+      <button class="btn" style="width:100%" id="suSend" type="submit">Send verification code</button>
+    </div>
+    <div class="otp hide" id="suStep2">
+    <p class="otpto" id="suTo"></p>
+    <label for="suCode">6-digit code</label>
+    <input id="suCode" class="codein" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="••••••">
+    <button class="btn" style="width:100%" id="suVerify" type="button">Verify and continue</button>
+    <div class="otprow"><button type="button" class="linkbtn" id="suBack">Change details</button><button type="button" class="linkbtn" id="suResend">Resend code</button></div>
+  </div>
+  </form>
+  <div class="or">or</div>
+  <div class="oauth" id="oauthBtns2"></div>
+  <div class="msg" id="suMsg" role="status"></div>
+  <div class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Every account is verified before it can book or host.</div>
+  <p class="authalt">Already have an account? <a href="#login">Log in</a></p>
 </div></div></main>
 
 <!-- HOST -->
@@ -430,7 +489,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 @media(max-width:820px){.hostgrid{grid-template-columns:1fr}}
 </style>
 <main id="v-host" class="hide"><div class="wrap formw" style="max-width:1080px">
-  <h2 style="font-size:clamp(28px,4vw,40px)">Create an event</h2>
+  <h2 style="font-size:clamp(28px,4vw,40px)" id="hHead">Create an event</h2>
   <p style="color:var(--mute)">Publish to Evnterz. Guests book through your event page and you can see everyone who registered.</p>
   <div class="hostgrid">
   <form id="hostForm" class="box" style="max-width:none;margin-top:12px">
@@ -461,7 +520,8 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
     <div class="rep" data-kind="speakers"><div class="rh"><b>Speakers</b><button type="button" class="btn ghost sm" data-add="speakers">+ Add speaker</button></div><div class="rows"></div></div>
     <div class="rep" data-kind="sponsors"><div class="rh"><b>Sponsors and partners</b><button type="button" class="btn ghost sm" data-add="sponsors">+ Add sponsor</button></div><div class="rows"></div></div>
     <div class="rep" data-kind="faqs"><div class="rh"><b>FAQs</b><button type="button" class="btn ghost sm" data-add="faqs">+ Add question</button></div><div class="rows"></div></div>
-    <button class="btn">Publish event</button>
+    <p class="msg hide" id="hEditNote" style="margin:0 0 10px">Editing an existing event. Ticket types stay as they are.</p>
+    <button class="btn" id="hSubmit">Submit for review</button> <button class="btn ghost hide" type="button" id="hCancelEdit">Cancel editing</button>
     <p style="font-size:13px;color:var(--mute);margin:10px 0 0">By publishing you confirm you are the organiser and agree to the <a href="/terms" style="color:var(--vio)">host rules in our Terms</a>.</p>
     <div class="msg" id="hostMsg"></div>
   </form>
@@ -551,6 +611,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
     <div>
       <img class="ecover hide" id="eCover" alt="">
       <div class="tagrow"><span class="pill" id="eCat"></span><span class="pill mode" id="eMode"></span><span id="eTags"></span></div>
+      <div id="eStatus" class="hide" role="status"></div>
       <h1 id="eTitle"></h1>
       <div class="facts">
         <div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div><b id="eWhen"></b><div style="color:var(--mute);font-size:14px" id="eRel"></div></div></div>
@@ -779,12 +840,43 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 .res b{font-size:22px}
 video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
 </style>
+<style>
+/* admin overview + approvals */
+.stp{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.stp.ok{background:#dcfce7;color:#166534}.stp.wait{background:#fef3c7;color:#92400e}.stp.no{background:#fee2e2;color:#991b1b}
+.cnt{display:inline-flex;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--vio);color:#fff;font-size:12px;font-weight:800;align-items:center;justify-content:center;vertical-align:middle;margin-left:4px}
+.ovtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 16px}
+.ovt{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.ovt span{font-size:13px;color:var(--mute);font-weight:600}.ovt b{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}.ovt small{font-size:12.5px;color:var(--mute)}
+.ovt.warn{border-color:#fcd34d;background:#fffbeb}
+.ovgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px;align-items:start}
+.ovchart,.ovsec{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.ovsec{margin-bottom:14px}.ovgrid .ovsec{margin-bottom:0}
+.ovsec h3{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:4px}
+.och{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:14px}
+.ovbars{display:flex;align-items:flex-end;gap:4px;height:120px;border-bottom:1px solid var(--line)}
+.ovbars>div{flex:1;height:100%;display:flex;align-items:flex-end}.ovbars i{display:block;width:100%;background:var(--grad);border-radius:4px 4px 0 0}
+.ovax{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+.apcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.aph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.apact{display:flex;gap:6px;flex-wrap:wrap}
+.rjbox{display:grid;gap:6px;margin-top:10px}.rjbox textarea{min-height:60px;font-size:14px}
+.ovmail{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ovmail div{background:var(--soft,#f6f3ff);border-radius:14px;padding:10px 16px;min-width:90px}.ovmail b{display:block;font-size:22px}.ovmail span{font-size:13px;color:var(--mute)}
+.ovmail .btn{margin-left:auto}
+.card .stb{position:absolute;top:10px;right:10px;z-index:2;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.card .stb.wait{background:#fef3c7;color:#92400e}.card .stb.no{background:#fee2e2;color:#991b1b}
+.estat{margin:0 0 16px;padding:14px 16px;border-radius:14px;font-size:15px;line-height:1.5}
+.estat.wait{background:#fffbeb;border:1px solid #fcd34d;color:#78350f}.estat.no{background:#fef2f2;border:1px solid #fca5a5;color:#7f1d1d}
+@media(max-width:900px){.ovtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ovgrid{grid-template-columns:1fr}}
+@media(max-width:420px){.ovt b{font-size:24px}.ovmail .btn{margin-left:0;width:100%}}
+</style>
 <main id="v-admin" class="hide"><div class="wrap" style="padding-block:34px 70px">
   <div class="sh" style="flex-wrap:wrap"><div><h2 id="aTitle">Admin panel</h2><p id="aSub">Manage events, guests, users and check-ins</p></div>
     <div class="arrows" style="flex-wrap:wrap"><a class="btn" href="#host" style="text-decoration:none">Add event</a><button class="btn ghost" id="importBtn">Import sample events</button></div></div>
   <div class="stats" id="aStats"></div>
   <div class="tabs atabs" id="aTabs">
-    <button class="tab on" data-at="events">Events</button><button class="tab" data-at="guests">Guests and passes</button><button class="tab" data-at="users" id="usersTab">Users</button><button class="tab" data-at="checkin">Check-in</button><button class="tab" data-at="analytics">Sales analyser</button><button class="tab" data-at="launch" id="launchTab">Launch list</button>
+    <button class="tab on" data-at="overview" id="overviewTab">Overview</button><button class="tab" data-at="approvals" id="approvalsTab">Approvals</button><button class="tab" data-at="events">Events</button><button class="tab" data-at="guests">Guests and passes</button><button class="tab" data-at="users" id="usersTab">Users</button><button class="tab" data-at="checkin">Check-in</button><button class="tab" data-at="analytics">Sales analyser</button><button class="tab" data-at="launch" id="launchTab">Launch list</button>
   </div>
   <div class="apane" id="aPane"></div>
   <div class="msg" id="aMsg"></div>
@@ -924,6 +1016,7 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 <script src="/js/app4.js"></script>
 <script src="/js/app5.js"></script>
 <script src="/js/app7.js"></script>
+<script src="/js/app9.js"></script>
 <script src="/js/app8.js"></script>
 <script src="/js/app6.js"></script>
 </body>

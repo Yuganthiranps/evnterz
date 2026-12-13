@@ -1,5 +1,5 @@
 /* ---------- admin / host dashboard ---------- */
-let aTab='events',aData={events:[],guests:[],users:[]},aQ='',aEv='';
+let aTab='overview',aData={events:[],guests:[],users:[]},aQ='',aEv='';
 const api={
   async events(){if(live){let q=sb.from('events').select('*').order('starts_at',{ascending:false});if(!isAdmin)q=q.eq('host_id',user.id);const {data,error}=await q;if(error)throw error;return data}
     return demo.events.filter(e=>isAdmin||e.host_id===user.id).slice().sort((a,b)=>b.starts_at.localeCompare(a.starts_at))},
@@ -25,7 +25,8 @@ async function openAdmin(){
   $('aTitle').textContent=isAdmin?'Admin panel':'Host dashboard';
   $('aSub').textContent=isAdmin?'Manage every event, guest, user and check-in on Evnterz':'Manage your events, guests and door check-in';
   $('usersTab').classList.toggle('hide',!isAdmin);$('launchTab').classList.toggle('hide',!isAdmin);$('importBtn').classList.toggle('hide',!isAdmin);
-  if(!isAdmin&&(aTab==='users'||aTab==='launch'))aTab='events';
+  ['overviewTab','approvalsTab'].forEach(id=>$(id).classList.toggle('hide',!isAdmin));
+  if(!isAdmin&&['users','launch','overview','approvals'].includes(aTab))aTab='events';
   $('aPane').innerHTML='<p style="padding:20px;color:var(--mute)">Loading…</p>';
   try{const [ev,gu,us]=await Promise.all([api.events(),api.guests(),api.users()]);aData={events:ev||[],guests:gu||[],users:us||[]}}
   catch(err){$('aPane').innerHTML=`<p style="padding:20px" class="msg err">${esc(err.message)}</p>`;return}
@@ -39,9 +40,12 @@ function drawAdmin(){
   document.querySelectorAll('[data-at]').forEach(b=>b.classList.toggle('on',b.dataset.at===aTab));
   const fmt=d=>d?new Date(d).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
   const q=aQ.toLowerCase(),filterBar=(ph,extra='')=>`<div class="afilter"><input id="aQ" placeholder="${ph}" value="${esc(aQ)}" aria-label="${ph}">${extra}</div>`;
+  $('aStats').classList.toggle('hide',aTab==='overview');
+  if(aTab==='overview'){$('aPane').innerHTML='<div id="ovBody"><p class="muted" style="padding:20px">Loading the dashboard…</p></div>';loadOverview();return}
+  if(aTab==='approvals'){drawApprovals();return}
   if(aTab==='events'){
     const rows=ev.filter(e=>!q||[e.title,e.city,e.category].join(' ').toLowerCase().includes(q));
-    $('aPane').innerHTML=filterBar('Search events')+(rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Event</th><th>Date</th><th>City</th><th>Price</th><th>Passes</th>${isAdmin?'<th>Verified</th><th>Featured</th>':''}<th>Actions</th></tr></thead><tbody>${rows.map(e=>{const n=gu.filter(g=>g.event_id===e.id).length;return `<tr><td><b>${esc(e.title)}</b><div class="no" style="font-size:13px">${esc(e.category)}</div></td><td>${esc(fmt(e.starts_at))}</td><td>${esc(e.city)}</td><td style="white-space:nowrap">${esc(fmtPrice(e))}</td><td>${n}${e.capacity?' / '+e.capacity:''}</td>${isAdmin?`<td><button class="tg ${e.verified?'on':''}" data-flag="verified" data-id="${esc(e.id)}" aria-label="Verified" aria-pressed="${!!e.verified}"></button></td><td><button class="tg ${e.featured?'on':''}" data-flag="featured" data-id="${esc(e.id)}" aria-label="Featured" aria-pressed="${!!e.featured}"></button></td>`:''}<td style="white-space:nowrap"><a class="btn ghost sm" href="#event-${esc(e.id)}" style="text-decoration:none">View</a> <button class="btn ghost sm" data-guests="${esc(e.id)}">Guests</button> <button class="btn ghost sm danger" data-del="${esc(e.id)}">Delete</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty" style="margin:8px">No events yet. Use Add event'+(isAdmin?' or Import sample events':'')+'.</div>');
+    $('aPane').innerHTML=filterBar('Search events')+(rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Event</th><th>Date</th><th>City</th><th>Price</th><th>Passes</th><th>Status</th>${isAdmin?'<th>Verified</th><th>Featured</th>':''}<th>Actions</th></tr></thead><tbody>${rows.map(e=>{const n=gu.filter(g=>g.event_id===e.id).length;return `<tr><td><b>${esc(e.title)}</b><div class="no" style="font-size:13px">${esc(e.category)}</div></td><td>${esc(fmt(e.starts_at))}</td><td>${esc(e.city)}</td><td style="white-space:nowrap">${esc(fmtPrice(e))}</td><td>${n}${e.capacity?' / '+e.capacity:''}</td><td>${statusPill(e)}${isAdmin&&stOf(e)==='pending'?`<div style="margin-top:6px;white-space:nowrap"><button class="btn sm" data-approve="${esc(e.id)}">Approve</button> <button class="btn ghost sm" data-reject="${esc(e.id)}">Reject</button></div>`:''}</td>${isAdmin?`<td><button class="tg ${e.verified?'on':''}" data-flag="verified" data-id="${esc(e.id)}" aria-label="Verified" aria-pressed="${!!e.verified}"></button></td><td><button class="tg ${e.featured?'on':''}" data-flag="featured" data-id="${esc(e.id)}" aria-label="Featured" aria-pressed="${!!e.featured}"></button></td>`:''}<td style="white-space:nowrap"><a class="btn ghost sm" href="#event-${esc(e.id)}" style="text-decoration:none">View</a> <button class="btn ghost sm" data-edit="${esc(e.id)}">Edit</button> <button class="btn ghost sm" data-guests="${esc(e.id)}">Guests</button> <button class="btn ghost sm danger" data-del="${esc(e.id)}">Delete</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty" style="margin:8px">No events yet. Use Add event'+(isAdmin?' or Import sample events':'')+'.</div>');
   }else if(aTab==='guests'){
     const opts=`<select id="aEv" aria-label="Filter by event"><option value="">All events</option>${ev.map(e=>`<option value="${esc(e.id)}" ${String(e.id)===aEv?'selected':''}>${esc(e.title)}</option>`).join('')}</select>`;
     const rows=gu.filter(g=>(!aEv||String(g.event_id)===aEv)&&(!q||[g.guest,g.email,g.event_title,g.pass_code].join(' ').toLowerCase().includes(q)));
@@ -94,6 +98,12 @@ $('aPane').addEventListener('click',async e=>{
   try{
     if(t.dataset.flag){const ev=aData.events.find(x=>String(x.id)===t.dataset.id),v=!ev[t.dataset.flag];await api.setFlag(ev.id,t.dataset.flag,v);ev[t.dataset.flag]=v;drawAdmin();load()}
     else if(t.dataset.del){if(t.dataset.sure){await api.del(isNaN(t.dataset.del)?t.dataset.del:t.dataset.del);toast('Event deleted');await load();openAdmin()}else{t.dataset.sure=1;t.textContent='Confirm delete';t.style.background='#be123c';t.style.color='#fff';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Delete';t.style.background='';t.style.color=''}},4000)}}
+    else if(t.dataset.approve){await reviewEvent(t.dataset.approve,'approved')}
+    else if(t.dataset.reject){openReject(t)}
+    else if(t.dataset.rejectgo){const note=document.getElementById('rj-'+t.dataset.rejectgo)?.value.trim();if(!note)return msg('aMsg','Please write a reason so the host knows what to change.');await reviewEvent(t.dataset.rejectgo,'rejected',note)}
+    else if(t.dataset.edit){editEvent(t.dataset.edit)}
+    else if(t.dataset.goto){aTab=t.dataset.goto;aQ='';drawAdmin()}
+    else if(t.id==='flushMail'){await flushMail(t)}
     else if(t.dataset.guests){aTab='guests';aEv=t.dataset.guests;aQ='';drawAdmin()}
     else if(t.dataset.ci){await doCheckIn(t.dataset.ci)}
     else if(t.dataset.admin){const u=aData.users.find(x=>x.id===t.dataset.admin);await api.setAdmin(u.id,!u.is_admin);u.is_admin=!u.is_admin;drawAdmin()}
@@ -136,4 +146,88 @@ async function loadLaunchList(){
   box.innerHTML=`<div class="arrows" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px"><p style="margin:0"><b style="font-size:22px">${rows.length}</b> ${rows.length===1?'person is':'people are'} waiting for launch · ${esc(when)} IST</p>${rows.length?'<button class="btn ghost sm" id="llCsv">Copy emails as CSV</button>':''}</div>`+
     (rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Email</th><th>City</th><th>Joined</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.email)}</td><td>${esc(r.city||'—')}</td><td>${esc(new Date(r.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No sign-ups yet. Share the countdown page to start the list.</div>');
   const b=$('llCsv');if(b)b.onclick=async()=>{const csv='email,city,joined\n'+rows.map(r=>[r.email,r.city||'',r.created_at].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');try{await navigator.clipboard.writeText(csv);toast('Copied '+rows.length+' emails.')}catch(x){toast('Could not copy here.')}};
+}
+
+/* ---------- event approval ---------- */
+const stOf=e=>e.status||'approved';
+function statusPill(e){const st=stOf(e);return st==='approved'?'<span class="stp ok">Live</span>':st==='pending'?'<span class="stp wait">In review</span>':'<span class="stp no">Changes needed</span>'}
+async function reviewEvent(id,decision,note){
+  if(live){const {error}=await sb.rpc('review_event',{eid:id,decision,note:note||null});if(error)throw error}
+  else{const e=demo.events.find(x=>String(x.id)===String(id));e.status=decision;e.review_note=note||null}
+  const e=aData.events.find(x=>String(x.id)===String(id));if(e){e.status=decision;e.review_note=note||null}
+  toast(decision==='approved'?'Approved: the event is now live and the host has been notified.':'Sent back to the host with your note.');
+  msg('aMsg','');await load();aTab==='overview'?loadOverview():drawAdmin();
+}
+function openReject(btn){
+  const id=btn.dataset.reject,box=btn.closest('td,.apcard');if(!box||document.getElementById('rj-'+id))return;
+  const d=document.createElement('div');d.className='rjbox';
+  d.innerHTML=`<label for="rj-${esc(id)}" style="font-size:13px">Reason for the host</label><textarea id="rj-${esc(id)}" rows="2" maxlength="500" placeholder="e.g. Please add the venue address and a clear poster."></textarea><button class="btn sm danger" data-rejectgo="${esc(id)}">Send back to host</button>`;
+  box.appendChild(d);d.querySelector('textarea').focus();
+}
+function apCard(e){
+  const fmt=d=>new Date(d).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+  return `<div class="apcard"><div class="aph"><div><b>${esc(e.title)}</b><div class="muted" style="font-size:13px">${esc([e.category,e.city,fmt(e.starts_at)].filter(Boolean).join(' · '))} · ${e.price_inr>0?'₹'+Number(e.price_inr).toLocaleString('en-IN'):'Free'}</div><div class="muted" style="font-size:13px">By ${esc(e.host||'a host')}${e.host_email?' · '+esc(e.host_email):''}${e.created_at?' · submitted '+esc(fmt(e.created_at)):''}</div></div>
+  <div class="apact"><a class="btn ghost sm" href="/e/${encodeURIComponent(e.id)}" style="text-decoration:none">Preview</a><button class="btn sm" data-approve="${esc(e.id)}">Approve</button><button class="btn ghost sm" data-reject="${esc(e.id)}">Reject</button></div></div></div>`;
+}
+function drawApprovals(){
+  const list=aData.events.filter(e=>stOf(e)==='pending').sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+  const rej=aData.events.filter(e=>stOf(e)==='rejected');
+  $('aPane').innerHTML=`<div class="ovsec"><h3>Waiting for approval <span class="cnt">${list.length}</span></h3><p class="muted" style="margin:-4px 0 14px">New events from hosts stay hidden until you approve them. The host gets an email either way.</p>${list.length?list.map(apCard).join(''):'<div class="empty">All caught up. No events are waiting. 🎉</div>'}</div>`+
+    (rej.length?`<div class="ovsec"><h3>Sent back to hosts <span class="cnt">${rej.length}</span></h3>${rej.map(e=>`<div class="apcard"><div class="aph"><div><b>${esc(e.title)}</b><div class="muted" style="font-size:13px">Reason: ${esc(e.review_note||'–')}</div></div><div class="apact"><button class="btn ghost sm" data-approve="${esc(e.id)}">Approve anyway</button></div></div></div>`).join('')}</div>`:'');
+  updateApprovalBadge();
+}
+function updateApprovalBadge(n){
+  if(n==null)n=aData.events.filter(e=>stOf(e)==='pending').length;
+  const t=$('approvalsTab');if(t)t.innerHTML='Approvals'+(n?` <span class="cnt">${n}</span>`:'');
+}
+
+/* ---------- admin overview ---------- */
+async function loadOverview(){
+  const box=$('ovBody');if(!box)return;
+  let o;
+  if(live){const {data,error}=await sb.rpc('admin_overview');if(error){box.innerHTML=`<p class="msg err">${esc(error.message)}</p>`;return}o=data}
+  else{
+    const us=Object.values(demo.users),ev=demo.events,rg=demo.regs,day=i=>{const d=new Date(Date.now()-(13-i)*864e5);return d.toISOString().slice(0,10)};
+    o={users:us.length,users_7d:us.length,users_verified:us.length,events_approved:ev.filter(e=>stOf(e)==='approved').length,events_upcoming:ev.filter(e=>stOf(e)==='approved'&&!isPast(e)).length,events_pending:ev.filter(e=>stOf(e)==='pending').length,events_rejected:ev.filter(e=>stOf(e)==='rejected').length,tickets:rg.length,checkins:rg.filter(r=>r.at).length,orders:0,revenue:0,launch_list:0,emails:{},
+      signups_14d:[...Array(14)].map((_,i)=>({d:day(i),n:us.filter(u=>String(u.created_at).slice(0,10)===day(i)).length})),tickets_14d:[...Array(14)].map((_,i)=>({d:day(i),n:rg.filter(r=>String(r.t).slice(0,10)===day(i)).length})),
+      pending:ev.filter(e=>stOf(e)==='pending').map(e=>({...e,host:'Demo host'})),recent_users:us.slice(-8).reverse().map(u=>({name:u.user_metadata?.full_name,contact:u.email||u.phone,created_at:u.created_at,verified:true,via:u.phone?'phone':'email'}))};
+  }
+  if(!$('ovBody'))return;
+  updateApprovalBadge(o.events_pending);
+  const n=x=>Number(x||0).toLocaleString('en-IN');
+  const tiles=[
+    [n(o.users),'Users',`+${n(o.users_7d)} this week`,'u'],
+    [n(o.users_verified),'Verified users',o.users?Math.round(o.users_verified/o.users*100)+'% of all users':'','v'],
+    [n(o.events_upcoming),'Live upcoming events',`${n(o.events_approved)} approved in total`,'e'],
+    [n(o.events_pending),'Awaiting approval',o.events_pending?'Needs your review':'All caught up',o.events_pending?'w':'e'],
+    [n(o.tickets),'Tickets issued',`${n(o.orders)} paid orders`,'t'],
+    [n(o.checkins),'Checked in',o.tickets?Math.round(o.checkins/o.tickets*100)+'% of tickets':'','c'],
+    ['₹'+n(o.revenue),'Revenue (test)','Test payments only','r'],
+    [n(o.launch_list),'Launch list','Asked to be notified','l']];
+  const bars=(arr,label)=>{const m=Math.max(1,...arr.map(d=>d.n));const tot=arr.reduce((a,d)=>a+d.n,0);
+    return `<div class="ovchart"><div class="och"><b>${label}</b><span class="muted">${tot} in 14 days</span></div><div class="ovbars">${arr.map(d=>`<div title="${esc(new Date(d.d).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))}: ${d.n}"><i style="height:${Math.max(d.n?6:2,d.n/m*100)}%"></i></div>`).join('')}</div><div class="ovax"><span>${esc(new Date(arr[0].d).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))}</span><span>Today</span></div></div>`};
+  const em=o.emails||{},pend=(em.pending||0),sentN=(em.sent||0),failN=(em.failed||0);
+  $('ovBody').innerHTML=`
+  <div class="ovtiles">${tiles.map(([v,l,s,k])=>`<div class="ovt ${k==='w'?'warn':''}"><span>${l}</span><b>${v}</b><small>${esc(s)}</small></div>`).join('')}</div>
+  <div class="ovgrid">${bars(o.signups_14d||[],'New sign-ups')}${bars(o.tickets_14d||[],'Tickets booked')}</div>
+  <div class="ovgrid">
+    <div class="ovsec"><h3>Waiting for approval <span class="cnt">${o.events_pending}</span></h3>${(o.pending||[]).slice(0,4).map(apCard).join('')||'<div class="empty">All caught up. 🎉</div>'}${o.events_pending>4?`<button class="btn ghost sm" data-goto="approvals">See all ${o.events_pending}</button>`:''}</div>
+    <div class="ovsec"><h3>Newest members</h3>${(o.recent_users||[]).length?`<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Email or mobile</th><th>Joined</th><th></th></tr></thead><tbody>${o.recent_users.map(u=>`<tr><td><b>${esc(u.name||'–')}</b></td><td>${esc(u.contact||'–')}</td><td>${esc(new Date(u.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))}</td><td>${u.verified?'<span class="stp ok">Verified</span>':'<span class="stp wait">Unverified</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No members yet.</div>'}
+      <button class="btn ghost sm" data-goto="users" style="margin-top:10px">All users</button></div>
+  </div>
+  <div class="ovsec"><h3>Automatic emails</h3><p class="muted" style="margin:-4px 0 12px">Welcome emails go out when someone verifies their account. Hosts are emailed when their event is received, approved or sent back.</p>
+    <div class="ovmail"><div><b>${n(sentN)}</b><span>Sent</span></div><div><b>${n(pend)}</b><span>Queued</span></div><div><b>${n(failN)}</b><span>Failed</span></div>
+    <button class="btn sm" id="flushMail" type="button">Send queued emails</button></div><p class="msg" id="mailMsg"></p></div>`;
+}
+async function flushMail(btn){
+  if(!live)return msg('mailMsg','Emails send from the hosted site.');
+  btn.disabled=true;btn.textContent='Sending…';
+  try{
+    await sb.rpc('admin_flush_emails');
+    const {data,error}=await sb.functions.invoke('send-email',{body:{}});
+    if(error)throw error;
+    if(data&&data.configured===false)msg('mailMsg',`Emails are queued but can't be sent yet: the email service key (RESEND_API_KEY) isn't set in Supabase. ${data.pending} waiting.`);
+    else msg('mailMsg',`Sent ${data.sent} email${data.sent===1?'':'s'}${data.failed?`, ${data.failed} failed (will retry)`:''}.`,!data.failed);
+    setTimeout(loadOverview,1200);
+  }catch(e){msg('mailMsg',e.message)}finally{btn.disabled=false;btn.textContent='Send queued emails'}
 }

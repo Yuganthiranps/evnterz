@@ -1,5 +1,5 @@
 /* ---------- routing & UI ---------- */
-const VIEWS=['discover','login','host','mine','event','admin','privacy','terms'];
+const VIEWS=['discover','login','signup','host','mine','event','admin','privacy','terms'];
 /* Public pages live on real paths (/, /e/<id>, /city/<slug>, /privacy, /terms) so search engines can index them;
    private app views (login, host, mine, admin) stay on hash URLs. Old #event-<id> links are upgraded in place. */
 const PATH_VIEWS={privacy:'/privacy',terms:'/terms'};
@@ -21,13 +21,14 @@ function route(){
   if(v.startsWith('event-')){evId=v.slice(6);v='event'}
   if(!VIEWS.includes(v))v='discover';
   if((v==='host'||v==='mine'||v==='admin')&&!user){try{sessionStorage.setItem('after',v)}catch(x){}v='login';history.replaceState(null,'','#login')}
-  if(v==='login'&&user)v='mine';
+  if((v==='login'||v==='signup')&&user)v='mine';
   VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   closeDrawer();$('xMenu').classList.add('hide');
   if(v==='admin'&&!(isAdmin||events.some(e=>e.host_id===user?.id))){if(user)toast('The dashboard is for admins and event hosts.');v='discover';history.replaceState(null,'','/');VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v))}
   if(v==='admin')openAdmin();else stopCam();
   if(v==='host')preview();
-  if(v==='login')drawProviders();
+  if(v==='login'||v==='signup')drawProviders();
+  if(v==='host'&&typeof hostButtons==='function')hostButtons();
   gate(v);
   if(v==='event'){if(curId!==evId)scrollTo(0,0);showEvent(evId)}else{leaveEvent();scrollTo(0,0);pageMeta(v)}
 }
@@ -44,7 +45,7 @@ $('xBtn').onclick=e=>{e.stopPropagation();const m=$('xMenu');m.classList.toggle(
 $('newBtn').onclick=()=>toast('New: QR event passes, door check-in, 3D tickets and free RSVP events.');
 $('appBtn').onclick=()=>toast('The Evnterz app is coming soon. Add this site to your home screen meanwhile.');
 function goAll(){if(location.hash||location.pathname.startsWith('/e/')||PATH_VIEWS[location.pathname.slice(1)])go(city?'/city/'+slug(city):'/');setTimeout(()=>$('allSec').scrollIntoView({behavior:RM?'auto':'smooth'}),60)}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));render();goAll()});
+document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('.tab[data-tab]').forEach(x=>x.classList.toggle('on',x===b));render();goAll()});
 $('prevF').onclick=()=>$('feat').scrollBy({left:-480,behavior:'smooth'});$('nextF').onclick=()=>$('feat').scrollBy({left:480,behavior:'smooth'});
 $('hForm').onsubmit=e=>{e.preventDefault();$('q').value=$('hq').value;render();goAll()};
 $('q').oninput=()=>{render()};$('q').onkeydown=e=>{if(e.key==='Enter')goAll()};
