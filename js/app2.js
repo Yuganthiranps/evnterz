@@ -136,7 +136,8 @@ $('hostForm').onsubmit=async ev=>{
 const FB_VER='10.12.2';
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)})}
 async function firebaseGoogle(btn){
-  btn.disabled=true;msg('authMsg','Opening Google…',true);
+  const box=btn.closest('#oauthBtns2')?'suMsg':'authMsg';
+  btn.disabled=true;msg(box,'Opening Google…',true);
   try{
     await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app-compat.js`);
     await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-auth-compat.js`);
@@ -155,7 +156,7 @@ async function firebaseGoogle(btn){
     authUI();await load();after();
   }catch(e){
     const m=e.code==='auth/popup-closed-by-user'?'Google sign-in was closed before finishing.':e.code==='auth/unauthorized-domain'?'This site isn\'t on the Firebase authorized domains list yet.':e.code==='auth/popup-blocked'?'Your browser blocked the Google pop-up. Allow pop-ups for this site and try again.':(e.message||String(e));
-    msg('authMsg',m);
+    msg(box,m);
   }finally{btn.disabled=false}
 }
 
