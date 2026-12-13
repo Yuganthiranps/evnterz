@@ -2,7 +2,7 @@
    These values are public identifiers, not secrets. Set to null to hide Firebase sign-in. */
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyCiEJsoe7Jg2mO2DX7e4rTJ3VqnukFbeSM",
-  authDomain: "evnterz.firebaseapp.com",
+  authDomain: "evnterz.intecalic.in",
   projectId: "evnterz",
   storageBucket: "evnterz.firebasestorage.app",
   messagingSenderId: "134681976252",
