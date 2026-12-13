@@ -98,9 +98,10 @@ $('bpForm').onsubmit=async ev=>{
   finally{b.disabled=false}
 };
 /* show once to each visitor (after the launch gate) until posting opens */
-setTimeout(()=>{try{
+(function betaAuto(tries){setTimeout(()=>{try{
   if(Date.now()>=HOST_OPEN||document.documentElement.classList.contains('prelaunch'))return;
-  if(localStorage.getItem('evz_beta_seen'))return;
-  if(!$('welcomeModal').classList.contains('hide'))return;
+  if(localStorage.getItem('evz_beta_seen')||!$('betaModal').classList.contains('hide'))return;
+  const busy=['cityModal','welcomeModal','pwModal'].some(id=>$(id)&&!$(id).classList.contains('hide'));
+  if(busy){if(tries<90)betaAuto(tries+1);return}
   showBeta();
-}catch(e){}},1500);
+}catch(e){}},tries?1500:1800)})(0);
