@@ -105,8 +105,11 @@ Deno.serve(async (req) => {
 
   const { data: rows, error } = await admin.from("email_outbox").select("*").eq("status", "pending").order("created_at").limit(25);
   if (error) return json({ error: error.message }, 500);
-  const key = Deno.env.get("RESEND_API_KEY");
-  if (!key) return json({ configured: false, pending: rows?.length ?? 0, sent: 0 });
+  const env = Deno.env.toObject();
+  const keyName = ["RESEND_API_KEY", "RESEND_KEY", "RESEND_TOKEN", "RESEND_API_TOKEN", "RESEND"].find((k) => env[k]?.trim())
+    ?? Object.keys(env).find((k) => /resend/i.test(k) && /^re_/.test(env[k]?.trim() ?? ""));
+  const key = keyName ? env[keyName].trim() : "";
+  if (!key) return json({ configured: false, pending: rows?.length ?? 0, sent: 0, resend_secret_names: Object.keys(env).filter((k) => /resend/i.test(k)) });
   const from = Deno.env.get("MAIL_FROM") || "Evnterz <no-reply@intecalic.in>";
 
   let sent = 0, failed = 0;
