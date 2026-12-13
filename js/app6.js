@@ -20,6 +20,7 @@ function route(){
   let v=pathRoute(),evId=null;
   if(v.startsWith('event-')){evId=v.slice(6);v='event'}
   if(!VIEWS.includes(v))v='discover';
+  if(v==='host'&&hostingLocked()){showBeta();v='discover';history.replaceState(null,'','/')}
   if((v==='host'||v==='mine'||v==='admin')&&!user){try{sessionStorage.setItem('after',v)}catch(x){}v='login';history.replaceState(null,'','#login')}
   if((v==='login'||v==='signup')&&user)v='mine';
   VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
@@ -61,7 +62,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('keydown',ev=>{
   if(ev.key==='Enter'&&ev.target.classList?.contains('card'))openEvent(ev.target.dataset.id);
-  if(ev.key==='Escape'){closePass();closeCity();closeDrawer();$('xMenu').classList.add('hide')}
+  if(ev.key==='Escape'){closePass();closeCity();closeDrawer();if(typeof closeBeta==='function')closeBeta();$('xMenu').classList.add('hide')}
 });
 addEventListener('scroll',()=>$('toTop').classList.toggle('hide',scrollY<600),{passive:true});
 $('toTop').onclick=()=>scrollTo({top:0,behavior:RM?'auto':'smooth'});
@@ -74,3 +75,32 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!RM){
 }
 addEventListener('hashchange',route);addEventListener('popstate',route);
 init();
+
+/* Beta: event posting opens 1 Jan 2027 (admins and edits of existing events still allowed) */
+const HOST_OPEN=Date.parse('2027-01-01T00:00:00+05:30');
+function hostingLocked(){return Date.now()<HOST_OPEN&&!isAdmin&&!(typeof editingId!=='undefined'&&editingId)}
+function showBeta(){
+  const d=Math.ceil((HOST_OPEN-Date.now())/864e5);
+  $('bpCount').textContent=d>1?d+' days to go':d===1?'Opens tomorrow':'Opening now';
+  $('bpMsg').textContent='';$('betaModal').classList.remove('hide');
+  try{localStorage.setItem('evz_beta_seen',String(Date.now()))}catch(e){}
+}
+function closeBeta(){$('betaModal').classList.add('hide')}
+$('bpX').onclick=closeBeta;$('bpExplore').onclick=()=>{closeBeta();go('/')};
+$('betaModal').onclick=e=>{if(e.target.id==='betaModal')closeBeta()};
+$('bpForm').onsubmit=async ev=>{
+  ev.preventDefault();const email=$('bpEmail').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$('bpMsg').textContent='Please enter a valid email.';return}
+  const b=ev.target.querySelector('button');b.disabled=true;
+  try{if(live){const {error}=await sb.rpc('join_launch_list',{p_email:email,p_city:city||null,p_source:'host-2027'});if(error)throw error}
+    $('bpMsg').textContent="You're on the list. We'll email you when posting opens. 💜";$('bpEmail').value=''}
+  catch(e){$('bpMsg').textContent='Could not save that just now. Please try again.'}
+  finally{b.disabled=false}
+};
+/* show once to each visitor (after the launch gate) until posting opens */
+setTimeout(()=>{try{
+  if(Date.now()>=HOST_OPEN||document.documentElement.classList.contains('prelaunch'))return;
+  if(localStorage.getItem('evz_beta_seen'))return;
+  if(!$('welcomeModal').classList.contains('hide'))return;
+  showBeta();
+}catch(e){}},1500);

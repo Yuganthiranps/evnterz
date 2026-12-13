@@ -393,6 +393,19 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 .oauth .btn:only-child{grid-column:1/-1}
 .oauth .gbtn{grid-column:1/-1;padding:11px 16px;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:999px;font:600 15px Figtree,sans-serif;box-shadow:none}.oauth .gbtn:hover{background:#f8f9fa;border-color:#c6c9cc;box-shadow:0 1px 3px rgba(60,64,67,.18)}.oauth .gbtn:disabled{opacity:.6}.oauth .glogo{flex:none}
 .wc h3{font-size:24px;margin:4px 0 8px}.wc-burst{font-size:44px;line-height:1;margin-top:6px;animation:wcPop .6s ease-out}@keyframes wcPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}.wc-lead{color:var(--mute);margin:0 0 14px;font-size:15px;line-height:1.55}.wc-list{list-style:none;padding:14px 16px;margin:0 0 12px;background:#f6f3ff;border-radius:14px;text-align:left;font-size:14px;line-height:2}.wc-note{font-size:13px;color:var(--mute);margin:0 0 16px}.wc-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:420px){.wc-btns{grid-template-columns:1fr}}
+.bp{position:relative;width:min(440px,100%);border-radius:24px;padding:28px 26px 22px;color:#fff;text-align:center;overflow:hidden;background:radial-gradient(circle at 12% 8%,#c084fc66 0 90px,transparent 91px),radial-gradient(circle at 95% 30%,#f472b655 0 70px,transparent 71px),radial-gradient(circle at 20% 100%,#38bdf833 0 110px,transparent 111px),linear-gradient(150deg,#4c1d95,#7c3aed 55%,#a855f7);box-shadow:0 30px 80px #2e106580;animation:bpIn .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes bpIn{from{transform:translateY(18px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+.bp-x{color:#fff;background:#ffffff22}.bp-top{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 30px 14px}
+.bp-badge{font:800 12px/1 Figtree,sans-serif;letter-spacing:.18em;background:#fde047;color:#3b0764;padding:6px 10px;border-radius:999px;box-shadow:0 0 0 4px #fde04733}
+.bp-brand{font:800 17px Figtree,sans-serif;letter-spacing:-.02em}.bp-brand small{font-weight:500;font-size:11px;opacity:.8;letter-spacing:0}
+.bp h3{font:800 30px/1.1 Figtree,sans-serif;letter-spacing:-.03em;margin:4px 0 14px}
+.bp-sub{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.14em;opacity:.85}
+.bp-date{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 10px}.bp-date span{font:800 30px/1 Figtree,sans-serif;background:#ffffff1f;border:1px solid #ffffff40;border-radius:14px;padding:10px 12px;min-width:58px}.bp-date i{font-style:normal;opacity:.6;font-size:22px}
+.bp-count{display:inline-block;margin:2px 0 14px;font-weight:700;font-size:14px;background:#00000026;padding:6px 14px;border-radius:999px}
+.bp-text{margin:0 0 16px;font-size:15px;line-height:1.55;opacity:.95}
+.bp-form{display:flex;gap:8px;background:#fff;border-radius:999px;padding:5px}.bp-form input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:8px 12px;font:15px Figtree,sans-serif;color:#1f1633;margin:0}.bp-form .btn{padding:10px 18px;white-space:nowrap}
+.bp-msg{min-height:20px;font-size:13px;margin:8px 0 2px}.bp-link{background:none;border:0;color:#fff;font:700 14px Figtree,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:6px}
+@media(max-width:420px){.bp h3{font-size:25px}.bp-date span{font-size:24px;min-width:48px;padding:8px}}
 #tsBox{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999}
 .oauth .dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 12px Figtree,sans-serif;flex:none}
 .oauth .muted{grid-column:1/-1;font-size:13px;color:var(--mute);text-align:center;margin:0}
@@ -928,6 +941,18 @@ video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
 </div>
 
 <!-- SET PASSWORD -->
+<div class="modal hide" id="betaModal" role="dialog" aria-modal="true" aria-labelledby="bpTitle"><div class="bp">
+  <button class="mx bp-x" id="bpX" aria-label="Close">×</button>
+  <div class="bp-top"><span class="bp-badge">BETA</span><span class="bp-brand">evnterz <small>by Intecalic Groups</small></span></div>
+  <h3 id="bpTitle">Host your event on Evnterz</h3>
+  <p class="bp-sub">Event posting opens on</p>
+  <div class="bp-date"><span>01</span><i>·</i><span>JAN</span><i>·</i><span>2027</span></div>
+  <div class="bp-count" id="bpCount">Opening soon</div>
+  <p class="bp-text">We're in beta right now: explore and book events today. From 1 January 2027, anyone can post their own concerts, runs, workshops and meetups.</p>
+  <form class="bp-form" id="bpForm"><input id="bpEmail" type="email" placeholder="Your email" autocomplete="email" required aria-label="Your email"><button class="btn" type="submit">Remind me</button></form>
+  <div class="bp-msg" id="bpMsg" role="status"></div>
+  <button class="bp-link" id="bpExplore" type="button">Explore events now →</button>
+</div></div>
 <div class="modal hide" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="wcTitle"><div class="co wc" style="width:min(460px,100%);text-align:center">
   <button class="mx" id="wcX" aria-label="Close">×</button>
   <div class="wc-burst" aria-hidden="true">🎉</div>
@@ -1029,16 +1054,16 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="/js/firebase-config.js?v=20261213k"></script>
-<script src="/js/captcha.js?v=20261213k"></script>
-<script src="/js/app1.js?v=20261213k"></script>
-<script src="/js/app2.js?v=20261213k"></script>
-<script src="/js/app3.js?v=20261213k"></script>
-<script src="/js/app4.js?v=20261213k"></script>
-<script src="/js/app5.js?v=20261213k"></script>
-<script src="/js/app7.js?v=20261213k"></script>
-<script src="/js/app9.js?v=20261213k"></script>
-<script src="/js/app8.js?v=20261213k"></script>
-<script src="/js/app6.js?v=20261213k"></script>
+<script src="/js/firebase-config.js?v=20261213l"></script>
+<script src="/js/captcha.js?v=20261213l"></script>
+<script src="/js/app1.js?v=20261213l"></script>
+<script src="/js/app2.js?v=20261213l"></script>
+<script src="/js/app3.js?v=20261213l"></script>
+<script src="/js/app4.js?v=20261213l"></script>
+<script src="/js/app5.js?v=20261213l"></script>
+<script src="/js/app7.js?v=20261213l"></script>
+<script src="/js/app9.js?v=20261213l"></script>
+<script src="/js/app8.js?v=20261213l"></script>
+<script src="/js/app6.js?v=20261213l"></script>
 </body>
 </html>
