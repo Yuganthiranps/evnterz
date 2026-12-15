@@ -514,3 +514,7 @@ function syncTabbar(v){
   document.querySelectorAll('#tabbar [data-tb]').forEach(a=>a.classList.toggle('on',a.dataset.tb===key));
 }
 $('tbAcc').onclick=()=>{if(user)openDrawer();else location.hash='login'};
+function tabFromUrl(){const h=location.hash.slice(1),p=location.pathname;if(h==='mine')return'mine';if(h==='host')return'host';if(['login','signup','admin'].includes(h))return'login';if(p.startsWith('/hackathons'))return'hackathons';return'discover'}
+['hashchange','popstate'].forEach(ev=>window.addEventListener(ev,()=>setTimeout(()=>syncTabbar(tabFromUrl()),0)));
+setTimeout(()=>syncTabbar(tabFromUrl()),300);
+document.addEventListener('click',e=>{if(e.target.closest('a[href^="/"]'))setTimeout(()=>syncTabbar(tabFromUrl()),50)});
