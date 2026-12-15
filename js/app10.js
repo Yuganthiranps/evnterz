@@ -304,3 +304,44 @@ async function loadHackAdmin(){
     toast(d==='approved'?'Approved. They have been emailed and can post hackathons now.':'Updated. The applicant has been emailed.');loadHackAdmin();
   };
 }
+
+/* ---------- homepage slider ---------- */
+(function(){
+  const track=$('slTrack');if(!track)return;
+  let n=track.children.length;const dots=[...$('slDots').children];let i=0,timer=null,x0=null;
+  function show(k){i=(k+n)%n;track.style.transform=`translateX(${-100*i}%)`;
+    dots.forEach((d,j)=>d.setAttribute('aria-selected',j===i));
+    [...track.children].forEach((s,j)=>{s.setAttribute('aria-hidden',j!==i);s.querySelectorAll('a,button,input').forEach(el=>el.tabIndex=j===i?0:-1)})}
+  function play(){stop();if(!RM)timer=setInterval(()=>show(i+1),6000)}
+  function stop(){clearInterval(timer);timer=null}
+  $('slPrev').onclick=()=>{show(i-1);play()};$('slNext').onclick=()=>{show(i+1);play()};
+  dots.forEach((d,j)=>d.onclick=()=>{show(j);play()});
+  const sl=$('sl');sl.addEventListener('mouseenter',stop);sl.addEventListener('mouseleave',play);sl.addEventListener('focusin',stop);sl.addEventListener('focusout',play);
+  sl.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;stop()},{passive:true});
+  sl.addEventListener('touchend',e=>{if(x0!==null){const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(i+(dx<0?1:-1));x0=null}play()});
+  document.addEventListener('visibilitychange',()=>document.hidden?stop():play());
+  track.querySelector('[data-sl=org]').addEventListener('click',()=>setTimeout(()=>{const o=$('hkOrg');if(o)o.scrollIntoView({behavior:RM?'auto':'smooth'})},250));
+  const d=Math.ceil((Date.parse('2027-01-01T00:00:00+05:30')-Date.now())/864e5);
+  if(d<=0){track.children[2].remove();dots[2].remove();dots.pop();n=2}else $('slDays').textContent=d===1?'Opens tomorrow!':d+' days to go.';
+  $('slRemind').onclick=()=>{if(typeof showBeta==='function')showBeta()};
+  $('jobForm').onsubmit=async e=>{
+    e.preventDefault();const email=$('jobEmail').value.trim().toLowerCase(),m=$('jobMsg');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){m.textContent='Please enter a valid email.';return}
+    const b=e.target.querySelector('button');b.disabled=true;
+    try{if(live){const {error}=await sb.rpc('join_job_alerts',{p_email:email,p_city:city||null});if(error)throw error}
+      m.textContent="You're on the list. We'll email you when job openings go live. 💼";$('jobEmail').value=''}
+    catch(x){m.textContent='Could not save that just now. Please try again.'}
+    b.disabled=false;
+  };
+  show(0);play();
+})();
+
+/* admin launch tab: job alert sign-ups */
+const _loadLaunchList=loadLaunchList;
+loadLaunchList=async function(){
+  await _loadLaunchList();const box=$('lList');if(!box||!live||!isAdmin)return;
+  const {data,error}=await sb.rpc('job_alert_list');if(error||!$('lList'))return;const rows=data||[];
+  box.insertAdjacentHTML('beforeend',`<div class="sh" style="margin-top:26px"><div><h2 style="font-size:20px">Job openings alerts</h2><p>${rows.length} ${rows.length===1?'person wants':'people want'} an email when jobs go live</p></div>${rows.length?'<button class="btn ghost sm" id="jaCsv">Copy emails</button>':''}</div>`+
+    (rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Email</th><th>City</th><th>Joined</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.email)}</td><td>${esc(r.city||'—')}</td><td>${esc(hkWhen(r.created_at))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No sign-ups yet.</div>'));
+  const b=$('jaCsv');if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText('email,city,joined\n'+rows.map(r=>[r.email,r.city||'',r.created_at].join(',')).join('\n'));toast('Copied '+rows.length+' emails.')}catch(x){toast('Could not copy here.')}};
+};

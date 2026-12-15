@@ -168,6 +168,34 @@ tr:hover td{background:#faf8ff}
 .orgc{border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px;margin-bottom:10px}
 .orgc .meta{font-size:13px;color:var(--mute)}
 @media(max-width:600px){.hr-mem .m{grid-template-columns:1fr}.hk-hero::after{display:none}}
+
+/* homepage slider */
+.slw{padding:18px 0 0}
+.sl{position:relative;border-radius:26px;overflow:hidden;color:#fff;touch-action:pan-y}
+.sl-track{display:flex;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.sl-s{flex:0 0 100%;min-height:270px;display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:20px;padding:clamp(24px,4vw,44px) clamp(24px,5vw,60px) 48px;position:relative;overflow:hidden}
+.sl-s.s1{background:radial-gradient(600px 300px at 90% 10%,#c084fc66,transparent),linear-gradient(120deg,#1e1038,#4c1d95 60%,#7c3aed)}
+.sl-s.s2{background:radial-gradient(600px 300px at 90% 10%,#5eead466,transparent),linear-gradient(120deg,#0f172a,#1e3a8a 55%,#0d9488)}
+.sl-s.s3{background:radial-gradient(600px 300px at 90% 10%,#fde04766,transparent),linear-gradient(120deg,#4a044e,#9d174d 55%,#f97316)}
+.sl-k{display:inline-block;background:#facc15;color:#1f1633;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
+.sl-c h2{font-size:clamp(24px,3.4vw,38px);line-height:1.12;margin:12px 0 8px;color:#fff;letter-spacing:-.02em}
+.sl-c p{margin:0;max-width:540px;opacity:.9;font-size:16px;line-height:1.55}
+.sl-b{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.sl-w{background:#fff!important;color:#1f1633!important;text-decoration:none}.sl-o{background:transparent!important;border:1.5px solid #ffffffa0!important;color:#fff!important;text-decoration:none}
+.sl-f{display:flex;gap:6px;margin-top:18px;max-width:420px;background:#fff;border-radius:999px;padding:5px}
+.sl-f input{border:0;background:none;flex:1;min-width:0;padding:8px 14px;font:inherit;color:#1f1633;outline:none}.sl-f .btn{padding:10px 18px}
+.sl-m{font-size:14px;margin-top:8px;min-height:18px}
+.sl-art{display:grid;justify-items:center;gap:8px;text-align:center}
+.sl-art span{font:800 clamp(56px,8vw,96px)/1 ui-monospace,Menlo,monospace;color:#ffffffd0;letter-spacing:-.04em}
+.sl-art i{font-style:normal;font-size:13px;font-weight:600;background:#ffffff1f;border:1px solid #ffffff33;border-radius:999px;padding:5px 12px}
+.sl-n{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:#ffffff2e;color:#fff;font-size:24px;cursor:pointer;backdrop-filter:blur(4px)}
+.sl-n:hover{background:#ffffff4d}.sl-n.prev{left:12px}.sl-n.next{right:12px}
+.sl-dots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}
+.sl-dots button{width:8px;height:8px;border-radius:999px;border:0;background:#ffffff70;cursor:pointer;padding:0;transition:width .3s}
+.sl-dots button[aria-selected=true]{width:26px;background:#fff}
+@media(max-width:720px){.sl-s{grid-template-columns:1fr;min-height:300px;padding-bottom:52px}.sl-art{display:none}.sl-n{display:none}}
+@media(prefers-reduced-motion:reduce){.sl-track{transition:none}}
+.prelaunch .slw{display:none}
 </style>
 </head>
 <body>
@@ -392,6 +420,33 @@ input::-webkit-calendar-picker-indicator{display:none!important}
 .totop{position:fixed;right:22px;bottom:22px;width:48px;height:48px;border-radius:50%;border:0;background:var(--grad);color:#fff;box-shadow:0 10px 24px #7c3aed55;cursor:pointer;z-index:35;display:grid;place-items:center}
 </style>
 <main id="v-discover">
+<section class="slw" aria-roledescription="carousel" aria-label="What's new on Evnterz"><div class="wrap">
+  <div class="sl" id="sl">
+    <div class="sl-track" id="slTrack">
+      <article class="sl-s s1" aria-roledescription="slide" aria-label="1 of 3">
+        <div class="sl-c"><span class="sl-k">New · Hackathons</span><h2>Host your college hackathon on Evnterz</h2>
+          <p>Verified college organisers can post hackathons today, collect team registrations and shortlist teams from one dashboard.</p>
+          <div class="sl-b"><a class="btn sl-w" href="/hackathons" data-sl="org">Host a hackathon</a><a class="btn sl-o" href="/hackathons">Find hackathons</a></div></div>
+        <div class="sl-art" aria-hidden="true"><span>&lt;/&gt;</span><i>Team registrations</i><i>Shortlist</i><i>Prizes</i></div>
+      </article>
+      <article class="sl-s s2" aria-roledescription="slide" aria-label="2 of 3">
+        <div class="sl-c"><span class="sl-k">Coming soon · Jobs</span><h2>Job openings and internships</h2>
+          <p>Jobs, internships and event gigs from startups, colleges and event companies are coming to Evnterz. Be the first to know.</p>
+          <form class="sl-f" id="jobForm"><input id="jobEmail" type="email" placeholder="Your email" required aria-label="Your email for job alerts" autocomplete="email"><button class="btn">Notify me</button></form>
+          <div class="sl-m" id="jobMsg" role="status"></div></div>
+        <div class="sl-art" aria-hidden="true"><span>💼</span><i>Jobs</i><i>Internships</i><i>Event gigs</i></div>
+      </article>
+      <article class="sl-s s3" aria-roledescription="slide" aria-label="3 of 3">
+        <div class="sl-c"><span class="sl-k">Beta · Hosting</span><h2>Post your own events from 1 Jan 2027</h2>
+          <p>Concerts, runs, workshops and meetups: anyone can host on Evnterz from the new year. <b id="slDays"></b></p>
+          <div class="sl-b"><button class="btn sl-w" type="button" id="slRemind">Remind me</button></div></div>
+        <div class="sl-art" aria-hidden="true"><span>01·01</span><i>2027</i></div>
+      </article>
+    </div>
+    <button class="sl-n prev" id="slPrev" aria-label="Previous slide">‹</button><button class="sl-n next" id="slNext" aria-label="Next slide">›</button>
+    <div class="sl-dots" id="slDots" role="tablist"><button aria-label="Slide 1"></button><button aria-label="Slide 2"></button><button aria-label="Slide 3"></button></div>
+  </div>
+</div></section>
 <section class="hero"><div class="wrap">
   <div>
     <h1>Feel the moment, <span>live it</span> with the people around you</h1>
@@ -1171,7 +1226,7 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 <script src="/js/app7.js?v=20261213o"></script>
 <script src="/js/app9.js?v=20261213o"></script>
 <script src="/js/app8.js?v=20261213o"></script>
-<script src="/js/app10.js?v=20261213o"></script>
+<script src="/js/app10.js?v=20261216b"></script>
 <script src="/js/app6.js?v=20261213o"></script>
 </body>
 </html>
