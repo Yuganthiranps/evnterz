@@ -246,12 +246,13 @@ tr:hover td{background:#faf8ff}
 .fan:hover .tk.t2{transform:rotate(-17deg) scale(.88) translateX(-20px)}
 .fan:hover .tk.t3{transform:rotate(17deg) scale(.88) translateX(20px)}
 @keyframes tfloat{50%{transform:translateY(-14px) rotate(-1deg)}}
-.hb{position:absolute;z-index:5;background:#fff;color:var(--ink);border-radius:16px;padding:10px 14px;font-size:13px;font-weight:700;box-shadow:0 24px 50px #0007;display:flex;gap:10px;align-items:center;animation:tfloat 5.5s ease-in-out infinite;white-space:nowrap}
-.hb em{font-style:normal;font-size:22px}
+.hb{position:absolute;z-index:5;width:max-content;justify-content:flex-start;background:#fff;color:var(--ink);border-radius:16px;padding:10px 14px;font-size:13px;font-weight:700;box-shadow:0 24px 50px #0007;display:flex;gap:10px;align-items:center;animation:tfloat 5.5s ease-in-out infinite;white-space:nowrap}
+.hb em{font-style:normal;font-size:22px;flex:none;width:auto;line-height:1}
+.hb>div{text-align:left;flex:none}
 .hb small{display:block;font-weight:500;color:var(--mute);font-size:11px}
-.hb1{left:-4px;bottom:44px;animation-delay:-2s}
+.hb1{left:2%;bottom:0;animation-delay:-2s}
 .hb2{right:-6px;top:6px;animation-delay:-4s}
-.hb3{right:8%;bottom:6px;animation-delay:-1s}
+.hb3{right:0;bottom:56px;animation-delay:-1s}
 @media(max-width:820px){.hero .fan{height:400px!important}.tk{width:220px}.tk-art{height:170px}.tk.t1{left:calc(50% - 110px)}.hb3{display:none}.h-stats{gap:20px}}
 @media(max-width:480px){.tk.t2,.tk.t3{display:none}.hb1{left:0;bottom:24px}.hb2{right:0}}
 @media(prefers-reduced-motion:reduce){.hero::before,.tk.t1,.hb,.h-live i{animation:none}}
@@ -508,7 +509,7 @@ input::-webkit-calendar-picker-indicator{display:none!important}
 </div></section>
 <section class="hero"><div class="wrap">
   <div class="h-copy">
-    <span class="h-live"><i></i><span>Live now · <b id="hLiveN">fresh</b> events to book</span></span>
+    <span class="h-live"><i></i><span id="hLive">Live now · fresh events to book</span></span>
     <h1>Feel the moment, <span>live it</span> with the people around you</h1>
     <p>Concerts, runs, workshops and meetups in <b id="heroCity">your city</b>. Book in a tap, get your QR pass instantly, or create your own event in minutes.</p>
     <form class="hsearch" id="hForm"><svg class="ic hs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="hq" placeholder="Search concerts, runs, comedy…" aria-label="Search events"><button class="btn">Search</button></form>
@@ -1287,7 +1288,7 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 <script src="/js/app7.js?v=20261213o"></script>
 <script src="/js/app9.js?v=20261213o"></script>
 <script src="/js/app8.js?v=20261213o"></script>
-<script src="/js/app10.js?v=20261216d"></script>
+<script src="/js/app10.js?v=20261216e"></script>
 <script src="/js/app6.js?v=20261213o"></script>
 </body>
 </html>

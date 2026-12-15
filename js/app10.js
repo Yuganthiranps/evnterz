@@ -367,7 +367,7 @@ function heroTickets(list){
   const src=[...pick,...ph].slice(0,3);
   const cities=new Set(events.filter(e=>!isPast(e)&&e.mode!=='online').map(e=>e.city).filter(Boolean));
   $('hsEv').textContent=events.filter(e=>!isPast(e)).length;$('hsCity').textContent=Math.max(cities.size,1);
-  const n=events.filter(e=>!isPast(e)).length;$('hLiveN').textContent=n||'new';
+  const n=events.filter(e=>!isPast(e)).length;$('hLive').innerHTML=n?`Live now · <b>${n}</b> ${n===1?'event':'events'} to book`:'Live now · fresh events to book';
   const key=src.map(e=>e.id).join();if(key===heroKey)return;heroKey=key;
   const order=[src[1],src[2],src[0]].filter(Boolean);
   $('fan').innerHTML=order.map(e=>tkHtml(e,src.indexOf(e))).join('')+
