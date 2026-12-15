@@ -1,4 +1,4 @@
-// send-email: sends the queued emails in public.email_outbox (welcome, event submitted/approved/rejected, host reminder/open).
+// send-email: sends the queued emails in public.email_outbox (welcome, event submitted/approved/rejected, host reminder/open, hackathons).
 // Called by the database (x-mailer-secret header, value kept in Vault) or by an admin from the dashboard.
 // Sending needs the RESEND_API_KEY secret; until it is set, emails stay queued and nothing is lost.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -99,6 +99,31 @@ function render(kind: string, d: Record<string, any>) {
           p("Create your event in a few minutes: add a poster, date, venue and tickets, and our team reviews it, usually within 24 hours. Once it's approved, share the link and watch the seats fill.") +
           p("Concerts, runs, workshops, meetups: we can't wait to see what you bring to your city."),
           "Create my event", `${SITE}/#host`, "You're getting this because you asked to be reminded when hosting opens on Evnterz."),
+      };
+    case "organiser_approved":
+      return {
+        subject: "You're an approved hackathon organiser on Evnterz ✅",
+        html: layout("You can now post hackathons on Evnterz.", `Welcome aboard, ${d.name || "organiser"}! 🧑‍💻`,
+          p(`Your application${d.college ? " for <b>" + esc(d.college) + "</b>" : ""} is <b>approved</b>. You can now post hackathons on Evnterz, even before public event posting opens on 1 January 2027.`) +
+          p("Add your themes, prizes, team size and deadlines. Students register as teams, and you can shortlist them from your dashboard."),
+          "Post a hackathon", `${SITE}/hackathons`, "You're getting this because you applied to be a hackathon organiser on Evnterz."),
+      };
+    case "organiser_rejected":
+      return {
+        subject: "About your hackathon organiser application",
+        html: layout("We couldn't approve your application yet.", "We couldn't approve your application yet",
+          p(`Thanks for applying, ${esc(d.name || "there")}. We weren't able to approve your hackathon organiser application this time.`) +
+          (d.note ? `<div style="margin:0 0 14px;padding:14px 16px;background:#f6f3ff;border-radius:12px;font-size:15px;line-height:1.6;color:#1f1633"><b>Reason:</b> ${esc(d.note)}</div>` : "") +
+          p("You can update your details and apply again from the Hackathons page."),
+          "Update my application", `${SITE}/hackathons`, "You're getting this because you applied to be a hackathon organiser on Evnterz."),
+      };
+    case "hackathon_registered":
+      return {
+        subject: `Team "${d.team}" is registered for ${d.title} 🚀`,
+        html: layout("Your team registration is confirmed.", "Your team is in! 🚀",
+          p(`Hi ${esc(d.name || "there")}, team <b>${esc(d.team)}</b> (${esc(d.size)} ${d.size == 1 ? "member" : "members"}) is registered for <b>${esc(d.title)}</b>${d.starts_at ? " on " + esc(when(d.starts_at)) : ""}.`) +
+          p("The organisers will review registrations and may shortlist teams. You can see your status and edit your team on the event page."),
+          "View hackathon", ev, "You're getting this because you registered a team on Evnterz."),
       };
   }
   return null;

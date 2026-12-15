@@ -1,6 +1,6 @@
 // Serves index.html for public pages with page-specific title, description, canonical URL,
 // social preview tags and schema.org data, so search engines and link previews see real content.
-// Routes (see vercel.json): /e/:id, /city/:slug, /privacy, /terms
+// Routes (see vercel.json): /e/:id, /city/:slug, /privacy, /terms, /hackathons
 const fs = require('fs');
 const path = require('path');
 const { SITE, COUNTRY, esc, clip, slug, rest, headBlock } = require('./_seo');
@@ -88,6 +88,7 @@ async function cityPage(html, s) {
 
 const LEGAL = {
   privacy: ['Privacy policy | Evnterz by Intecalic Groups', 'How Evnterz by Intecalic Groups collects, uses and protects your personal data when you browse, book and host events.'],
+  hackathons: ['College hackathons · Register your team | Evnterz', 'Find college hackathons across India, register your team in minutes, or post your own hackathon as an approved college organiser on Evnterz.'],
   terms: ['Terms and conditions | Evnterz by Intecalic Groups', 'The terms for using Evnterz by Intecalic Groups to discover, book and host events, including tickets, refunds and organiser responsibilities.']
 };
 

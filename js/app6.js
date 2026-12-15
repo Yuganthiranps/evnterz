@@ -1,8 +1,8 @@
 /* ---------- routing & UI ---------- */
-const VIEWS=['discover','login','signup','host','mine','event','admin','privacy','terms'];
+const VIEWS=['discover','login','signup','host','mine','event','admin','privacy','terms','hackathons'];
 /* Public pages live on real paths (/, /e/<id>, /city/<slug>, /privacy, /terms) so search engines can index them;
    private app views (login, host, mine, admin) stay on hash URLs. Old #event-<id> links are upgraded in place. */
-const PATH_VIEWS={privacy:'/privacy',terms:'/terms'};
+const PATH_VIEWS={privacy:'/privacy',terms:'/terms',hackathons:'/hackathons'};
 function go(path){if(location.pathname+location.hash!==path)history.pushState(null,'',path);route()}
 function syncCityUrl(){const p=location.pathname;if(location.hash||!(p==='/'||p.startsWith('/city/')))return;const want=city?'/city/'+slug(city):'/';if(p!==want)history.replaceState(null,'',want);route()}
 function pathRoute(){
@@ -12,7 +12,7 @@ function pathRoute(){
   if(h==='discover'){history.replaceState(null,'','/'+location.search);return 'discover'}
   if(h){if(p!=='/')history.replaceState(null,'','/#'+h);return h}
   if(m=p.match(/^\/e\/([^/]+)$/))return 'event-'+decodeURIComponent(m[1]);
-  if(p==='/privacy'||p==='/terms')return p.slice(1);
+  if(p==='/privacy'||p==='/terms'||p==='/hackathons')return p.slice(1);
   if(m=p.match(/^\/city\/([^/]+)$/)){const n=cityFromSlug(m[1]);if(n&&n!==city){city=n;store.set('eventra_city',n);render()}return 'discover'}
   return 'discover';
 }
@@ -25,9 +25,11 @@ function route(){
   if((v==='login'||v==='signup')&&user)v='mine';
   VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   closeDrawer();$('xMenu').classList.add('hide');
-  if(v==='admin'&&!(isAdmin||events.some(e=>e.host_id===user?.id))){if(user)toast('The dashboard is for admins and event hosts.');v='discover';history.replaceState(null,'','/');VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v))}
+  if(v==='admin'&&!(isAdmin||(typeof isOrganiser!=='undefined'&&isOrganiser)||events.some(e=>e.host_id===user?.id)||mineAll.some(e=>e.host_id===user?.id))){if(user)toast('The dashboard is for admins and event hosts.');v='discover';history.replaceState(null,'','/');VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v))}
   if(v==='admin')openAdmin();else stopCam();
   if(v==='host')preview();
+  if(v==='hackathons'&&typeof drawHackathons==='function')drawHackathons();
+  if(typeof hostHackMode==='function'&&v==='host')hostHackMode();
   if(v==='login'||v==='signup')drawProviders();
   if(v==='host'&&typeof hostButtons==='function')hostButtons();
   gate(v);
@@ -37,6 +39,7 @@ function pageMeta(v){
   if(v==='privacy')return setMeta('Privacy policy | Evnterz by Intecalic Groups','How Evnterz by Intecalic Groups collects, uses and protects your personal data when you browse, book and host events.','/privacy');
   if(v==='terms')return setMeta('Terms and conditions | Evnterz by Intecalic Groups','The terms for using Evnterz by Intecalic Groups to discover, book and host events, including tickets, refunds and organiser responsibilities.','/terms');
   if(v==='discover'&&city&&location.pathname.startsWith('/city/'))return setMeta('Events in '+city+' · Concerts, runs, workshops & meetups | Evnterz','Discover upcoming events in '+city+': concerts, runs, comedy, workshops, tech meetups and free RSVP events. Book tickets in a tap on Evnterz.','/city/'+slug(city));
+  if(v==='hackathons')return setMeta('College hackathons · Register your team | Evnterz','Find college hackathons across India, register your team in minutes, or post your own hackathon as an approved college organiser on Evnterz.','/hackathons');
   setMeta();
 }
 function openDrawer(){$('drawer').classList.add('open');$('scrim').classList.remove('hide')}
@@ -78,7 +81,7 @@ init();
 
 /* Beta: event posting opens 1 Jan 2027 (admins and edits of existing events still allowed) */
 const HOST_OPEN=Date.parse('2027-01-01T00:00:00+05:30');
-function hostingLocked(){return Date.now()<HOST_OPEN&&!isAdmin&&!(typeof editingId!=='undefined'&&editingId)}
+function hostingLocked(){return Date.now()<HOST_OPEN&&!isAdmin&&!(typeof isOrganiser!=='undefined'&&isOrganiser)&&!(typeof editingId!=='undefined'&&editingId)}
 function showBeta(){
   const d=Math.ceil((HOST_OPEN-Date.now())/864e5);
   $('bpCount').textContent=d>1?d+' days to go':d===1?'Opens tomorrow':'Opening now';
@@ -86,7 +89,7 @@ function showBeta(){
   try{localStorage.setItem('evz_beta_seen',String(Date.now()))}catch(e){}
 }
 function closeBeta(){$('betaModal').classList.add('hide')}
-$('bpX').onclick=closeBeta;$('bpExplore').onclick=()=>{closeBeta();go('/')};
+$('bpX').onclick=closeBeta;$('bpHack').onclick=()=>{closeBeta();go('/hackathons');setTimeout(()=>$('hkOrg').scrollIntoView({behavior:'smooth'}),200)};$('bpExplore').onclick=()=>{closeBeta();go('/')};
 $('betaModal').onclick=e=>{if(e.target.id==='betaModal')closeBeta()};
 $('bpForm').onsubmit=async ev=>{
   ev.preventDefault();const email=$('bpEmail').value.trim().toLowerCase();

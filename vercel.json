@@ -37,6 +37,10 @@
       "destination": "/api/page?t=city&id=:slug"
     },
     {
+      "source": "/hackathons",
+      "destination": "/api/page?t=hackathons"
+    },
+    {
       "source": "/privacy",
       "destination": "/api/page?t=privacy"
     },

@@ -130,6 +130,44 @@ tr:hover td{background:#faf8ff}
 #launch .lfoot a{color:var(--mute);text-decoration:none;margin-left:16px}#launch .lfoot a:hover{color:var(--vio)}
 @media(max-width:860px){#launch .lmain{grid-template-columns:1fr;padding-top:4px}#launch .lart{display:none}}
 @media(max-width:480px){#launch .lcd{grid-template-columns:repeat(4,1fr);gap:8px}#launch .lcd div{border-radius:14px;padding:10px 2px 8px}#launch form{flex-direction:column;border-radius:20px}#launch form .btn{width:100%}#launch .lfoot a{margin:0 14px 0 0}#launch .lart{max-width:260px}}
+
+/* hackathons + profile */
+.hk-tab{text-decoration:none}
+.bp-hk{margin-top:6px;opacity:.85;font-size:13px!important}
+.hk-hero{background:radial-gradient(900px 400px at 85% -10%,#c084fc55,transparent),linear-gradient(135deg,#1e1038,#4c1d95 55%,#7c3aed);color:#fff;padding:64px 0 54px;position:relative;overflow:hidden}
+.hk-hero::after{content:"</>";position:absolute;right:4%;bottom:-40px;font:800 220px/1 ui-monospace,Menlo,monospace;color:#ffffff10;pointer-events:none}
+.hk-kicker{display:inline-block;background:#facc15;color:#1f1633;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+.hk-hero h1{font-size:clamp(36px,6vw,64px);margin:16px 0 10px;letter-spacing:-.03em;color:#fff}
+.hk-hero p{max-width:620px;font-size:18px;line-height:1.6;opacity:.9;margin:0}
+.hk-ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.hk-w{background:#fff!important;color:var(--vio2)!important}.hk-o{background:transparent!important;border:1.5px solid #ffffff99!important;color:#fff!important}
+.hk-stats{display:flex;gap:34px;flex-wrap:wrap;margin-top:34px}.hk-stats b{display:block;font-size:26px}.hk-stats span{font-size:13px;opacity:.8}
+.hk-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:40px 0}
+.hk-how>div{border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--soft)}
+.hk-how i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--grad);color:#fff;font-style:normal;font-weight:700;margin-bottom:10px}
+.hk-how b{display:block;margin-bottom:4px}.hk-how span{color:var(--mute);font-size:14px}
+.hk-org{border-radius:24px;border:1px solid var(--line);padding:clamp(20px,4vw,36px);background:linear-gradient(180deg,#fff,#faf7ff)}
+.hk-org h2{margin:0 0 6px}.hk-org>p{color:var(--mute);margin:0 0 18px}
+.hk-st{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:14px;background:var(--lav);margin-bottom:16px}
+.hk-st.ok{background:#ecfdf5}.hk-st.no{background:#fff1f2}
+.hk-empty{border:1.5px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--mute);grid-column:1/-1}
+.hkbox{border:1.5px solid #ddd6fe;border-radius:16px;padding:14px 16px;margin:6px 0 14px;background:#faf7ff}
+.hkbox legend{font-weight:700;color:var(--vio2);padding:0 6px}.hkbox-note{font-size:13px;color:var(--mute);margin:0 0 8px}
+.hkp .hk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.hkp .hk-grid div{background:var(--soft);border-radius:12px;padding:10px 12px}.hkp .hk-grid span{display:block;font-size:12px;color:var(--mute)}
+.hk-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hk-chips span{background:var(--lav);color:var(--vio2);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+.pd label small,.co h4 small{font-weight:400;color:var(--mute)}
+.pd .phone{display:flex;gap:6px}.pd .phone select{flex:none;width:110px}
+.pd-step{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--vio)}
+.pd-out{background:none;border:0;color:var(--mute);font:500 13px Figtree,sans-serif;margin:12px auto 0;display:block;cursor:pointer;text-decoration:underline}
+#pdModal{z-index:120}
+.hr-mem{display:grid;gap:8px;margin-bottom:8px}.hr-mem .m{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center}
+.hr-mem .m button{border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer;width:32px}
+.hstat{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--lav);color:var(--vio2);white-space:nowrap}
+.hstat.shortlisted,.hstat.approved{background:#ecfdf5;color:#047857}.hstat.rejected,.hstat.cancelled{background:#fff1f2;color:#be123c}.hstat.waitlisted,.hstat.pending{background:#fef3c7;color:#92400e}
+.orgc{border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px;margin-bottom:10px}
+.orgc .meta{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.hr-mem .m{grid-template-columns:1fr}.hk-hero::after{display:none}}
 </style>
 </head>
 <body>
@@ -219,6 +257,7 @@ header{position:sticky;top:0;z-index:40;background:#fff;box-shadow:0 1px 0 var(-
       <button class="tab on" data-tab="events"><svg class="ic" viewBox="0 0 24 24"><path d="m3 21 5-14 9 9z"/><path d="M14 4v2M19 9h2M17 5l1-1"/></svg>Events</button>
       <button class="tab" data-tab="activities"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4z"/></svg>Activities</button>
       <button class="tab" data-tab="rsvp"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>RSVP</button>
+      <a class="tab hk-tab" href="/hackathons"><svg class="ic" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></svg>Hackathons</a>
     </div>
     <div class="sublinks">
       <button id="newBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg>What's new</button>
@@ -232,6 +271,8 @@ header{position:sticky;top:0;z-index:40;background:#fff;box-shadow:0 1px 0 var(-
   <b style="font-size:18px;padding:6px 12px 12px" id="dHello">Welcome to Evnterz</b>
   <a href="/">Discover events</a>
   <a href="#host">Create an event</a>
+  <a href="/hackathons">Hackathons</a>
+  <button id="dProfile" class="hide">My profile</button>
   <a href="#mine">My tickets and passes</a>
   <a href="#admin" id="dAdmin" class="hide">Dashboard</a>
   <button id="dCity">Change city</button>
@@ -523,6 +564,15 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
       <label>Capacity<input id="hCap" type="number" min="1" placeholder="200"></label>
     </div>
     <label id="hOnlineRow" class="hide">Online meeting link (only registered guests see it)<input id="hOnline" type="url" placeholder="https://meet.google.com/…"></label>
+    <fieldset class="hkbox hide" id="hHackBox"><legend>Hackathon details</legend>
+      <p class="hkbox-note">Teams register for free on your event page. "Capacity" above is the maximum number of teams.</p>
+      <label>Host college or institution<input id="hkCollege" maxlength="160" placeholder="Anna University, Chennai"></label>
+      <div class="two"><label>Min team size<input id="hkMin" type="number" min="1" max="10" value="2"></label><label>Max team size<input id="hkMax" type="number" min="1" max="10" value="4"></label></div>
+      <div class="two"><label>Prize pool<input id="hkPrize" maxlength="80" placeholder="₹1,00,000 + internships"></label><label>Project submission deadline<input id="hkSubmit" type="datetime-local"></label></div>
+      <label>Tracks or themes (comma separated)<input id="hkTracks" placeholder="AI for good, FinTech, Open innovation"></label>
+      <label>Perks (optional)<input id="hkPerks" maxlength="200" placeholder="Swag, meals, mentors, certificates"></label>
+      <label>Judging criteria (optional)<textarea id="hkJudge" rows="2" placeholder="Innovation, technical depth, design, impact"></textarea></label>
+    </fieldset>
     <label>Tags (comma separated)<input id="hTags" placeholder="startups, networking, ai"></label>
     <label>Poster image URL (optional)<input id="hCover" type="url" placeholder="https://…"></label>
     <label>Description<textarea id="hDesc" rows="5" placeholder="What guests can expect and who should come"></textarea></label>
@@ -547,7 +597,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 
 <!-- MINE -->
 <main id="v-mine" class="hide"><div class="wrap" style="padding-block:40px 70px">
-  <h2 style="font-size:clamp(28px,4vw,40px)">My tickets and passes</h2>
+  <div class="sh" style="flex-wrap:wrap;margin:0"><h2 style="font-size:clamp(28px,4vw,40px)">My tickets and passes</h2><button class="btn ghost sm" type="button" id="editProfileBtn">Edit my profile</button></div>
   <div class="sh" style="margin-top:28px"><h2 style="font-size:20px">Tickets I've booked</h2></div><div class="grid" id="gReg"></div>
   <div class="sh"><h2 style="font-size:20px">Events I'm hosting</h2></div><div class="grid" id="gHost"></div>
   <div class="sh"><h2 style="font-size:20px">Booking history and refunds</h2></div><div class="panel" style="padding:8px" id="gOrders"></div>
@@ -637,6 +687,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
       </div>
       <div class="panel"><h3 id="cdHead">Starts in</h3><div class="cd" id="cd"></div></div>
       <div class="panel"><h3>About this event</h3><p id="eDesc" style="margin:0;white-space:pre-line"></p></div>
+      <div class="panel hide hkp" id="pHack"></div>
       <div class="panel hide" id="pAgenda"><h3>Agenda</h3><ol class="agenda" id="eAgenda"></ol></div>
       <div class="panel hide" id="pSpk"><h3>Speakers</h3><div class="spk" id="eSpk"></div></div>
       <div class="panel hide" id="pElig"><h3>Who can attend</h3><p id="eElig" style="margin:0;white-space:pre-line"></p></div>
@@ -678,6 +729,26 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 .legal .blank{background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 6px;font-weight:600;font-size:14px}
 .legal .swap{display:flex;gap:10px;margin-top:34px;flex-wrap:wrap}
 </style>
+<main id="v-hackathons" class="hide">
+  <section class="hk-hero"><div class="wrap">
+    <span class="hk-kicker">For students and college organisers</span>
+    <h1>Hackathons on Evnterz</h1>
+    <p>Find college hackathons near you, register your team in minutes and build something that matters. Organising one? Post it here and manage every team registration in one place.</p>
+    <div class="hk-ctas"><button class="btn hk-w" type="button" id="hkBrowse">Browse hackathons</button><button class="btn hk-o" type="button" id="hkOrgBtn">Organise a hackathon</button></div>
+    <div class="hk-stats"><div><b id="hkCount">0</b><span>Upcoming hackathons</span></div><div><b>Teams</b><span>Register together</span></div><div><b>Free</b><span>For college organisers</span></div></div>
+  </div></section>
+  <div class="wrap" style="padding-block:40px 70px">
+    <div class="sh" id="hkList"><div><h2>Upcoming hackathons</h2><p>Register your team before the slots fill up</p></div></div>
+    <div class="grid" id="hkGrid"></div>
+    <div class="hk-how">
+      <div><i>1</i><b>Find a hackathon</b><span>Pick a theme, check the prizes, team size and dates.</span></div>
+      <div><i>2</i><b>Register your team</b><span>Add your teammates and your idea. You get a confirmation email.</span></div>
+      <div><i>3</i><b>Build and win</b><span>Organisers shortlist teams and you see your status on the event page.</span></div>
+    </div>
+    <section class="hk-org" id="hkOrg"></section>
+  </div>
+</main>
+
 <main id="v-privacy" class="hide"><article class="wrap legal">
   <h1>Privacy policy</h1>
   <p class="eff">Effective 10 December 2026 · Evnterz by Intecalic Groups</p>
@@ -900,7 +971,7 @@ video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
     <div class="arrows" style="flex-wrap:wrap"><a class="btn" href="#host" style="text-decoration:none">Add event</a><button class="btn ghost" id="importBtn">Import sample events</button></div></div>
   <div class="stats" id="aStats"></div>
   <div class="tabs atabs" id="aTabs">
-    <button class="tab on" data-at="overview" id="overviewTab">Overview</button><button class="tab" data-at="approvals" id="approvalsTab">Approvals</button><button class="tab" data-at="events">Events</button><button class="tab" data-at="guests">Guests and passes</button><button class="tab" data-at="users" id="usersTab">Users</button><button class="tab" data-at="checkin">Check-in</button><button class="tab" data-at="analytics">Sales analyser</button><button class="tab" data-at="launch" id="launchTab">Launch list</button>
+    <button class="tab on" data-at="overview" id="overviewTab">Overview</button><button class="tab" data-at="approvals" id="approvalsTab">Approvals</button><button class="tab" data-at="events">Events</button><button class="tab" data-at="guests">Guests and passes</button><button class="tab" data-at="users" id="usersTab">Users</button><button class="tab" data-at="checkin">Check-in</button><button class="tab" data-at="analytics">Sales analyser</button><button class="tab" data-at="launch" id="launchTab">Launch list</button><button class="tab" data-at="hackathons" id="hackTab">Hackathons <span class="cnt hide" id="hackBadge"></span></button>
   </div>
   <div class="apane" id="aPane"></div>
   <div class="msg" id="aMsg"></div>
@@ -952,6 +1023,7 @@ video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
   <form class="bp-form" id="bpForm"><input id="bpEmail" type="email" placeholder="Your email" autocomplete="email" required aria-label="Your email"><button class="btn" type="submit">Remind me</button></form>
   <div class="bp-msg" id="bpMsg" role="status"></div>
   <button class="bp-link" id="bpExplore" type="button">Explore events now →</button>
+  <button class="bp-link bp-hk" id="bpHack" type="button">College hackathon organiser? Get early access →</button>
 </div></div>
 <div class="modal hide" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="wcTitle"><div class="co wc" style="width:min(460px,100%);text-align:center">
   <button class="mx" id="wcX" aria-label="Close">×</button>
@@ -961,6 +1033,41 @@ video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
   <ul class="wc-list"><li>🎟️ Book in a tap; your QR pass lives on your phone</li><li>📍 Pick your city to see what's on near you</li><li>✨ Have an idea? Host your own event</li></ul>
   <p class="wc-note">We've sent a welcome note to your inbox too.</p>
   <div class="wc-btns"><button class="btn" id="wcExplore" type="button">Explore events</button><button class="btn ghost" id="wcHost" type="button">Host an event</button></div>
+</div></div>
+<div class="modal hide" id="pdModal" role="dialog" aria-modal="true" aria-labelledby="pdTitle"><div class="co" style="width:min(520px,100%)">
+  <button class="mx hide" id="pdX" aria-label="Close">×</button>
+  <div class="pd-step">Step 2 of 2 · Your details</div>
+  <h3 id="pdTitle" style="font-size:22px;margin:4px 34px 4px 0">Complete your profile</h3>
+  <p style="color:var(--mute);margin:0 0 14px;font-size:14px">Hosts use your mobile number for event updates and entry. Only you, the organisers of events you book and Evnterz admins can see these details.</p>
+  <form id="pdForm" class="pd">
+    <label>Full name<input id="pdName" required maxlength="80" autocomplete="name"></label>
+    <label>Mobile number<div class="phone"><select id="pdCc" aria-label="Country code"><option value="+91">🇮🇳 +91</option><option value="+1">🇺🇸 +1</option><option value="+971">🇦🇪 +971</option><option value="+65">🇸🇬 +65</option><option value="+60">🇲🇾 +60</option><option value="+66">🇹🇭 +66</option><option value="+44">🇬🇧 +44</option><option value="+61">🇦🇺 +61</option><option value="+49">🇩🇪 +49</option><option value="+33">🇫🇷 +33</option></select><input id="pdPhone" required inputmode="tel" autocomplete="tel-national" placeholder="98765 43210" maxlength="16"></div></label>
+    <div class="two"><label>City<input id="pdCity" list="allCities" maxlength="60" placeholder="Chennai"></label><label>Date of birth <small>(optional)</small><input id="pdDob" type="date"></label></div>
+    <div class="two"><label>Gender <small>(optional)</small><select id="pdGender"><option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Other</option></select></label>
+      <label>I am a<select id="pdOcc"><option value="">Choose one</option><option>Student</option><option>Working professional</option><option>Event organiser</option><option>College event organiser</option><option>Other</option></select></label></div>
+    <label>College or company <small>(optional)</small><input id="pdCollege" maxlength="120" placeholder="Anna University"></label>
+    <button class="btn" style="width:100%" id="pdSave">Save and continue</button>
+    <div class="msg" id="pdMsg"></div>
+    <button type="button" class="pd-out" id="pdOut">Not you? Log out</button>
+  </form>
+</div></div>
+<div class="modal hide" id="hrModal" role="dialog" aria-modal="true" aria-labelledby="hrTitle"><div class="co" style="width:min(580px,100%)">
+  <button class="mx" id="hrX" aria-label="Close">×</button>
+  <div class="cohead"><small id="hrEv"></small><h3 id="hrTitle">Register your team</h3></div>
+  <form id="hrForm" class="pd">
+    <div class="two"><label>Team name<input id="hrTeam" required maxlength="60" placeholder="Code Crusaders"></label><label>Track<select id="hrTrack"></select></label></div>
+    <h4 style="margin:6px 0 2px">Team leader (you)</h4>
+    <div class="two"><label>Full name<input id="hrLead" required maxlength="80"></label><label>Mobile number<input id="hrPhone" required inputmode="tel" placeholder="+91 98765 43210"></label></div>
+    <div class="two"><label>College<input id="hrCollege" maxlength="160"></label><label>Year of study<select id="hrYear"><option value="">Choose</option><option>1st year</option><option>2nd year</option><option>3rd year</option><option>4th year</option><option>5th year</option><option>Postgraduate</option><option>Graduated</option></select></label></div>
+    <h4 style="margin:6px 0 2px">Teammates <small id="hrSize"></small></h4>
+    <div id="hrMembers" class="hr-mem"></div>
+    <button type="button" class="btn ghost sm" id="hrAdd">+ Add teammate</button>
+    <label>Your idea <small>(optional)</small><textarea id="hrIdea" rows="3" maxlength="2000" placeholder="What problem will you solve?"></textarea></label>
+    <label>GitHub or portfolio <small>(optional)</small><input id="hrGit" type="url" placeholder="https://github.com/…"></label>
+    <button class="btn" style="width:100%" id="hrSave">Register team</button>
+    <div class="msg" id="hrMsg"></div>
+    <button type="button" class="pd-out hide" id="hrCancel">Withdraw my team</button>
+  </form>
 </div></div>
 <div class="modal hide" id="pwModal" role="dialog" aria-modal="true" aria-labelledby="pwTitle"><div class="co" style="width:min(420px,100%)">
   <button class="mx" id="pwX" aria-label="Close">×</button>
@@ -1013,7 +1120,7 @@ footer{background:#faf8ff;border-top:1px solid var(--line);padding:34px 0;color:
 footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
 footer a{text-decoration:none}footer a:hover{color:var(--vio)}
 </style>
-<footer><div class="wrap"><div><b style="color:var(--ink)">evnterz</b> <span>by Intecalic Groups</span><div style="font-size:13px;margin-top:4px">Pallavaram, Chennai 600043 · <a href="mailto:intecalic@gmail.com">intecalic@gmail.com</a></div><div style="font-size:13px;margin-top:4px">© 2026 Intecalic Groups. All rights reserved.</div></div><span style="margin-left:auto;display:flex;gap:18px;flex-wrap:wrap"><a href="/">Discover</a><a href="#host">Create</a><a href="#mine">My tickets</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></span></div></footer>
+<footer><div class="wrap"><div><b style="color:var(--ink)">evnterz</b> <span>by Intecalic Groups</span><div style="font-size:13px;margin-top:4px">Pallavaram, Chennai 600043 · <a href="mailto:intecalic@gmail.com">intecalic@gmail.com</a></div><div style="font-size:13px;margin-top:4px">© 2026 Intecalic Groups. All rights reserved.</div></div><span style="margin-left:auto;display:flex;gap:18px;flex-wrap:wrap"><a href="/">Discover</a><a href="#host">Create</a><a href="/hackathons">Hackathons</a><a href="#mine">My tickets</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></span></div></footer>
 <button class="totop hide" id="toTop" aria-label="Back to top"><svg class="ic" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <div class="toast hide" id="toast" role="status"></div>
 
@@ -1054,16 +1161,17 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="/js/firebase-config.js?v=20261213n"></script>
-<script src="/js/captcha.js?v=20261213n"></script>
-<script src="/js/app1.js?v=20261213n"></script>
-<script src="/js/app2.js?v=20261213n"></script>
-<script src="/js/app3.js?v=20261213n"></script>
-<script src="/js/app4.js?v=20261213n"></script>
-<script src="/js/app5.js?v=20261213n"></script>
-<script src="/js/app7.js?v=20261213n"></script>
-<script src="/js/app9.js?v=20261213n"></script>
-<script src="/js/app8.js?v=20261213n"></script>
-<script src="/js/app6.js?v=20261213n"></script>
+<script src="/js/firebase-config.js?v=20261213o"></script>
+<script src="/js/captcha.js?v=20261213o"></script>
+<script src="/js/app1.js?v=20261213o"></script>
+<script src="/js/app2.js?v=20261213o"></script>
+<script src="/js/app3.js?v=20261213o"></script>
+<script src="/js/app4.js?v=20261213o"></script>
+<script src="/js/app5.js?v=20261213o"></script>
+<script src="/js/app7.js?v=20261213o"></script>
+<script src="/js/app9.js?v=20261213o"></script>
+<script src="/js/app8.js?v=20261213o"></script>
+<script src="/js/app10.js?v=20261213o"></script>
+<script src="/js/app6.js?v=20261213o"></script>
 </body>
 </html>
