@@ -382,7 +382,7 @@ function heroTickets(list){
 const BOOK_EMOJI={Music:'🎵',Comedy:'😂',Sports:'🏃',Workshops:'🛠️',Tech:'💻',Startups:'🚀',Networking:'🤝','Food & Drink':'🍽️',Arts:'🎨'};
 function drawBookTiles(){
   const box=$('bookTiles');if(!box)return;const list=events.filter(e=>!isPast(e));
-  const cats=CATS.filter(c=>c!=='Hackathon'),cnt=n=>n?n+(n===1?' event':' events'):'No events yet';
+  const cats=['College Culturals',...CATS.filter(c=>c!=='Hackathon'&&c!=='College Culturals')],cnt=n=>n?n+(n===1?' event':' events'):'No events yet';
   const ic=p=>`<span class="bt-ic"><svg viewBox="0 0 24 24">${p}</svg></span>`;
   box.innerHTML=`<button class="bt all ${cat==='All'?'on':''}" data-c="All">${ic('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')}<div>All events<small>${cnt(list.length)}</small></div></button>`+
     cats.map(c=>`<button class="bt ${cat===c?'on':''}" data-c="${esc(c)}">${ic(CAT_IC[c]||'')}<div>${esc(c)}<small>${cnt(list.filter(e=>e.category===c).length)}</small></div></button>`).join('');
