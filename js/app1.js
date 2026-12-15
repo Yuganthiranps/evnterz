@@ -145,7 +145,7 @@ function render(){
   $('allP').textContent=[tab!=='events'?{activities:'Activities',rsvp:'Free RSVP events'}[tab]:'',cat!=='All'?cat:''].filter(Boolean).join(' · ')||'Everything happening soon';
   $('grid').innerHTML=inCity.length?inCity.map(card).join(''):`<div class="empty">No matching events in ${esc(city||'this view')} yet.<br><br><button class="btn ghost" id="allCitiesBtn">Show all cities</button> <a class="btn" href="#host" style="text-decoration:none;display:inline-block">Create one</a></div>`;
   $('cats').querySelectorAll('.cat').forEach(b=>{b.classList.toggle('on',b.dataset.c===cat);const n=list.filter(e=>e.category===b.dataset.c).length;b.querySelector('small').textContent=n?n+(n===1?' event':' events'):'Be the first to host'});
-  if(!$('fan').childElementCount)$('fan').innerHTML=list.slice(0,3).map(e=>poster(e)).join('');
+  if(typeof heroTickets==='function')heroTickets(list);else if(!$('fan').childElementCount)$('fan').innerHTML=list.slice(0,3).map(e=>poster(e)).join('');
   if(user){
     const uniq=a=>[...new Map(a.map(e=>[e.id,e])).values()];
     const mine=uniq(mineAll.filter(e=>e.host_id===user.id)),rg=uniq(mineAll.filter(e=>regs.has(e.id))).sort((a,b)=>isPast(a)-isPast(b)||a.starts_at.localeCompare(b.starts_at));
@@ -157,7 +157,7 @@ function render(){
 function buildStatic(){
   $('xMenu').innerHTML=['All',...CATS].map(c=>`<button data-c="${esc(c)}">${c==='All'?'All events':esc(c)}</button>`).join('');
   $('cats').innerHTML=CATS.map(c=>`<button class="cat" data-c="${esc(c)}"><svg class="ic" viewBox="0 0 24 24">${CAT_IC[c]}</svg>${esc(c)}<small data-n="${esc(c)}">Explore</small></button>`).join('');
-  $('quick').innerHTML=['Music','Comedy','Sports','Workshops','Tech'].map(c=>`<button class="qp" data-c="${c}">${c}</button>`).join('');
+  $('quick').innerHTML=[['Music','🎵'],['Comedy','😂'],['Sports','🏃'],['Workshops','🛠️'],['Tech','💻']].map(([c,i])=>`<button class="qp" data-c="${c}"><span aria-hidden="true">${i}</span>${c}</button>`).join('')+'<a class="qp" href="/hackathons"><span aria-hidden="true">🧑‍💻</span>Hackathons</a>';
   $('hCat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
   const all=[...new Set(Object.values(COUNTRIES).flatMap(c=>[...c.pop,...c.other]))].sort();
   $('allCities').innerHTML=all.map(c=>`<option value="${esc(c)}">`).join('');

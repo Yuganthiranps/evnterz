@@ -345,3 +345,33 @@ loadLaunchList=async function(){
     (rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Email</th><th>City</th><th>Joined</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.email)}</td><td>${esc(r.city||'—')}</td><td>${esc(hkWhen(r.created_at))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No sign-ups yet.</div>'));
   const b=$('jaCsv');if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText('email,city,joined\n'+rows.map(r=>[r.email,r.city||'',r.created_at].join(',')).join('\n'));toast('Copied '+rows.length+' emails.')}catch(x){toast('Could not copy here.')}};
 };
+
+/* ---------- hero: ticket stack ---------- */
+let heroKey='';
+function tkQr(seed){let h=hsh(String(seed)),cells='';const n=9;
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){const finder=(r<3&&c<3)||(r<3&&c>5)||(r>5&&c<3);
+    h=(h*1103515245+12345)>>>0;if(finder?!(r%2===1&&c%2===1&&(r===1||r===7)&&(c===1||c===7)):(h>>>16)%2)cells+=`<rect x="${c}" y="${r}" width="1" height="1"/>`}
+  return `<svg class="tk-qr" viewBox="-0.5 -0.5 10 10" fill="#1f1633" shape-rendering="crispEdges">${cells}</svg>`}
+function tkHtml(e,i){
+  const h=hsh(e.id||e.title),p=PAL[h%PAL.length],d=new Date(e.starts_at);
+  const img=e.cover_url&&/^https:\/\//.test(e.cover_url)?`<img src="${esc(e.cover_url)}" alt="" loading="lazy" onerror="this.remove()">`:'';
+  const bl=[0,1,2].map(k=>{const s=60+(h>>>(k*3))%120;return `<span class="bl" style="width:${s}px;height:${s}px;left:${(h>>>(k*5))%80}%;top:${(h>>>(k*4+2))%70}%"></span>`}).join('');
+  const price=e.price_inr>0?'₹'+Number(e.price_inr).toLocaleString('en-IN'):'Free';
+  const where=(e.mode==='online')?'Online':e.city||'—';
+  return `<div class="tk t${i+1}"><div class="tk-art ${p[2]?'lt':''}" style="--p:linear-gradient(${150+h%60}deg,${p[0]},${p[1]})">${bl}<span class="k">${esc((e.category||'Event').toUpperCase())}</span><span class="pt">${esc(e.title)}</span>${img}</div>
+    <div class="tk-tear"></div><div class="tk-stub"><div><small>Date</small><b>${esc(d.toLocaleDateString('en-IN',{day:'numeric',month:'short'}))}</b></div><div><small>Price</small><b>${esc(price)}</b></div>${tkQr(e.id||e.title)}<div class="tk-admit">ADMIT ONE · ${esc(where)}</div></div></div>`;
+}
+function heroTickets(list){
+  const real=(list||[]).filter(e=>!isPast(e)&&!SAMPLE.includes(e)),pick=[...real.filter(e=>e.featured),...real.filter(e=>!e.featured)];
+  const wk=d=>new Date(Date.now()+d*864e5).toISOString(),ph=[{id:'ph-music',title:'Your next big night out',category:'Music',starts_at:wk(9),price_inr:0,city:city||'Your city'},{id:'ph-hack',title:'Build it in 24 hours',category:'Hackathon',starts_at:wk(16),price_inr:0,city:city||'Your city'},{id:'ph-run',title:'Sunrise run with your crew',category:'Sports',starts_at:wk(5),price_inr:0,city:city||'Your city'}];
+  const src=[...pick,...ph].slice(0,3);
+  const cities=new Set(events.filter(e=>!isPast(e)&&e.mode!=='online').map(e=>e.city).filter(Boolean));
+  $('hsEv').textContent=events.filter(e=>!isPast(e)).length;$('hsCity').textContent=Math.max(cities.size,1);
+  const n=events.filter(e=>!isPast(e)).length;$('hLiveN').textContent=n||'new';
+  const key=src.map(e=>e.id).join();if(key===heroKey)return;heroKey=key;
+  const order=[src[1],src[2],src[0]].filter(Boolean);
+  $('fan').innerHTML=order.map(e=>tkHtml(e,src.indexOf(e))).join('')+
+    `<div class="hb hb1"><em>✅</em><div>Booked! 2 passes<small>QR pass sent to your phone</small></div></div>
+     <div class="hb hb2"><em>⚡</em><div>Instant entry<small>Scan at the door</small></div></div>
+     <div class="hb hb3"><em>🔥</em><div>Selling fast<small>Grab your seat</small></div></div>`;
+}
