@@ -371,7 +371,7 @@ function heroTickets(list){
   const key=src.map(e=>e.id).join();if(key===heroKey)return;heroKey=key;
   const order=[src[1],src[2],src[0]].filter(Boolean);
   $('fan').innerHTML=order.map(e=>tkHtml(e,src.indexOf(e))).join('')+
-    `<div class="hb hb1"><em>✅</em><div>Booked! 2 passes<small>QR pass sent to your phone</small></div></div>
-     <div class="hb hb2"><em>⚡</em><div>Instant entry<small>Scan at the door</small></div></div>
-     <div class="hb hb3"><em>🔥</em><div>Selling fast<small>Grab your seat</small></div></div>`;
+    `<div class="hbg hbg1"><em>✅</em><div>Booked! 2 passes<small>QR pass sent to your phone</small></div></div>
+     <div class="hbg hbg2"><em>⚡</em><div>Instant entry<small>Scan at the door</small></div></div>
+     <div class="hbg hbg3"><em>🔥</em><div>Selling fast<small>Grab your seat</small></div></div>`;
 }
