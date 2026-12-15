@@ -25,6 +25,7 @@ function route(){
   if((v==='login'||v==='signup')&&user)v='mine';
   VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   closeDrawer();$('xMenu').classList.add('hide');
+  {const hk=document.querySelector('.hk-tab');if(hk)hk.classList.toggle('on',v==='hackathons');document.querySelectorAll('.tab[data-tab]').forEach(x=>x.classList.toggle('on',v!=='hackathons'&&x.dataset.tab===tab))}
   if(v==='admin'&&!(isAdmin||(typeof isOrganiser!=='undefined'&&isOrganiser)||events.some(e=>e.host_id===user?.id)||mineAll.some(e=>e.host_id===user?.id))){if(user)toast('The dashboard is for admins and event hosts.');v='discover';history.replaceState(null,'','/');VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v))}
   if(v==='admin')openAdmin();else stopCam();
   if(v==='host')preview();
