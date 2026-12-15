@@ -170,15 +170,16 @@ tr:hover td{background:#faf8ff}
 @media(max-width:600px){.hr-mem .m{grid-template-columns:1fr}.hk-hero::after{display:none}}
 
 /* homepage slider */
-.slw{padding:18px 0 0}
-.sl{position:relative;border-radius:26px;overflow:hidden;color:#fff;touch-action:pan-y}
+.slw{padding:0}
+.slw>.wrap{max-width:none;padding:0}
+.sl{position:relative;border-radius:0;overflow:hidden;color:#fff;touch-action:pan-y}
 .sl-track{display:flex;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.sl-s{flex:0 0 100%;min-height:270px;display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:20px;padding:clamp(24px,4vw,44px) clamp(24px,5vw,60px) 48px;position:relative;overflow:hidden}
+.sl-s{flex:0 0 100%;min-height:clamp(320px,42vw,440px);display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:20px;padding:clamp(32px,5vw,60px) max(calc((100vw - 1280px)/2 + 3vw),max(3vw,16px),64px) 56px;position:relative;overflow:hidden}
 .sl-s.s1{background:radial-gradient(600px 300px at 90% 10%,#c084fc66,transparent),linear-gradient(120deg,#1e1038,#4c1d95 60%,#7c3aed)}
 .sl-s.s2{background:radial-gradient(600px 300px at 90% 10%,#5eead466,transparent),linear-gradient(120deg,#0f172a,#1e3a8a 55%,#0d9488)}
 .sl-s.s3{background:radial-gradient(600px 300px at 90% 10%,#fde04766,transparent),linear-gradient(120deg,#4a044e,#9d174d 55%,#f97316)}
 .sl-k{display:inline-block;background:#facc15;color:#1f1633;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
-.sl-c h2{font-size:clamp(24px,3.4vw,38px);line-height:1.12;margin:12px 0 8px;color:#fff;letter-spacing:-.02em}
+.sl-c h2{font-size:clamp(26px,4vw,48px);line-height:1.12;margin:12px 0 8px;color:#fff;letter-spacing:-.02em}
 .sl-c p{margin:0;max-width:540px;opacity:.9;font-size:16px;line-height:1.55}
 .sl-b{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .sl-w{background:#fff!important;color:#1f1633!important;text-decoration:none}.sl-o{background:transparent!important;border:1.5px solid #ffffffa0!important;color:#fff!important;text-decoration:none}
@@ -186,14 +187,14 @@ tr:hover td{background:#faf8ff}
 .sl-f input{border:0;background:none;flex:1;min-width:0;padding:8px 14px;font:inherit;color:#1f1633;outline:none}.sl-f .btn{padding:10px 18px}
 .sl-m{font-size:14px;margin-top:8px;min-height:18px}
 .sl-art{display:grid;justify-items:center;gap:8px;text-align:center}
-.sl-art span{font:800 clamp(56px,8vw,96px)/1 ui-monospace,Menlo,monospace;color:#ffffffd0;letter-spacing:-.04em}
+.sl-art span{font:800 clamp(56px,9vw,120px)/1 ui-monospace,Menlo,monospace;color:#ffffffd0;letter-spacing:-.04em}
 .sl-art i{font-style:normal;font-size:13px;font-weight:600;background:#ffffff1f;border:1px solid #ffffff33;border-radius:999px;padding:5px 12px}
 .sl-n{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:#ffffff2e;color:#fff;font-size:24px;cursor:pointer;backdrop-filter:blur(4px)}
-.sl-n:hover{background:#ffffff4d}.sl-n.prev{left:12px}.sl-n.next{right:12px}
+.sl-n:hover{background:#ffffff4d}.sl-n.prev{left:16px}.sl-n.next{right:16px}
 .sl-dots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}
 .sl-dots button{width:8px;height:8px;border-radius:999px;border:0;background:#ffffff70;cursor:pointer;padding:0;transition:width .3s}
 .sl-dots button[aria-selected=true]{width:26px;background:#fff}
-@media(max-width:720px){.sl-s{grid-template-columns:1fr;min-height:300px;padding-bottom:52px}.sl-art{display:none}.sl-n{display:none}}
+@media(max-width:720px){.sl-s{grid-template-columns:1fr;min-height:320px;padding:32px 20px 56px}.sl-art{display:none}.sl-n{display:none}}
 @media(prefers-reduced-motion:reduce){.sl-track{transition:none}}
 .prelaunch .slw{display:none}
 </style>
@@ -1226,7 +1227,7 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 <script src="/js/app7.js?v=20261213o"></script>
 <script src="/js/app9.js?v=20261213o"></script>
 <script src="/js/app8.js?v=20261213o"></script>
-<script src="/js/app10.js?v=20261216b"></script>
+<script src="/js/app10.js?v=20261216c"></script>
 <script src="/js/app6.js?v=20261213o"></script>
 </body>
 </html>
