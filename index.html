@@ -376,6 +376,51 @@ tr:hover td{background:#faf8ff}
 .ap-feat li{display:flex;gap:8px;align-items:flex-start}.ap-feat li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#6d28d9;margin-top:7px}
 .ap-steps{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px;color:var(--ink)}
 .ap-note{font-size:13px;color:var(--mute);margin:12px 0 0}
+
+/* ===== mobile app layout ===== */
+.tabbar{display:none}
+@media(max-width:760px){
+  html{-webkit-tap-highlight-color:transparent}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  header .citybtn #cityLbl{max-width:96px}
+  header a.btn[href="#host"],header a[href="#login"].btn,.sublinks{display:none!important}
+  header .sub .wrap{padding-block:6px}
+  header .tabs{background:none;padding:0;gap:6px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+  header .tabs::-webkit-scrollbar{display:none}
+  header .tab{min-height:34px;padding:6px 14px;border:1px solid var(--line);flex:none}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fffffff2;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:#6b6280;font:600 11px Figtree,sans-serif;text-decoration:none;padding:4px 0;cursor:pointer}
+  .tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tabbar .on{color:#5b21b6}
+  .tabbar .on svg{stroke-width:2.2}
+  .tabbar .tb-create{align-self:center;justify-self:center;width:50px;height:50px;border-radius:16px;background:#1f1a3d;color:#fff;justify-content:center;margin-top:-22px;box-shadow:0 10px 24px #1f1a3d55}
+  .tabbar .tb-create svg{width:26px;height:26px;stroke-width:2.4}
+  footer{display:none}
+  /* slider: compact card */
+  .sl-s{min-height:300px!important;padding:26px 20px 52px!important}
+  .sl-c h2{font-size:26px!important}
+  .sl-c p{font-size:14px}
+  /* categories: swipeable row */
+  .ba{padding:22px 0 4px!important}
+  .ba-h{margin-bottom:12px}
+  .ba-h h2{font-size:21px!important}.ba-h p{font-size:13px!important}
+  .ba-acts{width:100%}.ba-acts .ba-all{flex:1;padding:10px}
+  .ba-tiles{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px!important;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+  .ba-tiles::-webkit-scrollbar{display:none}
+  .bt{flex:none!important;flex-direction:column!important;align-items:flex-start!important;width:118px;scroll-snap-align:start;padding:12px!important}
+  .bt div{font-size:14px}
+  /* event lists */
+  .sec .sh h2{font-size:21px}
+  .grid{grid-template-columns:1fr 1fr!important;gap:12px!important}
+  /* pop-ups as bottom sheets */
+  .modal{place-items:end center!important;padding:0!important}
+  .modal>.co,.modal>.pass,.modal>.bp,.modal>div:first-child{width:100%!important;max-width:100%!important;border-radius:22px 22px 0 0!important;max-height:92vh!important;animation:sheet .28s cubic-bezier(.2,.8,.2,1)}
+  .modal>.co{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+  @keyframes sheet{from{transform:translateY(40px);opacity:.4}}
+  .toast,#toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:380px){.grid{grid-template-columns:1fr!important}}
+.in-app #appBtn,.in-app .sublinks [id="appBtn"]{display:none!important}
 </style>
 </head>
 <body>
@@ -1320,6 +1365,13 @@ video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
     <button type="button" class="pd-out hide" id="hrCancel">Withdraw my team</button>
   </form>
 </div></div>
+<nav class="tabbar" id="tabbar" aria-label="App navigation">
+  <a href="/" data-tb="discover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+  <a href="/hackathons" data-tb="hackathons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></svg><span>Hackathons</span></a>
+  <a href="#host" data-tb="host" class="tb-create" aria-label="Create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+  <a href="#mine" data-tb="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v12" stroke-dasharray="2 2"/></svg><span>Tickets</span></a>
+  <button type="button" data-tb="account" id="tbAcc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Account</span></button>
+</nav>
 <div class="modal hide" id="appModal" role="dialog" aria-modal="true" aria-labelledby="apTitle"><div class="co" style="width:min(440px,100%)">
   <button class="mx" id="apX" aria-label="Close">×</button>
   <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><img src="/icon-192.png" alt="" width="56" height="56" style="border-radius:14px"><div><h3 id="apTitle" style="font-size:20px;margin:0">Evnterz app</h3><span style="color:var(--mute);font-size:14px">by Intecalic Groups</span></div></div>
@@ -1428,7 +1480,7 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 <script src="/js/app7.js?v=20261213o"></script>
 <script src="/js/app9.js?v=20261213o"></script>
 <script src="/js/app8.js?v=20261213o"></script>
-<script src="/js/app10.js?v=20261216q"></script>
+<script src="/js/app10.js?v=20261216r"></script>
 <script src="/js/app6.js?v=20261213o"></script>
 </body>
 </html>

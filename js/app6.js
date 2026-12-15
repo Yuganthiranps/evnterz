@@ -34,6 +34,7 @@ function route(){
   if(v==='login'||v==='signup')drawProviders();
   if(v==='host'&&typeof hostButtons==='function')hostButtons();
   gate(v);
+  if(typeof syncTabbar==='function')syncTabbar(v);
   if(v==='event'){if(curId!==evId)scrollTo(0,0);showEvent(evId)}else{leaveEvent();scrollTo(0,0);pageMeta(v)}
 }
 function pageMeta(v){
@@ -48,7 +49,7 @@ function closeDrawer(){$('drawer').classList.remove('open');$('scrim').classList
 $('menuBtn').onclick=openDrawer;$('scrim').onclick=closeDrawer;
 $('xBtn').onclick=e=>{e.stopPropagation();const m=$('xMenu');m.classList.toggle('hide');$('xBtn').setAttribute('aria-expanded',!m.classList.contains('hide'))};
 $('newBtn').onclick=()=>toast('New: QR event passes, door check-in, 3D tickets and free RSVP events.');
-$('appBtn').onclick=()=>toast('The Evnterz app is coming soon. Add this site to your home screen meanwhile.');
+$('appBtn').onclick=()=>{if(typeof openAppModal==='function')openAppModal()};
 function goAll(){if(location.hash||location.pathname.startsWith('/e/')||PATH_VIEWS[location.pathname.slice(1)])go(city?'/city/'+slug(city):'/');setTimeout(()=>$('allSec').scrollIntoView({behavior:RM?'auto':'smooth'}),60)}
 document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('.tab[data-tab]').forEach(x=>x.classList.toggle('on',x===b));render();goAll()});
 $('prevF').onclick=()=>$('feat').scrollBy({left:-480,behavior:'smooth'});$('nextF').onclick=()=>$('feat').scrollBy({left:480,behavior:'smooth'});

@@ -507,3 +507,10 @@ $('appBtn').onclick=openAppModal;
 $('apX').onclick=()=>$('appModal').classList.add('hide');
 $('appModal').onclick=e=>{if(e.target.id==='appModal')$('appModal').classList.add('hide')};
 if(isStandalone())document.documentElement.classList.add('in-app');
+
+/* ---------- mobile app tab bar ---------- */
+function syncTabbar(v){
+  const key=v==='event'||v==='discover'?'discover':v==='login'||v==='signup'||v==='admin'?'account':v;
+  document.querySelectorAll('#tabbar [data-tb]').forEach(a=>a.classList.toggle('on',a.dataset.tb===key));
+}
+$('tbAcc').onclick=()=>{if(user)openDrawer();else location.hash='login'};
