@@ -486,3 +486,24 @@ openAdmin=async function(){
   return _openAdmin.apply(this,arguments);
 };
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+
+/* ---------- install as an app ---------- */
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+window.addEventListener('appinstalled',()=>{installEvt=null;$('appModal').classList.add('hide');toast('Evnterz is installed. Find it on your home screen.')});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function openAppModal(){
+  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1),android=/android/i.test(ua);
+  let html;
+  if(isStandalone())html='<p style="margin:0">You are already using the Evnterz app.</p>';
+  else if(installEvt)html='<button class="btn" type="button" id="apInstall" style="width:100%">Install Evnterz</button><p class="ap-note">Free. Takes a second, and uses almost no storage.</p>';
+  else if(ios)html='<ol class="ap-steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button at the bottom of the screen.</li><li>Choose <b>Add to Home Screen</b>, then tap <b>Add</b>.</li></ol><p class="ap-note">Evnterz then opens from your home screen like any other app.</p>';
+  else if(android)html='<ol class="ap-steps"><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu at the top right.</li><li>Choose <b>Install app</b> (or <b>Add to Home screen</b>).</li></ol>';
+  else html='<ol class="ap-steps"><li>In Chrome or Edge, click the <b>install</b> icon at the right end of the address bar.</li><li>Or open the browser menu and choose <b>Install Evnterz</b>.</li></ol><p class="ap-note">On your phone, open evnterz.intecalic.in and tap Get app.</p>';
+  $('apBody').innerHTML=html;$('appModal').classList.remove('hide');
+  const b=$('apInstall');if(b)b.onclick=async()=>{installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;if(r.outcome==='accepted')$('appModal').classList.add('hide');else openAppModal()};
+}
+$('appBtn').onclick=openAppModal;
+$('apX').onclick=()=>$('appModal').classList.add('hide');
+$('appModal').onclick=e=>{if(e.target.id==='appModal')$('appModal').classList.add('hide')};
+if(isStandalone())document.documentElement.classList.add('in-app');

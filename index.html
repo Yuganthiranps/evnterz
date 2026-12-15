@@ -33,6 +33,9 @@ var h=location.hash.slice(1),p=location.pathname;if(Date.now()<LAUNCH_AT&&!windo
 <meta name="author" content="Intecalic Groups">
 <meta name="application-name" content="Evnterz">
 <meta name="apple-mobile-web-app-title" content="Evnterz">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#7c3aed">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -368,6 +371,11 @@ tr:hover td{background:#faf8ff}
 .offbar.off{background:#fffbeb;border-color:#fcd34d}.offbar.off .dot{background:#d97706}
 .offbar div{flex:1;display:grid;gap:2px;font-size:14px}.offbar span{color:var(--ink)}.offbar small{color:var(--mute);font-size:12px}
 .offbar .btn{flex:none}
+
+.ap-feat{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:8px;font-size:14px}
+.ap-feat li{display:flex;gap:8px;align-items:flex-start}.ap-feat li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#6d28d9;margin-top:7px}
+.ap-steps{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px;color:var(--ink)}
+.ap-note{font-size:13px;color:var(--mute);margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -1312,6 +1320,12 @@ video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
     <button type="button" class="pd-out hide" id="hrCancel">Withdraw my team</button>
   </form>
 </div></div>
+<div class="modal hide" id="appModal" role="dialog" aria-modal="true" aria-labelledby="apTitle"><div class="co" style="width:min(440px,100%)">
+  <button class="mx" id="apX" aria-label="Close">×</button>
+  <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><img src="/icon-192.png" alt="" width="56" height="56" style="border-radius:14px"><div><h3 id="apTitle" style="font-size:20px;margin:0">Evnterz app</h3><span style="color:var(--mute);font-size:14px">by Intecalic Groups</span></div></div>
+  <ul class="ap-feat"><li>Your QR passes, even without internet</li><li>Booking tracker for every event</li><li>Offline door check-in for organisers</li><li>Opens full screen from your home screen</li></ul>
+  <div id="apBody"></div>
+</div></div>
 <div class="modal hide" id="pwModal" role="dialog" aria-modal="true" aria-labelledby="pwTitle"><div class="co" style="width:min(420px,100%)">
   <button class="mx" id="pwX" aria-label="Close">×</button>
   <h3 id="pwTitle" style="font-size:22px;margin:0 34px 6px 0">Set a new password</h3>
@@ -1414,7 +1428,7 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 <script src="/js/app7.js?v=20261213o"></script>
 <script src="/js/app9.js?v=20261213o"></script>
 <script src="/js/app8.js?v=20261213o"></script>
-<script src="/js/app10.js?v=20261216p"></script>
+<script src="/js/app10.js?v=20261216q"></script>
 <script src="/js/app6.js?v=20261213o"></script>
 </body>
 </html>
