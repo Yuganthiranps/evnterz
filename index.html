@@ -361,6 +361,13 @@ tr:hover td{background:#faf8ff}
 .sl-s.s3{background-image:linear-gradient(90deg,#22132ef5 0%,#22132ee0 42%,#22132e80 72%,#22132e50 100%),url("https://images.pexels.com/photos/1708936/pexels-photo-1708936.jpeg?auto=compress&cs=tinysrgb&w=1600&h=900&fit=crop")!important}
 .sl-s::before,.sl-s::after{display:none}
 @media(max-width:720px){.sl-s.s0,.sl-s.s1,.sl-s.s2,.sl-s.s3{background-position:65% center!important}}
+
+/* offline check-in bar */
+.offbar{display:flex;gap:12px;align-items:flex-start;border:1px solid #e7e3ef;border-radius:12px;padding:12px 14px;margin-bottom:14px;background:#fff}
+.offbar .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#16a34a;margin-top:6px}
+.offbar.off{background:#fffbeb;border-color:#fcd34d}.offbar.off .dot{background:#d97706}
+.offbar div{flex:1;display:grid;gap:2px;font-size:14px}.offbar span{color:var(--ink)}.offbar small{color:var(--mute);font-size:12px}
+.offbar .btn{flex:none}
 </style>
 </head>
 <body>
@@ -1407,7 +1414,7 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 <script src="/js/app7.js?v=20261213o"></script>
 <script src="/js/app9.js?v=20261213o"></script>
 <script src="/js/app8.js?v=20261213o"></script>
-<script src="/js/app10.js?v=20261216o"></script>
+<script src="/js/app10.js?v=20261216p"></script>
 <script src="/js/app6.js?v=20261213o"></script>
 </body>
 </html>

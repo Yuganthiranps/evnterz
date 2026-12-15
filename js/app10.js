@@ -413,3 +413,76 @@ render=function(){
   const g=$('gReg');if(!g||!user)return;
   [...g.children].forEach(w=>{const c=w.querySelector('.card');if(!c||w.querySelector('.trk'))return;const e=findEvent(c.dataset.id)||mineAll.find(x=>String(x.id)===c.dataset.id);if(e)c.insertAdjacentHTML('afterend',trackerHtml(e))});
 };
+
+/* ---------- offline door check-in ---------- */
+const OFF_G='evz_offline_guests',OFF_Q='evz_checkin_queue';
+const offGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const offSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function saveOfflineGuests(){
+  if(!aData?.guests?.length)return;
+  offSet(OFF_G,{at:Date.now(),list:aData.guests.map(g=>({pass_code:g.pass_code,guest:g.guest,email:g.email,event_id:g.event_id,event_title:g.event_title,checked_in_at:g.checked_in_at}))});
+}
+function offlineStatusHtml(){
+  const q=offGet(OFF_Q,[]),c=offGet(OFF_G,null),on=navigator.onLine;
+  const when=c?new Date(c.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+  return `<div class="offbar ${on?'on':'off'}"><span class="dot"></span><div><b>${on?'Online':'Offline mode'}</b><span>${on?(q.length?`${q.length} offline ${q.length===1?'scan is':'scans are'} syncing now…`:'Scans save straight to the server.'):'No connection. Keep scanning: every check-in is saved on this device and syncs automatically when you are back online.'}</span><small>${c?`Guest list saved for offline use: ${c.list.length} passes · ${esc(when)}`:'Guest list not saved yet.'}${q.length?` · ${q.length} waiting to sync`:''}</small></div>${on?'<button class="btn ghost sm" type="button" id="offSave">Save guest list</button>':''}</div>`;
+}
+function drawOfflineBar(){
+  const pane=$('aPane');if(!pane||aTab!=='checkin')return;
+  pane.querySelector('.offbar')?.remove();pane.insertAdjacentHTML('afterbegin',offlineStatusHtml());
+  const b=$('offSave');if(b)b.onclick=async()=>{b.disabled=true;try{aData.guests=await api.guests()||aData.guests;saveOfflineGuests();toast('Guest list saved on this device.')}catch(e){toast('Could not refresh the guest list.')}drawOfflineBar()};
+}
+const _drawAdmin2=drawAdmin;
+drawAdmin=function(){_drawAdmin2.apply(this,arguments);if(aTab==='checkin'){saveOfflineGuests();drawOfflineBar()}};
+function offlineCheckIn(code){
+  const c=offGet(OFF_G,null),q=offGet(OFF_Q,[]);
+  const g=c?.list.find(x=>x.pass_code===code);
+  if(!g)return{ok:false,msg:c?'Pass not found in the saved guest list':'Offline and no guest list saved on this device'};
+  const queued=q.find(x=>x.code===code);
+  if(g.checked_in_at||queued)return{ok:false,msg:'Already checked in',guest:g.guest,event:g.event_title,at:g.checked_in_at||queued.at};
+  const at=new Date().toISOString();q.push({code,at});offSet(OFF_Q,q);g.checked_in_at=at;offSet(OFF_G,c);
+  return{ok:true,offline:true,guest:g.guest,event:g.event_title,at};
+}
+const _apiCheckIn=api.checkIn.bind(api);
+api.checkIn=async function(code){
+  if(!navigator.onLine)return offlineCheckIn(code);
+  const r=await _apiCheckIn(code);
+  if(!r.ok&&/fetch|network|load failed|timeout/i.test(r.msg||''))return offlineCheckIn(code);
+  if(r.ok){const c=offGet(OFF_G,null);const g=c?.list.find(x=>x.pass_code===code);if(g){g.checked_in_at=r.at||new Date().toISOString();offSet(OFF_G,c)}}
+  return r;
+};
+const _doCheckIn=doCheckIn;
+doCheckIn=async function(raw){
+  await _doCheckIn(raw);
+  const box=$('ciRes');if(box&&box.classList.contains('good')&&!navigator.onLine)box.insertAdjacentHTML('beforeend','<span>Saved on this device · will sync when online</span>');
+  drawOfflineBar();
+};
+let syncing=false;
+async function syncCheckins(){
+  if(syncing||!navigator.onLine||!live||!user)return;
+  let q=offGet(OFF_Q,[]);if(!q.length)return;
+  syncing=true;let done=0;
+  for(const item of [...q]){
+    const r=await _apiCheckIn(item.code);
+    if(r.ok||/already/i.test(r.msg||'')){q=q.filter(x=>x.code!==item.code);offSet(OFF_Q,q);done++}
+    else if(/fetch|network|load failed|timeout/i.test(r.msg||''))break;
+    else{q=q.filter(x=>x.code!==item.code);offSet(OFF_Q,q)}
+  }
+  syncing=false;
+  if(done){toast(`${done} offline ${done===1?'check-in':'check-ins'} synced.`);if(aTab==='checkin'&&!$('v-admin').classList.contains('hide')){try{aData.guests=await api.guests();saveOfflineGuests()}catch(e){}}}
+  drawOfflineBar();
+}
+window.addEventListener('online',()=>{drawOfflineBar();syncCheckins()});
+window.addEventListener('offline',drawOfflineBar);
+setInterval(syncCheckins,30000);setTimeout(syncCheckins,4000);
+/* admin opened with no connection: use the saved guest list */
+const _openAdmin=openAdmin;
+openAdmin=async function(){
+  if(!navigator.onLine){
+    const c=offGet(OFF_G,null);
+    $('aTitle').textContent='Door check-in (offline)';$('aSub').textContent='No connection. Using the guest list saved on this device.';
+    aData={events:[],guests:c?.list||[],users:[]};aTab='checkin';_drawAdmin2();drawOfflineBar();return;
+  }
+  return _openAdmin.apply(this,arguments);
+};
+if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
