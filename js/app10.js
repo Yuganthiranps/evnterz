@@ -375,3 +375,16 @@ function heroTickets(list){
      <div class="hbg hbg2"><em>⚡</em><div>Instant entry<small>Scan at the door</small></div></div>
      <div class="hbg hbg3"><em>🔥</em><div>Selling fast<small>Grab your seat</small></div></div>`;
 }
+
+/* ---------- book / apply section ---------- */
+const BOOK_EMOJI={Music:'🎵',Comedy:'😂',Sports:'🏃',Workshops:'🛠️',Tech:'💻',Startups:'🚀',Networking:'🤝','Food & Drink':'🍽️',Arts:'🎨'};
+function drawBookTiles(){
+  const box=$('bookTiles');if(!box)return;const list=events.filter(e=>!isPast(e));
+  const cats=CATS.filter(c=>c!=='Hackathon');
+  box.innerHTML=`<button class="bt all ${cat==='All'?'on':''}" data-c="All"><em>✨</em>All events<small>${list.length} ${list.length===1?'event':'events'}</small></button>`+
+    cats.map(c=>{const n=list.filter(e=>e.category===c).length;return `<button class="bt ${cat===c?'on':''}" data-c="${esc(c)}"><em>${BOOK_EMOJI[c]||'🎟️'}</em>${esc(c)}<small>${n?n+(n===1?' event':' events'):'Coming soon'}</small></button>`}).join('');
+}
+const _render=render;
+render=function(){_render.apply(this,arguments);drawBookTiles()};
+if($('baJobs'))$('baJobs').onclick=()=>{const t=$('slTrack');if(t){const d=$('slDots').children[1];if(d)d.click();$('sl').scrollIntoView({behavior:RM?'auto':'smooth'});setTimeout(()=>$('jobEmail').focus(),500)}};
+if($('baOrg'))$('baOrg').addEventListener('click',()=>setTimeout(()=>{const o=$('hkOrg');if(o)o.scrollIntoView({behavior:RM?'auto':'smooth'})},250));
