@@ -38,6 +38,7 @@ var h=location.hash.slice(1),p=location.pathname;if(Date.now()<LAUNCH_AT&&!windo
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://images.pexels.com">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://kmxzzfgtukywvtrnjrei.supabase.co" crossorigin>
@@ -351,6 +352,15 @@ tr:hover td{background:#faf8ff}
 .trk li.done::before{background:#6d28d9;border-color:#6d28d9}
 .trk li.done::after{background:#6d28d9}
 .trk li small{display:block;font-weight:400;color:var(--mute);font-size:10px;margin-top:2px}
+
+/* slider photos (Pexels, free licence) */
+.sl-s{background-size:cover!important;background-position:center!important}
+.sl-s.s0{background-image:linear-gradient(90deg,#12152bf5 0%,#12152be0 42%,#12152b80 72%,#12152b55 100%),url("https://images.pexels.com/photos/3319726/pexels-photo-3319726.jpeg?auto=compress&cs=tinysrgb&w=1600&h=900&fit=crop")!important}
+.sl-s.s1{background-image:linear-gradient(90deg,#1a1535f5 0%,#1a1535e0 42%,#1a153580 72%,#1a153550 100%),url("https://images.pexels.com/photos/6609460/pexels-photo-6609460.jpeg?auto=compress&cs=tinysrgb&w=1600&h=900&fit=crop")!important}
+.sl-s.s2{background-image:linear-gradient(90deg,#0f1d30f5 0%,#0f1d30e0 42%,#0f1d3080 72%,#0f1d3050 100%),url("https://images.pexels.com/photos/5336951/pexels-photo-5336951.jpeg?auto=compress&cs=tinysrgb&w=1600&h=900&fit=crop")!important}
+.sl-s.s3{background-image:linear-gradient(90deg,#22132ef5 0%,#22132ee0 42%,#22132e80 72%,#22132e50 100%),url("https://images.pexels.com/photos/1708936/pexels-photo-1708936.jpeg?auto=compress&cs=tinysrgb&w=1600&h=900&fit=crop")!important}
+.sl-s::before,.sl-s::after{display:none}
+@media(max-width:720px){.sl-s.s0,.sl-s.s1,.sl-s.s2,.sl-s.s3{background-position:65% center!important}}
 </style>
 </head>
 <body>
@@ -1397,7 +1407,7 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 <script src="/js/app7.js?v=20261213o"></script>
 <script src="/js/app9.js?v=20261213o"></script>
 <script src="/js/app8.js?v=20261213o"></script>
-<script src="/js/app10.js?v=20261216n"></script>
+<script src="/js/app10.js?v=20261216o"></script>
 <script src="/js/app6.js?v=20261213o"></script>
 </body>
 </html>
