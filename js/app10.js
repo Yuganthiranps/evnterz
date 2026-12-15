@@ -53,7 +53,7 @@ $('pdForm').onsubmit=async e=>{
   b.disabled=false;
   if(error)return msg('pdMsg',error.message);
   myDetails={...(myDetails||{}),full_name:$('pdName').value.trim(),phone,city:$('pdCity').value.trim(),college:$('pdCollege').value.trim()};
-  closeDetails();toast(pdRequired?'Profile saved. You are all set! 🎉':'Profile updated.');
+  closeDetails();toast(pdRequired?'Profile saved.':'Profile updated.');
 };
 $('pdX').onclick=()=>{if(!pdRequired)closeDetails()};
 $('pdModal').onclick=e=>{if(e.target.id==='pdModal'&&!pdRequired)closeDetails()};
@@ -81,16 +81,16 @@ function drawOrg(){
   }
   const st=orgApp?.status;
   if(isAdmin||isOrganiser){
-    box.innerHTML=`<div class="hk-st ok"><span style="font-size:22px">✅</span><div><b>${isAdmin&&!isOrganiser?'You are an admin.':'You are a verified hackathon organiser'+(orgApp?.college?' for '+esc(orgApp.college):'')+'.'}</b><div style="font-size:14px;color:var(--mute)">Post a hackathon, then manage team registrations from your dashboard. New hackathons go live after a quick review.</div></div></div>
+    box.innerHTML=`<div class="hk-st ok"><span style="flex:none;width:10px;height:10px;border-radius:50%;background:#16a34a;margin-top:6px"></span><div><b>${isAdmin&&!isOrganiser?'You are an admin.':'You are a verified hackathon organiser'+(orgApp?.college?' for '+esc(orgApp.college):'')+'.'}</b><div style="font-size:14px;color:var(--mute)">Post a hackathon, then manage team registrations from your dashboard. New hackathons go live after a quick review.</div></div></div>
       <div class="arrows" style="flex-wrap:wrap;gap:8px"><button class="btn" id="hoPost" type="button">Post a hackathon</button><button class="btn ghost" id="hoTeams" type="button">${isAdmin?'Applications and teams':'Team registrations'}</button></div>`;
     $('hoPost').onclick=postHackathon;$('hoTeams').onclick=openHackAdmin;return;
   }
   if(st==='pending'&&!hkEditing){
-    box.innerHTML=intro+`<div class="hk-st"><span style="font-size:22px">⏳</span><div><b>Your application is under review.</b><div style="font-size:14px;color:var(--mute)">Submitted ${esc(hkWhen(orgApp.created_at))} for ${esc(orgApp.college)}. We usually review within 48 hours and will email you the result.</div></div></div><button class="btn ghost" id="hoEdit" type="button">Edit my application</button>`;
+    box.innerHTML=intro+`<div class="hk-st"><span style="flex:none;width:10px;height:10px;border-radius:50%;background:#d97706;margin-top:6px"></span><div><b>Your application is under review.</b><div style="font-size:14px;color:var(--mute)">Submitted ${esc(hkWhen(orgApp.created_at))} for ${esc(orgApp.college)}. We usually review within 48 hours and will email you the result.</div></div></div><button class="btn ghost" id="hoEdit" type="button">Edit my application</button>`;
     $('hoEdit').onclick=()=>{hkEditing=true;drawOrg()};return;
   }
   const a=orgApp||{},d=myDetails||{},m=user.user_metadata||{};
-  box.innerHTML=intro+(st==='rejected'?`<div class="hk-st no"><span style="font-size:22px">⚠️</span><div><b>We couldn't approve your last application.</b>${a.review_note?`<div style="font-size:14px">Reason: ${esc(a.review_note)}</div>`:''}<div style="font-size:14px;color:var(--mute)">Update your details below and apply again.</div></div></div>`:'')+
+  box.innerHTML=intro+(st==='rejected'?`<div class="hk-st no"><span style="flex:none;width:10px;height:10px;border-radius:50%;background:#dc2626;margin-top:6px"></span><div><b>We couldn't approve your last application.</b>${a.review_note?`<div style="font-size:14px">Reason: ${esc(a.review_note)}</div>`:''}<div style="font-size:14px;color:var(--mute)">Update your details below and apply again.</div></div></div>`:'')+
   `<form id="hoForm" class="pd" style="max-width:720px">
     <div class="two"><label>Your full name<input id="hoName" required maxlength="80" value="${esc(a.full_name||d.full_name||m.full_name||m.name||'')}"></label>
       <label>Your role<select id="hoRole"><option>Faculty coordinator</option><option>Student coordinator</option><option>Club or chapter lead</option><option>Head of department</option><option>Placement or innovation cell</option><option>Other</option></select></label></div>
@@ -242,7 +242,7 @@ $('hrForm').onsubmit=async ev=>{
   const {error}=await sb.rpc('register_hackathon',{eid:e.id,p:{team_name:$('hrTeam').value.trim(),leader_name:$('hrLead').value.trim(),leader_phone:phone,college:$('hrCollege').value.trim(),
     year_of_study:$('hrYear').value,members,idea:$('hrIdea').value.trim(),track:$('hrTrack').value,github:git}});
   b.disabled=false;if(error)return msg('hrMsg',error.message);
-  closeTeamForm();toast(wasNew?'Your team is registered! Check your email for the confirmation. 🚀':'Team details saved.');
+  closeTeamForm();toast(wasNew?'Your team is registered. A confirmation email is on its way.':'Team details saved.');
   await refreshSide();drawHackPanel(e);
 };
 $('hrCancel').onclick=async()=>{
@@ -329,7 +329,7 @@ async function loadHackAdmin(){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){m.textContent='Please enter a valid email.';return}
     const b=e.target.querySelector('button');b.disabled=true;
     try{if(live){const {error}=await sb.rpc('join_job_alerts',{p_email:email,p_city:city||null});if(error)throw error}
-      m.textContent="You're on the list. We'll email you when job openings go live. 💼";$('jobEmail').value=''}
+      m.textContent="Thanks. We'll email you when job openings go live.";$('jobEmail').value=''}
     catch(x){m.textContent='Could not save that just now. Please try again.'}
     b.disabled=false;
   };
@@ -380,11 +380,14 @@ function heroTickets(list){
 const BOOK_EMOJI={Music:'🎵',Comedy:'😂',Sports:'🏃',Workshops:'🛠️',Tech:'💻',Startups:'🚀',Networking:'🤝','Food & Drink':'🍽️',Arts:'🎨'};
 function drawBookTiles(){
   const box=$('bookTiles');if(!box)return;const list=events.filter(e=>!isPast(e));
-  const cats=CATS.filter(c=>c!=='Hackathon');
-  box.innerHTML=`<button class="bt all ${cat==='All'?'on':''}" data-c="All"><em>✨</em>All events<small>${list.length} ${list.length===1?'event':'events'}</small></button>`+
-    cats.map(c=>{const n=list.filter(e=>e.category===c).length;return `<button class="bt ${cat===c?'on':''}" data-c="${esc(c)}"><em>${BOOK_EMOJI[c]||'🎟️'}</em>${esc(c)}<small>${n?n+(n===1?' event':' events'):'Coming soon'}</small></button>`}).join('');
+  const cats=CATS.filter(c=>c!=='Hackathon'),cnt=n=>n?n+(n===1?' event':' events'):'No events yet';
+  const ic=p=>`<span class="bt-ic"><svg viewBox="0 0 24 24">${p}</svg></span>`;
+  box.innerHTML=`<button class="bt all ${cat==='All'?'on':''}" data-c="All">${ic('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')}<div>All events<small>${cnt(list.length)}</small></div></button>`+
+    cats.map(c=>`<button class="bt ${cat===c?'on':''}" data-c="${esc(c)}">${ic(CAT_IC[c]||'')}<div>${esc(c)}<small>${cnt(list.filter(e=>e.category===c).length)}</small></div></button>`).join('');
 }
 const _render=render;
 render=function(){_render.apply(this,arguments);drawBookTiles()};
 if($('baJobs'))$('baJobs').onclick=()=>{const t=$('slTrack');if(t){const d=$('slDots').children[1];if(d)d.click();$('sl').scrollIntoView({behavior:RM?'auto':'smooth'});setTimeout(()=>$('jobEmail').focus(),500)}};
 if($('baOrg'))$('baOrg').addEventListener('click',()=>setTimeout(()=>{const o=$('hkOrg');if(o)o.scrollIntoView({behavior:RM?'auto':'smooth'})},250));
+
+if($('baAll'))$('baAll').onclick=()=>{cat='All';render();goAll()};
