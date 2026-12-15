@@ -322,8 +322,10 @@ async function loadHackAdmin(){
   document.addEventListener('visibilitychange',()=>document.hidden?stop():play());
   track.querySelector('[data-sl=org]').addEventListener('click',()=>setTimeout(()=>{const o=$('hkOrg');if(o)o.scrollIntoView({behavior:RM?'auto':'smooth'})},250));
   const d=Math.ceil((Date.parse('2027-01-01T00:00:00+05:30')-Date.now())/864e5);
-  if(d<=0){track.children[2].remove();dots[2].remove();dots.pop();n=2}else $('slDays').textContent=d===1?'Opens tomorrow!':d+' days to go.';
+  if(d<=0){const k=[...track.children].findIndex(x=>x.classList.contains('s3'));if(k>-1){track.children[k].remove();dots[k].remove();dots.splice(k,1);n--}}else $('slDays').textContent=d===1?'Opens tomorrow!':d+' days to go.';
   $('slRemind').onclick=()=>{if(typeof showBeta==='function')showBeta()};
+  track.querySelectorAll('[data-slc]').forEach(b=>b.onclick=()=>{cat=b.dataset.slc;render();goAll()});
+  const t2=$('slTrack2');if(t2)t2.onclick=()=>$('baTrack').click();
   $('jobForm').onsubmit=async e=>{
     e.preventDefault();const email=$('jobEmail').value.trim().toLowerCase(),m=$('jobMsg');
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){m.textContent='Please enter a valid email.';return}
@@ -387,7 +389,7 @@ function drawBookTiles(){
 }
 const _render=render;
 render=function(){_render.apply(this,arguments);drawBookTiles()};
-if($('baJobs'))$('baJobs').onclick=()=>{const t=$('slTrack');if(t){const d=$('slDots').children[1];if(d)d.click();$('sl').scrollIntoView({behavior:RM?'auto':'smooth'});setTimeout(()=>$('jobEmail').focus(),500)}};
+if($('baJobs'))$('baJobs').onclick=()=>{const t=$('slTrack');if(t){const d=$('slDots').children[2];if(d)d.click();$('sl').scrollIntoView({behavior:RM?'auto':'smooth'});setTimeout(()=>$('jobEmail').focus(),500)}};
 if($('baOrg'))$('baOrg').addEventListener('click',()=>setTimeout(()=>{const o=$('hkOrg');if(o)o.scrollIntoView({behavior:RM?'auto':'smooth'})},250));
 
 if($('baAll'))$('baAll').onclick=()=>{cat='All';render();goAll()};
