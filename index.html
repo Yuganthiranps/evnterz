@@ -334,6 +334,23 @@ tr:hover td{background:#faf8ff}
 .hk-hero::after{display:none}
 .hk-kicker{background:none!important;color:#c4b5fd!important;padding:0!important;letter-spacing:.14em}
 .hk-w{color:#1f1a3d!important}
+
+.ba-acts{display:flex;gap:8px;flex-wrap:wrap}
+.ba-pri{background:#1f1a3d!important;color:#fff!important;border-color:#1f1a3d!important}
+.ba-pri:hover{background:#2e2660!important}
+/* booking tracker */
+.trk{background:#fff;border:1px solid #e7e3ef;border-radius:12px;padding:12px 14px}
+.trk-h{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-bottom:10px}
+.trk-h b{color:var(--ink);font-size:12px}
+.trk ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.trk li{position:relative;text-align:center;font-size:11px;color:var(--mute);padding-top:20px}
+.trk li::before{content:"";position:absolute;top:4px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #d8d2e6;z-index:1}
+.trk li::after{content:"";position:absolute;top:9px;left:-50%;width:100%;height:2px;background:#e7e3ef}
+.trk li:first-child::after{display:none}
+.trk li.done{color:var(--ink);font-weight:600}
+.trk li.done::before{background:#6d28d9;border-color:#6d28d9}
+.trk li.done::after{background:#6d28d9}
+.trk li small{display:block;font-weight:400;color:var(--mute);font-size:10px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -588,7 +605,7 @@ input::-webkit-calendar-picker-indicator{display:none!important}
 <section class="ba"><div class="wrap">
   <div class="ba-grid">
     <div class="ba-col">
-      <div class="ba-h"><div><h2>Browse by category</h2><p>Choose a category to see upcoming events you can book.</p></div><button type="button" class="ba-all" id="baAll">View all events</button></div>
+      <div class="ba-h"><div><h2>College cultural bookings</h2><p>Book passes for college fests, concerts and workshops, and track every booking in one place.</p></div><div class="ba-acts"><button type="button" class="ba-all" id="baTrack">Track my bookings</button><button type="button" class="ba-all ba-pri" id="baAll">View all events</button></div></div>
       <div class="ba-tiles" id="bookTiles"></div>
     </div>
   </div>
@@ -1374,7 +1391,7 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 <script src="/js/app7.js?v=20261213o"></script>
 <script src="/js/app9.js?v=20261213o"></script>
 <script src="/js/app8.js?v=20261213o"></script>
-<script src="/js/app10.js?v=20261216k"></script>
+<script src="/js/app10.js?v=20261216l"></script>
 <script src="/js/app6.js?v=20261213o"></script>
 </body>
 </html>

@@ -391,3 +391,23 @@ if($('baJobs'))$('baJobs').onclick=()=>{const t=$('slTrack');if(t){const d=$('sl
 if($('baOrg'))$('baOrg').addEventListener('click',()=>setTimeout(()=>{const o=$('hkOrg');if(o)o.scrollIntoView({behavior:RM?'auto':'smooth'})},250));
 
 if($('baAll'))$('baAll').onclick=()=>{cat='All';render();goAll()};
+
+/* ---------- college cultural bookings: tracking ---------- */
+if($('baTrack'))$('baTrack').onclick=()=>{if(!user){try{sessionStorage.setItem('after','mine')}catch(e){}location.hash='login';return}location.hash='mine'};
+const BOOK_EMOJI2=null;
+function trackerHtml(e){
+  const r=regs.get(e.id);if(!r)return '';
+  const order=(typeof myOrders!=='undefined'?myOrders:[]).find(o=>o.event_id===e.id&&o.status!=='pending');
+  const d=x=>x?new Date(x).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
+  const cancelled=order&&/cancel|refund/.test(order.status);
+  const past=new Date(e.starts_at)<Date.now(),inn=!!r.checked_in_at;
+  const steps=[['Booked',d(r.created_at),true],['Pass ready',order&&order.status==='paid'?'Paid':'Free entry',!cancelled],['Event day',d(e.starts_at),past||inn],['Checked in',inn?d(r.checked_in_at):'At the door',inn]];
+  const status=cancelled?'Cancelled':inn?'Attended':past?'Event over':'Upcoming';
+  return `<div class="trk"><div class="trk-h"><span>Booking status</span><b>${status}</b></div><ol>${steps.map(([t,sub,ok])=>`<li class="${ok?'done':''}">${t}<small>${esc(sub)}</small></li>`).join('')}</ol></div>`;
+}
+const _render2=render;
+render=function(){
+  _render2.apply(this,arguments);
+  const g=$('gReg');if(!g||!user)return;
+  [...g.children].forEach(w=>{const c=w.querySelector('.card');if(!c||w.querySelector('.trk'))return;const e=findEvent(c.dataset.id)||mineAll.find(x=>String(x.id)===c.dataset.id);if(e)c.insertAdjacentHTML('afterend',trackerHtml(e))});
+};
