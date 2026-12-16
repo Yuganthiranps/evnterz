@@ -525,7 +525,7 @@ if(/EvnterzApp\//.test(navigator.userAgent))document.documentElement.classList.a
 /* auth screens: view marker for mobile layout, step state */
 (function(){
   const _st=syncTabbar;
-  syncTabbar=function(v){document.body.dataset.view=v;return _st(v)};
+  syncTabbar=function(v){const m=document.querySelector('main[id^="v-"]:not(.hide)');document.body.dataset.view=m?m.id.slice(2):'';return _st(v)};
   function watch(stepId,boxSel,steps){
     const st=document.getElementById(stepId);if(!st)return;
     const box=st.closest('.box');
