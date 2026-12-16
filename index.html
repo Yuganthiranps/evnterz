@@ -781,6 +781,30 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 .trust{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;color:var(--mute);margin-top:14px}
 .trust svg{width:16px;height:16px;stroke:#16a34a;fill:none;stroke-width:2.2}
 
+
+/* app welcome (first launch) */
+.ob{position:fixed;inset:0;z-index:300;background:#1f1a3d;color:#fff;display:flex;flex-direction:column;overflow:hidden}
+.ob.hide{display:none}
+.ob-top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 20px 0}
+.ob-brand{display:flex;align-items:center;gap:10px;font:800 21px/1 Figtree,sans-serif;letter-spacing:-.02em}
+.ob-brand svg{width:36px;height:36px}.ob-brand small{display:block;font:500 11px Figtree,sans-serif;opacity:.75;margin-top:3px;letter-spacing:0}
+.ob-skip{border:0;background:#ffffff1f;color:#fff;font:600 14px Figtree,sans-serif;padding:8px 16px;border-radius:999px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ob-track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.ob-track::-webkit-scrollbar{display:none}
+.ob-s{flex:0 0 100%;scroll-snap-align:start;background-size:cover;background-position:center top;display:flex;align-items:flex-end}
+.ob-c{padding:0 24px 18px;max-width:560px}
+.ob-k{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#c4b5fd}
+.ob-c h2{color:#fff;font-size:clamp(30px,8vw,40px);line-height:1.1;letter-spacing:-.025em;margin:10px 0 10px}
+.ob-c p{margin:0;color:#d9d4f2;font-size:16px;line-height:1.55}
+.ob-foot{padding:10px 24px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-width:560px;width:100%}
+.ob-dots{display:flex;gap:6px;margin-bottom:10px}
+.ob-dots i{width:8px;height:8px;border-radius:8px;background:#ffffff40;transition:width .25s,background .25s}
+.ob-dots i.on{width:26px;background:#fff}
+.ob-go{border:0;border-radius:14px;min-height:54px;font:700 16px Figtree,sans-serif;background:#fff;color:#1f1a3d;cursor:pointer}
+.ob-li{border:1.5px solid #ffffff4d;border-radius:14px;min-height:52px;font:600 16px Figtree,sans-serif;background:none;color:#fff;cursor:pointer}
+.ob-guest{border:0;background:none;color:#c4b5fd;font:600 14px Figtree,sans-serif;min-height:40px;cursor:pointer}
+@media(min-width:761px){.ob-foot,.ob-c{margin-inline:auto}.ob-s{justify-content:center}}
+@media(prefers-reduced-motion:reduce){.ob-dots i{transition:none}}
 /* auth screens: shared structure */
 .ahead .aback,.ahead .abrand,.ahead .aperks,.ahead .asteps{display:none}
 .asteps{list-style:none;padding:0;margin:16px 0 0;gap:6px;counter-reset:st}
@@ -1440,6 +1464,16 @@ video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
   <a href="#mine" data-tb="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v12" stroke-dasharray="2 2"/></svg><span>Tickets</span></a>
   <button type="button" data-tb="account" id="tbAcc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Account</span></button>
 </nav>
+<div class="ob hide" id="onboard" role="dialog" aria-modal="true" aria-label="Welcome to Evnterz">
+  <div class="ob-top"><div class="ob-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#7c3aed"/><g transform="translate(5 5) scale(.6875)"><path d="M6 6h20a2 2 0 0 1 2 2v4a4 4 0 0 0 0 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4a4 4 0 0 0 0-8V8a2 2 0 0 1 2-2z" fill="#fff"/><path d="M12 12h9M12 16h7M12 20h5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round"/></g></svg><span>evnterz<small>by Intecalic Groups</small></span></div><button type="button" class="ob-skip" id="obSkip">Skip</button></div>
+  <div class="ob-track" id="obTrack"><section class="ob-s" style="background-image:linear-gradient(180deg,#1f1a3d33 0%,#1f1a3d00 30%,#1f1a3dcc 62%,#1f1a3d 78%),url('https://images.pexels.com/photos/3319726/pexels-photo-3319726.jpeg?auto=compress&cs=tinysrgb&w=900&h=1400&fit=crop')" aria-roledescription="slide" aria-label="1 of 3"><div class="ob-c"><span class="ob-k">College culturals</span><h2>College fests, booked in a few taps</h2><p>Passes for culturals, concerts and music nights near you, with no platform fee.</p></div></section><section class="ob-s" style="background-image:linear-gradient(180deg,#1f1a3d33 0%,#1f1a3d00 30%,#1f1a3dcc 62%,#1f1a3d 78%),url('https://images.pexels.com/photos/6609460/pexels-photo-6609460.jpeg?auto=compress&cs=tinysrgb&w=900&h=1400&fit=crop')" aria-roledescription="slide" aria-label="2 of 3"><div class="ob-c"><span class="ob-k">Hackathons</span><h2>Build with your team</h2><p>Find college hackathons, register your team and see when you are shortlisted.</p></div></section><section class="ob-s" style="background-image:linear-gradient(180deg,#1f1a3d33 0%,#1f1a3d00 30%,#1f1a3dcc 62%,#1f1a3d 78%),url('https://images.pexels.com/photos/1708936/pexels-photo-1708936.jpeg?auto=compress&cs=tinysrgb&w=900&h=1400&fit=crop')" aria-roledescription="slide" aria-label="3 of 3"><div class="ob-c"><span class="ob-k">Your pass</span><h2>One QR code. Straight in.</h2><p>Your pass lands in your inbox and in Tickets, and you can track it from booking to the gate.</p></div></section></div>
+  <div class="ob-foot">
+    <div class="ob-dots" id="obDots"><i class="on"></i><i></i><i></i></div>
+    <button type="button" class="ob-go" id="obGo">Next</button>
+    <button type="button" class="ob-li" id="obLogin">I already have an account</button>
+    <button type="button" class="ob-guest" id="obGuest">Explore as a guest</button>
+  </div>
+</div>
 <div class="modal hide" id="appModal" role="dialog" aria-modal="true" aria-labelledby="apTitle"><div class="co" style="width:min(440px,100%)">
   <button class="mx" id="apX" aria-label="Close">×</button>
   <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><img src="/icon-192.png" alt="" width="56" height="56" style="border-radius:14px"><div><h3 id="apTitle" style="font-size:20px;margin:0">Evnterz app</h3><span style="color:var(--mute);font-size:14px">by Intecalic Groups</span></div></div>
@@ -1548,7 +1582,7 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 <script src="/js/app7.js?v=20261216u"></script>
 <script src="/js/app9.js?v=20261213o"></script>
 <script src="/js/app8.js?v=20261213o"></script>
-<script src="/js/app10.js?v=20261216v"></script>
+<script src="/js/app10.js?v=20261216w"></script>
 <script src="/js/app6.js?v=20261216u"></script>
 </body>
 </html>

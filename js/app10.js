@@ -559,3 +559,22 @@ document.addEventListener('click',ev=>{
   if(!t||ev.metaKey||ev.ctrlKey)return;ev.preventDefault();ev.stopPropagation();go('/culturals');
 },true);
 {const _r2=render;render=function(){_r2.apply(this,arguments);if(document.body.dataset.view==='culturals')drawCulturals()}}
+
+/* ---------- app welcome screen (first launch in the app) ---------- */
+(function(){
+  const ob=$('onboard');if(!ob)return;
+  const KEY='evz_welcomed',isApp=document.documentElement.classList.contains('in-apk')||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const force=/[?&]welcome=1\b/.test(location.search);
+  let seen=false;try{seen=localStorage.getItem(KEY)==='1'}catch(e){}
+  if(!(force||(isApp&&!seen)))return;
+  const track=$('obTrack'),dots=[...$('obDots').children],n=dots.length;let idx=0;
+  const set=i=>{idx=i;dots.forEach((d,k)=>d.classList.toggle('on',k===i));$('obGo').textContent=i===n-1?'Get started':'Next'};
+  track.addEventListener('scroll',()=>{const i=Math.round(track.scrollLeft/track.clientWidth);if(i!==idx)set(Math.max(0,Math.min(n-1,i)))},{passive:true});
+  const close=to=>{try{localStorage.setItem(KEY,'1')}catch(e){}ob.classList.add('hide');document.documentElement.style.overflow='';if(to)location.hash=to};
+  $('obGo').onclick=()=>{if(idx<n-1){track.scrollTo({left:(idx+1)*track.clientWidth,behavior:RM?'auto':'smooth'});set(idx+1)}else close(user?null:'signup')};
+  $('obLogin').onclick=()=>close(user?null:'login');
+  $('obGuest').onclick=$('obSkip').onclick=()=>close(null);
+  if(user)$('obLogin').classList.add('hide');
+  ob.classList.remove('hide');document.documentElement.style.overflow='hidden';
+  setTimeout(()=>$('obGo').focus(),50);
+})();
