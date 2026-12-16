@@ -145,6 +145,7 @@ function drawCheckout(){
     ${total>0&&co.pay.enabled?`<div class="rzbox"><b>Secure payment by Razorpay</b><span>UPI · Cards · Net banking · Wallets</span><small>Your seats are held for 15 minutes while you pay.</small></div>`:''}
     ${total>0&&!co.pay.enabled?`<h4>Payment method</h4><div class="pm">${['upi','card','netbanking'].map(m=>`<label class="${co.method===m?'on':''}"><input type="radio" name="pm" value="${m}" ${co.method===m?'checked':''}>${PAY_LABEL[m]}</label>`).join('')}</div>
       <p class="coNote">${co.method==='upi'?'Test UPI: no app will open and nothing is charged.':co.method==='card'?'Test card: no card details are collected.':'Test net banking: no bank page will open.'}</p>`:''}
+    ${seats&&e.category==='College Culturals'?`<div class="cofee"><span>Platform fee</span><b>₹0 · no fee on college culturals</b></div>`:''}
     <div class="cosum"><span>${seats} ${seats===1?'ticket':'tickets'}</span><b>${total>0?inr(total):'Free'}</b></div>
     <button class="btn" id="coPay" style="width:100%" ${!seats||co.busy?'disabled':''}>${co.busy?'Processing…':total>0?(co.pay.enabled?`Pay ${inr(total)} securely`:`Pay ${inr(total)} (test)`):`Confirm ${seats>1?seats+' free passes':'free pass'}`}</button>
     <div class="msg" id="coMsg"></div>`;

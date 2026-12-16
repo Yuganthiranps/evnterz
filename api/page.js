@@ -88,6 +88,7 @@ async function cityPage(html, s) {
 
 const LEGAL = {
   privacy: ['Privacy policy | Evnterz by Intecalic Groups', 'How Evnterz by Intecalic Groups collects, uses and protects your personal data when you browse, book and host events.'],
+  culturals: ['College culturals · Book fest passes with no platform fee | Evnterz', 'Book passes for college fests, culturals, concerts and dance nights on Evnterz. No platform fee: you pay only the ticket price, and track your booking to the gate.'],
   hackathons: ['College hackathons · Register your team | Evnterz', 'Find college hackathons across India, register your team in minutes, or post your own hackathon as an approved college organiser on Evnterz.'],
   terms: ['Terms and conditions | Evnterz by Intecalic Groups', 'The terms for using Evnterz by Intecalic Groups to discover, book and host events, including tickets, refunds and organiser responsibilities.']
 };

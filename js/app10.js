@@ -521,3 +521,41 @@ setTimeout(()=>syncTabbar(tabFromUrl()),300);
 document.addEventListener('click',e=>{if(e.target.closest('a[href^="/"]'))setTimeout(()=>syncTabbar(tabFromUrl()),50)});
 
 if(/EvnterzApp\//.test(navigator.userAgent))document.documentElement.classList.add('in-app','in-apk');
+
+/* auth screens: view marker for mobile layout, step state */
+(function(){
+  const _st=syncTabbar;
+  syncTabbar=function(v){document.body.dataset.view=v;return _st(v)};
+  function watch(stepId,boxSel,steps){
+    const st=document.getElementById(stepId);if(!st)return;
+    const box=st.closest('.box');
+    const upd=()=>{const on=!st.classList.contains('hide');box.classList.toggle('s2',on);
+      if(steps){const li=box.querySelectorAll('.asteps li');li.forEach((x,i)=>x.classList.toggle('on',i<=(on?1:0)))}};
+    new MutationObserver(upd).observe(st,{attributes:true,attributeFilter:['class']});upd();
+  }
+  watch('liStep2');watch('suStep2',null,true);
+})();
+
+/* ---------- college culturals page: no platform fee ---------- */
+function cultEvents(){
+  const q=(($('cuQ')||{}).value||'').trim().toLowerCase();
+  let list=events.filter(e=>e.category==='College Culturals'&&!isPast(e)&&e.status!=='rejected');
+  if(q)list=list.filter(e=>[e.title,e.venue,e.city,e.host_name,e.description].join(' ').toLowerCase().includes(q));
+  return list.sort((a,b)=>((city&&b.city===city)-(city&&a.city===city))||new Date(a.starts_at)-new Date(b.starts_at));
+}
+function drawCulturals(){
+  if(!$('cuGrid'))return;
+  const all=events.filter(e=>e.category==='College Culturals'&&!isPast(e)&&e.status!=='rejected');
+  $('cuCount').textContent=all.length;
+  const list=cultEvents(),q=$('cuQ').value.trim();
+  $('cuGrid').innerHTML=list.length?list.map(card).join(''):`<div class="hk-empty"><b style="color:var(--ink)">${q?'No culturals match “'+esc(q)+'”.':'No college culturals listed yet.'}</b><br>${q?'Try a college name, fest name or city.':'College fests are being added. Check back soon, or browse all events.'}</div>`;
+  $('cuGrid').querySelectorAll('.card .cb h3').forEach(h=>{if(!h.querySelector('.nofee'))h.insertAdjacentHTML('beforeend','<span class="nofee">No platform fee</span>')});
+}
+if($('cuQ'))$('cuQ').oninput=drawCulturals;
+if($('cuBrowse'))$('cuBrowse').onclick=()=>$('cuList').scrollIntoView({behavior:RM?'auto':'smooth'});
+if($('cuTrack'))$('cuTrack').onclick=()=>$('baTrack')?$('baTrack').click():(location.hash='mine');
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-c="College Culturals"],a[href="/culturals"]');
+  if(!t||ev.metaKey||ev.ctrlKey)return;ev.preventDefault();ev.stopPropagation();go('/culturals');
+},true);
+{const _r2=render;render=function(){_r2.apply(this,arguments);if(document.body.dataset.view==='culturals')drawCulturals()}}

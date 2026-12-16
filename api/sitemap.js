@@ -15,6 +15,7 @@ module.exports = async (req, res) => {
       const upcoming = new Date(r.starts_at) > now;
       return { loc: `/e/${r.id}`, lastmod: (r.created_at || r.starts_at).slice(0, 10), freq: upcoming ? 'daily' : 'yearly', pri: upcoming ? (new Date(r.starts_at) - now < 30 * day ? '0.9' : '0.7') : '0.3', img: r.cover_url, title: r.title };
     }),
+    { loc: '/culturals', freq: 'daily', pri: '0.8' },
     { loc: '/hackathons', freq: 'daily', pri: '0.8' },
     { loc: '/privacy', freq: 'yearly', pri: '0.2' },
     { loc: '/terms', freq: 'yearly', pri: '0.2' }

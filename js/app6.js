@@ -1,8 +1,8 @@
 /* ---------- routing & UI ---------- */
-const VIEWS=['discover','login','signup','host','mine','event','admin','privacy','terms','hackathons'];
+const VIEWS=['discover','login','signup','host','mine','event','admin','privacy','terms','hackathons','culturals'];
 /* Public pages live on real paths (/, /e/<id>, /city/<slug>, /privacy, /terms) so search engines can index them;
    private app views (login, host, mine, admin) stay on hash URLs. Old #event-<id> links are upgraded in place. */
-const PATH_VIEWS={privacy:'/privacy',terms:'/terms',hackathons:'/hackathons'};
+const PATH_VIEWS={privacy:'/privacy',terms:'/terms',hackathons:'/hackathons',culturals:'/culturals'};
 function go(path){if(location.pathname+location.hash!==path)history.pushState(null,'',path);route()}
 function syncCityUrl(){const p=location.pathname;if(location.hash||!(p==='/'||p.startsWith('/city/')))return;const want=city?'/city/'+slug(city):'/';if(p!==want)history.replaceState(null,'',want);route()}
 function pathRoute(){
@@ -12,7 +12,7 @@ function pathRoute(){
   if(h==='discover'){history.replaceState(null,'','/'+location.search);return 'discover'}
   if(h){if(p!=='/')history.replaceState(null,'','/#'+h);return h}
   if(m=p.match(/^\/e\/([^/]+)$/))return 'event-'+decodeURIComponent(m[1]);
-  if(p==='/privacy'||p==='/terms'||p==='/hackathons')return p.slice(1);
+  if(p==='/privacy'||p==='/terms'||p==='/hackathons'||p==='/culturals')return p.slice(1);
   if(m=p.match(/^\/city\/([^/]+)$/)){const n=cityFromSlug(m[1]);if(n&&n!==city){city=n;store.set('eventra_city',n);render()}return 'discover'}
   return 'discover';
 }
@@ -30,6 +30,7 @@ function route(){
   if(v==='admin')openAdmin();else stopCam();
   if(v==='host')preview();
   if(v==='hackathons'&&typeof drawHackathons==='function')drawHackathons();
+  if(v==='culturals'&&typeof drawCulturals==='function')drawCulturals();
   if(typeof hostHackMode==='function'&&v==='host')hostHackMode();
   if(v==='login'||v==='signup')drawProviders();
   if(v==='host'&&typeof hostButtons==='function')hostButtons();
@@ -42,6 +43,7 @@ function pageMeta(v){
   if(v==='terms')return setMeta('Terms and conditions | Evnterz by Intecalic Groups','The terms for using Evnterz by Intecalic Groups to discover, book and host events, including tickets, refunds and organiser responsibilities.','/terms');
   if(v==='discover'&&city&&location.pathname.startsWith('/city/'))return setMeta('Events in '+city+' · Concerts, runs, workshops & meetups | Evnterz','Discover upcoming events in '+city+': concerts, runs, comedy, workshops, tech meetups and free RSVP events. Book tickets in a tap on Evnterz.','/city/'+slug(city));
   if(v==='hackathons')return setMeta('College hackathons · Register your team | Evnterz','Find college hackathons across India, register your team in minutes, or post your own hackathon as an approved college organiser on Evnterz.','/hackathons');
+  if(v==='culturals')return setMeta('College culturals · Book fest passes with no platform fee | Evnterz','Book passes for college fests, culturals, concerts and dance nights on Evnterz. No platform fee: you pay only the ticket price, and track your booking to the gate.','/culturals');
   setMeta();
 }
 function openDrawer(){$('drawer').classList.add('open');$('scrim').classList.remove('hide')}

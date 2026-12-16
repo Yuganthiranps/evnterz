@@ -139,6 +139,15 @@ tr:hover td{background:#faf8ff}
 .hk-tab{text-decoration:none}
 .bp-hk{margin-top:6px;opacity:.85;font-size:13px!important}
 .hk-hero{background:radial-gradient(900px 400px at 85% -10%,#c084fc55,transparent),linear-gradient(135deg,#1e1038,#4c1d95 55%,#7c3aed);color:#fff;padding:64px 0 54px;position:relative;overflow:hidden}
+
+.cu-fee{display:flex;gap:14px;align-items:flex-start;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:16px;padding:16px 18px;margin:0 0 30px}
+.cu-fee svg{width:26px;height:26px;flex:none;fill:none;stroke:#16a34a;stroke-width:2}
+.cu-fee b{display:block;color:#14532d}.cu-fee span{color:#3f6b4f;font-size:14px}
+.cu-q{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:0 14px;margin:0 0 18px;background:#fff;max-width:460px}
+.cu-q svg{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2}
+.cu-q input{border:0;outline:0;flex:1;min-height:46px;font-size:16px;background:none;padding:0}
+.nofee{display:inline-block;font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;border-radius:999px;padding:3px 8px;margin-left:6px;vertical-align:middle}
+.cofee{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin:12px 0 -4px}.cofee b{color:#15803d}
 .hk-hero::after{content:"</>";position:absolute;right:4%;bottom:-40px;font:800 220px/1 ui-monospace,Menlo,monospace;color:#ffffff10;pointer-events:none}
 .hk-kicker{display:inline-block;background:#facc15;color:#1f1633;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
 .hk-hero h1{font-size:clamp(36px,6vw,64px);margin:16px 0 10px;letter-spacing:-.03em;color:#fff}
@@ -654,7 +663,7 @@ input::-webkit-calendar-picker-indicator{display:none!important}
       <article class="sl-s s0" aria-roledescription="slide" aria-label="College cultural bookings">
         <div class="sl-c"><span class="sl-k">College culturals</span><h2>Book college fests in a few taps</h2>
           <p>Passes for culturals, concerts, dance and music nights at colleges near you. Every booking is tracked from payment to entry.</p>
-          <div class="sl-b"><button class="btn sl-w" type="button" data-slc="College Culturals">Explore culturals</button><button class="btn sl-o" type="button" id="slTrack2">Track my bookings</button></div></div>
+          <div class="sl-b"><a class="btn sl-w" href="/culturals" style="text-decoration:none">Explore culturals</a><button class="btn sl-o" type="button" id="slTrack2">Track my bookings</button></div></div>
         <div class="sl-p" aria-hidden="true"><small>Easy booking tracking</small><ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Booked and paid</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>QR pass ready on your phone</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Event day reminder</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Checked in at the gate</li></ul></div>
       </article>
       <article class="sl-s s1" aria-roledescription="slide" aria-label="1 of 3">
@@ -755,7 +764,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 .authw{display:grid;place-items:center;padding:48px 18px 70px}
 .authw .box{width:100%;max-width:440px}
 .authw h2{font-size:30px;letter-spacing:-.02em;margin:0}
-.authw .sub{color:var(--mute);margin:6px 0 18px}
+.authw .asub{color:var(--mute);margin:6px 0 18px}
 .authw .seg{margin:0 0 16px}
 .phone{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px}
 .phone select{min-height:48px}
@@ -771,10 +780,45 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 .chk input{width:20px;height:20px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--vio)}
 .trust{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;color:var(--mute);margin-top:14px}
 .trust svg{width:16px;height:16px;stroke:#16a34a;fill:none;stroke-width:2.2}
+
+/* auth screens: shared structure */
+.ahead .aback,.ahead .abrand,.ahead .aperks,.ahead .asteps{display:none}
+.asteps{list-style:none;padding:0;margin:16px 0 0;gap:6px;counter-reset:st}
+.asteps li{counter-increment:st;flex:1;font-size:12px;font-weight:600;color:#a9a3c9;display:flex;flex-direction:column;gap:6px}
+.asteps li::before{content:"";height:4px;border-radius:4px;background:#ffffff2e}
+.asteps li.on{color:#fff}.asteps li.on::before{background:#a78bfa}
+.box.s2 .seg,.box.s2 .oauth,.box.s2 .or{display:none!important}
+@media(max-width:760px){
+  body[data-view=login] header,body[data-view=signup] header{display:none}
+  body[data-view=login],body[data-view=signup]{background:#1f1a3d}
+  .authw{display:block;min-height:calc(100dvh - 64px);padding:0;background:#1f1a3d}
+  .authw .box{max-width:none;border:0;border-radius:0;padding:0;background:none;box-shadow:none}
+  .ahead{position:relative;padding:calc(14px + env(safe-area-inset-top)) 22px 34px;color:#fff;background:radial-gradient(120% 90% at 100% 0,#6d28d966,transparent 60%),#1f1a3d}
+  .ahead .aback{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffffff14;color:#fff;margin-bottom:18px}
+  .ahead .aback svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .ahead .abrand{display:flex;align-items:center;gap:10px;font:800 22px Figtree,sans-serif;letter-spacing:-.02em;margin-bottom:22px}
+  .ahead .amark{width:38px;height:38px}
+  .ahead h2{color:#fff;font-size:30px;line-height:1.15;margin:0;letter-spacing:-.02em}
+  .authw .ahead .asub{color:#c9c3ea;font-size:15px;margin:8px 0 0}
+  .ahead .aperks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .ahead .aperks span{font-size:12px;font-weight:600;color:#e4defc;background:#ffffff14;border:1px solid #ffffff1f;border-radius:999px;padding:6px 11px}
+  .ahead .asteps{display:flex}
+  .abody{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:26px 26px 0 0;margin-top:-14px;padding:26px 20px 30px;min-height:calc(100dvh - 330px)}
+  .abody .oauth{order:-2}
+  .abody .or{order:-1;margin:18px 0 4px}
+  .abody .seg{margin:14px 0 18px}
+  .abody input,.abody select{font-size:16px;min-height:52px;border-radius:14px}
+  .abody .btn{min-height:52px;border-radius:14px;font-size:16px}
+  .abody .oauth .gbtn{min-height:52px;border-radius:14px;font-size:16px}
+  .abody .authalt{margin-top:auto;padding-top:22px}
+  .abody .authalt a{display:block;margin-top:10px;padding:13px;border:1.5px solid var(--line);border-radius:14px;text-align:center}
+  .abody .trust{margin-top:18px}
+  .in-apk .abody .or{display:none}
+}
 </style>
 <main id="v-login" class="hide"><div class="authw"><div class="box">
-  <h2>Welcome back</h2>
-  <p class="sub">Log in with a one-time code. No password needed.</p>
+  <div class="ahead"><a class="aback" href="/" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a><div class="abrand"><svg class="amark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#7c3aed"/><g transform="translate(5 5) scale(.6875)"><path d="M6 6h20a2 2 0 0 1 2 2v4a4 4 0 0 0 0 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4a4 4 0 0 0 0-8V8a2 2 0 0 1 2-2z" fill="#fff"/><path d="M12 12h9M12 16h7M12 20h5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round"/></g></svg><span>evnterz</span></div><h2>Welcome back</h2>
+  <p class="asub">Log in with a one-time code. No password needed.</p><div class="aperks"><span>Your tickets</span><span>QR passes</span><span>Booking tracker</span></div></div><div class="abody">
   <div class="seg" role="tablist"><button id="liTabE" class="on" type="button">Email</button><button id="liTabP" type="button">Mobile number</button></div>
   <form id="liForm" novalidate>
     <div id="liStep1">
@@ -800,10 +844,10 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
   <div class="oauth" id="oauthBtns"></div>
   <div class="msg" id="authMsg" role="status"></div>
   <p class="authalt">New to Evnterz? <a href="#signup">Create an account</a></p>
-</div></div></main>
+</div></div></div></main>
 <main id="v-signup" class="hide"><div class="authw"><div class="box">
-  <h2>Create your account</h2>
-  <p class="sub">Join in under a minute. We'll verify you with a 6-digit code.</p>
+  <div class="ahead"><a class="aback" href="/" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a><div class="abrand"><svg class="amark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#7c3aed"/><g transform="translate(5 5) scale(.6875)"><path d="M6 6h20a2 2 0 0 1 2 2v4a4 4 0 0 0 0 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4a4 4 0 0 0 0-8V8a2 2 0 0 1 2-2z" fill="#fff"/><path d="M12 12h9M12 16h7M12 20h5" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round"/></g></svg><span>evnterz</span></div><h2>Create your account</h2>
+  <p class="asub">Join in under a minute. We'll verify you with a 6-digit code.</p><ol class="asteps" aria-label="Sign-up steps"><li class="on">Your details</li><li>Verify code</li><li>Profile</li></ol></div><div class="abody">
   <div class="seg" role="tablist"><button id="suTabE" class="on" type="button">Email</button><button id="suTabP" type="button">Mobile number</button></div>
   <form id="suForm" novalidate>
     <div id="suStep1">
@@ -826,7 +870,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
   <div class="msg" id="suMsg" role="status"></div>
   <div class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Every account is verified before it can book or host.</div>
   <p class="authalt">Already have an account? <a href="#login">Log in</a></p>
-</div></div></main>
+</div></div></div></main>
 
 <!-- HOST -->
 <style>
@@ -1028,6 +1072,27 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:14px}
 .legal .blank{background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 6px;font-weight:600;font-size:14px}
 .legal .swap{display:flex;gap:10px;margin-top:34px;flex-wrap:wrap}
 </style>
+<main id="v-culturals" class="hide">
+  <section class="hk-hero cu-hero"><div class="wrap">
+    <span class="hk-kicker">College cultural bookings</span>
+    <h1>College culturals on Evnterz</h1>
+    <p>Passes for college fests, concerts, dance and music nights. You pay only the ticket price: no platform fee and no booking charges, ever.</p>
+    <div class="hk-ctas"><button class="btn hk-w" type="button" id="cuBrowse">Book a pass</button><button class="btn hk-o" type="button" id="cuTrack">Track my bookings</button></div>
+    <div class="hk-stats"><div><b id="cuCount">0</b><span>Upcoming culturals</span></div><div><b>₹0</b><span>Platform fee</span></div><div><b>QR</b><span>Pass in your inbox</span></div></div>
+  </div></section>
+  <div class="wrap" style="padding-block:34px 70px">
+    <div class="cu-fee"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><b>No platform fee on college culturals</b><span>The price you see on the pass is the price you pay. Evnterz adds nothing on top.</span></div></div>
+    <div class="sh" id="cuList"><div><h2>Upcoming culturals</h2><p>Book before the passes sell out</p></div></div>
+    <label class="cu-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cuQ" placeholder="Search by college, fest or city" aria-label="Search college culturals"></label>
+    <div class="grid" id="cuGrid"></div>
+    <div class="hk-how">
+      <div><i>1</i><b>Pick your fest</b><span>See the line-up, venue, date and pass types.</span></div>
+      <div><i>2</i><b>Book with no fee</b><span>Pay only the pass price by UPI, card or net banking.</span></div>
+      <div><i>3</i><b>Get your QR pass</b><span>It lands in your inbox and in My tickets straight away.</span></div>
+      <div><i>4</i><b>Walk in</b><span>Show the QR at the gate. Track every step from booking to entry.</span></div>
+    </div>
+  </div>
+</main>
 <main id="v-hackathons" class="hide">
   <section class="hk-hero"><div class="wrap">
     <span class="hk-kicker">For students and college organisers</span>
@@ -1480,10 +1545,10 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 <script src="/js/app3.js?v=20261213o"></script>
 <script src="/js/app4.js?v=20261213o"></script>
 <script src="/js/app5.js?v=20261213o"></script>
-<script src="/js/app7.js?v=20261213o"></script>
+<script src="/js/app7.js?v=20261216u"></script>
 <script src="/js/app9.js?v=20261213o"></script>
 <script src="/js/app8.js?v=20261213o"></script>
-<script src="/js/app10.js?v=20261216t"></script>
-<script src="/js/app6.js?v=20261213o"></script>
+<script src="/js/app10.js?v=20261216u"></script>
+<script src="/js/app6.js?v=20261216u"></script>
 </body>
 </html>
