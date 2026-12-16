@@ -59,18 +59,21 @@ async function refreshSide(){
   else if(ended){label='Event ended';dis=true}
   else if(closed){label='Registration closed';dis=true}
   else if(soldOut){label=w?(w.notified_at?'A spot opened · Book now':'On the waitlist · Leave'):'Join the waitlist';act=w?(w.notified_at?'book':'leave'):'wait';if(w?.notified_at&&capFull){label='On the waitlist · Leave';act='leave'}}
+  else if(e.external_url){label='Book on '+(e.external_source||'partner site')+' ↗';act='ext'}
   else{label=high>0?'Book tickets':'RSVP for free';act='book'}
   for(const b of [$('regBtn'),$('regBtn2')]){b.textContent=label;b.disabled=dis;b.dataset.act=act||''}
   const order=myOrders.find(o=>o.event_id===e.id&&o.status==='paid');
   $('cancelBtn').classList.toggle('hide',!(order&&!started));$('cancelBtn').dataset.oid=order?.id||'';resetCancel();
   $('passBtn').classList.add('hide');
   $('sDeadline').textContent=w&&!on?(w.notified_at?'A seat opened up for you. Book soon, it is first come first served.':'You will see "A spot opened" here if someone cancels.'):e.registration_deadline&&!closed&&!ended?'Register by '+new Date(e.registration_deadline).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+  if(e.external_url&&!ended&&!on)$('sDeadline').textContent='Tickets for this event are sold on '+(e.external_source||'a partner site')+'. You book and pay there, and '+(e.external_source||'they')+' handles your ticket and any refund.';
   if(on)loadPrivate(e);
 }
 function resetCancel(){const b=$('cancelBtn');delete b.dataset.sure;b.textContent='Cancel booking';b.classList.remove('danger-on')}
 async function toggleReg(){
   const e=current;if(!e)return;
   const act=this?.dataset?.act||$('regBtn').dataset.act;
+  if(act==='ext'){if(/^https:\/\//.test(e.external_url||''))window.open(e.external_url,'_blank','noopener');return}
   if(!user&&act!=='pass'){try{sessionStorage.setItem('after','event-'+e.id)}catch(x){}location.hash='login';return}
   if(act==='pass')return openPass(e.id,0);
   if(act==='book')return openCheckout(e);

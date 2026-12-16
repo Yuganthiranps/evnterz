@@ -578,3 +578,48 @@ document.addEventListener('click',ev=>{
   ob.classList.remove('hide');document.documentElement.style.overflow='hidden';
   setTimeout(()=>$('obGo').focus(),50);
 })();
+
+/* ---------- partner listings: events booked on BookMyShow / Ticket9 ---------- */
+const PARTNER_RE=/^https:\/\/([a-z0-9-]+\.)*(bookmyshow\.com|theticket9\.com|ticket9\.com)(\/\S*)?$/i;
+function partnerName(u){return /bookmyshow\.com/i.test(u)?'BookMyShow':'Ticket9'}
+{const _card=card;card=function(e){const h=_card(e);if(!e.external_url)return h;return h.replace(/(<article class="card"[^>]*>)/,`$1<span class="extb">on ${esc(e.external_source||partnerName(e.external_url))}</span>`)}}
+function syncPartnerTab(){const t=$('partnerTab');if(t)t.classList.toggle('hide',!isAdmin)}
+{const _da=drawAdmin;drawAdmin=function(){syncPartnerTab();if(aTab!=='partners'||!isAdmin)return _da();
+  document.querySelectorAll('[data-at]').forEach(b=>b.classList.toggle('on',b.dataset.at==='partners'));
+  $('aStats').classList.add('hide');drawPartners()}}
+function drawPartners(){
+  const list=(aData?.events||events).filter(e=>e.external_url).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
+  const cats=CATS.filter(c=>c!=='Hackathon').map(c=>`<option>${esc(c)}</option>`).join('');
+  $('aPane').innerHTML=`<div class="sh"><div><h2 style="font-size:20px">Partner listings</h2><p>Show events that sell tickets on BookMyShow or Ticket9. Visitors see the event on Evnterz and tap through to book on that site.</p></div></div>
+  <form class="pl-form" id="plForm" novalidate>
+    <label class="full">Booking link on BookMyShow or Ticket9<input id="plUrl" type="url" placeholder="https://in.bookmyshow.com/events/..." required></label>
+    <label class="full">Event name<input id="plTitle" maxlength="120" required></label>
+    <label>Category<select id="plCat">${cats}</select></label>
+    <label>City<input id="plCity" maxlength="60" value="${esc(city||'')}" required></label>
+    <label>Venue<input id="plVenue" maxlength="120"></label>
+    <label>Starts<input id="plStart" type="datetime-local" required></label>
+    <label>Price from (₹)<input id="plPrice" type="number" min="0" step="1" value="0"></label>
+    <label>Poster image link (optional)<input id="plImg" type="url" placeholder="https://… an image you have the right to use"></label>
+    <label class="full">Short description (in your own words)<textarea id="plDesc" rows="3" maxlength="1200"></textarea></label>
+    <div class="full"><button class="btn" id="plSave" type="submit">Add listing</button> <span class="msg" id="plMsg" role="status"></span></div>
+  </form>
+  <h3 style="margin:0 0 10px">Current partner listings (${list.length})</h3>
+  ${list.length?list.map(e=>`<div class="pl-row"><div><b>${esc(e.title)}</b><br><small>${esc(e.external_source||partnerName(e.external_url))} · ${esc(e.city)} · ${new Date(e.starts_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</small></div><div style="display:flex;gap:8px"><a class="btn ghost sm" href="${esc(e.external_url)}" target="_blank" rel="noopener" style="text-decoration:none">Open link</a><a class="btn ghost sm" href="/e/${esc(e.id)}" style="text-decoration:none">View</a><button class="btn ghost sm" type="button" data-pldel="${esc(e.id)}">Remove</button></div></div>`).join(''):'<div class="empty">No partner listings yet.</div>'}`;
+  $('plUrl').oninput=()=>{const u=$('plUrl').value.trim();$('plMsg').textContent=u&&!PARTNER_RE.test(u)?'Use an https link on bookmyshow.com or theticket9.com.':'';$('plMsg').className='msg'+(u&&!PARTNER_RE.test(u)?' err':'')};
+  $('plForm').onsubmit=async ev=>{ev.preventDefault();
+    const v=id=>$(id).value.trim(),u=v('plUrl'),img=v('plImg');
+    const bad=!PARTNER_RE.test(u)?'Use an https link on bookmyshow.com or theticket9.com.':!v('plTitle')?'Add the event name.':!v('plCity')?'Add the city.':!v('plStart')?'Add the start date and time.':img&&!/^https:\/\//i.test(img)?'The poster link must start with https://':'';
+    if(bad)return msg('plMsg',bad);
+    if(!live)return msg('plMsg','Partner listings work on the live site.');
+    $('plSave').disabled=true;msg('plMsg','Saving…',true);
+    const row={title:v('plTitle'),category:$('plCat').value,city:v('plCity'),venue:v('plVenue')||null,starts_at:new Date(v('plStart')).toISOString(),price_inr:Math.max(0,parseInt($('plPrice').value,10)||0),cover_url:img||null,description:v('plDesc')||null,external_url:u,status:'approved',organiser_name:partnerName(u)};
+    const {error}=await sb.from('events').insert(row);$('plSave').disabled=false;
+    if(error)return msg('plMsg',error.message);
+    toast('Listing added. Visitors book it on '+partnerName(u)+'.');await load_();if(typeof aData!=='undefined'&&aData)try{aData.events=await api.events()}catch(e){}drawPartners();
+  };
+  $('aPane').querySelectorAll('[data-pldel]').forEach(b=>b.onclick=async()=>{
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove';return}
+    const {error}=await sb.from('events').delete().eq('id',b.dataset.pldel);if(error)return toast(error.message);
+    toast('Listing removed.');await load_();try{aData.events=await api.events()}catch(e){}drawPartners();
+  });
+}

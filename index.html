@@ -140,6 +140,10 @@ tr:hover td{background:#faf8ff}
 .bp-hk{margin-top:6px;opacity:.85;font-size:13px!important}
 .hk-hero{background:radial-gradient(900px 400px at 85% -10%,#c084fc55,transparent),linear-gradient(135deg,#1e1038,#4c1d95 55%,#7c3aed);color:#fff;padding:64px 0 54px;position:relative;overflow:hidden}
 
+.pl-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--soft);margin:0 0 22px}
+.pl-form .full{grid-column:1/-1}.pl-form label{font-size:13px;font-weight:600;color:var(--ink);display:flex;flex-direction:column;gap:6px}
+.pl-row{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;flex-wrap:wrap}
+.pl-row small{color:var(--mute)}.card{position:relative}.extb{position:absolute;right:10px;top:10px;z-index:2;background:#fff;color:#1f1a3d;font-size:11px;font-weight:700;border-radius:999px;padding:4px 9px;box-shadow:0 2px 8px #0002}
 .cu-fee{display:flex;gap:14px;align-items:flex-start;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:16px;padding:16px 18px;margin:0 0 30px}
 .cu-fee svg{width:26px;height:26px;flex:none;fill:none;stroke:#16a34a;stroke-width:2}
 .cu-fee b{display:block;color:#14532d}.cu-fee span{color:#3f6b4f;font-size:14px}
@@ -1359,7 +1363,7 @@ video#cam{width:100%;border-radius:14px;background:#000;max-height:320px}
     <div class="arrows" style="flex-wrap:wrap"><a class="btn" href="#host" style="text-decoration:none">Add event</a><button class="btn ghost" id="importBtn">Import sample events</button></div></div>
   <div class="stats" id="aStats"></div>
   <div class="tabs atabs" id="aTabs">
-    <button class="tab on" data-at="overview" id="overviewTab">Overview</button><button class="tab" data-at="approvals" id="approvalsTab">Approvals</button><button class="tab" data-at="events">Events</button><button class="tab" data-at="guests">Guests and passes</button><button class="tab" data-at="users" id="usersTab">Users</button><button class="tab" data-at="checkin">Check-in</button><button class="tab" data-at="analytics">Sales analyser</button><button class="tab" data-at="launch" id="launchTab">Launch list</button><button class="tab" data-at="hackathons" id="hackTab">Hackathons <span class="cnt hide" id="hackBadge"></span></button>
+    <button class="tab on" data-at="overview" id="overviewTab">Overview</button><button class="tab" data-at="approvals" id="approvalsTab">Approvals</button><button class="tab" data-at="events">Events</button><button class="tab hide" data-at="partners" id="partnerTab">Partner listings</button><button class="tab" data-at="guests">Guests and passes</button><button class="tab" data-at="users" id="usersTab">Users</button><button class="tab" data-at="checkin">Check-in</button><button class="tab" data-at="analytics">Sales analyser</button><button class="tab" data-at="launch" id="launchTab">Launch list</button><button class="tab" data-at="hackathons" id="hackTab">Hackathons <span class="cnt hide" id="hackBadge"></span></button>
   </div>
   <div class="apane" id="aPane"></div>
   <div class="msg" id="aMsg"></div>
@@ -1579,10 +1583,10 @@ footer .wrap{align-items:flex-start;row-gap:14px}
 <script src="/js/app3.js?v=20261213o"></script>
 <script src="/js/app4.js?v=20261213o"></script>
 <script src="/js/app5.js?v=20261213o"></script>
-<script src="/js/app7.js?v=20261216u"></script>
+<script src="/js/app7.js?v=20261216x"></script>
 <script src="/js/app9.js?v=20261213o"></script>
 <script src="/js/app8.js?v=20261213o"></script>
-<script src="/js/app10.js?v=20261216w"></script>
+<script src="/js/app10.js?v=20261216x"></script>
 <script src="/js/app6.js?v=20261216u"></script>
 </body>
 </html>
